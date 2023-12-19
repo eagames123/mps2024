@@ -1,0 +1,261 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!-- Page Content -->
+<div class="page-heading about-heading header-text">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="text-content">
+                    <h4>Hizmetlerimiz</h4>
+                    <h2>Hakkında</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="latest-products">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="section-heading">
+                    <h2>Hizmetlerimiz</h2>
+                    <a asp-controller="Services" asp-action="Index">Tümünü Gör <i class="fa fa-angle-right"></i></a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="product-item">
+                    <a asp-controller="Services" asp-action="AletliPilates"><img src="assets/images/product_01.jpg" alt=""></a>
+                    <div class="down-content">
+                        <a asp-controller="Services" asp-action="AletliPilates"><h4>Aletli Pilates</h4></a>
+                        <p>Derslerde kullanılan değişik makinelerin bir parçasını oluşturan yaylar ve çeşitli ekipmanlar kullanılarak yapılan egzersiz sistemidir.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="product-item">
+                    <a asp-controller="Services" asp-action="MatPilates"><img src="assets/images/product_01.jpg" alt=""></a>
+                    <div class="down-content">
+                        <a asp-controller="Services" asp-action="MatPilates"><h4>Mat Pilates</h4></a>
+                        <p>Minder üzerinde genellikle grup halinde yapılan egzersiz bütünüdür.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="product-item">
+                    <a asp-controller="Services" asp-action="FonksiyonelEgzersiz"><img src="assets/images/product_01.jpg" alt=""></a>
+                    <div class="down-content">
+                        <a asp-controller="Services" asp-action="FonksiyonelEgzersiz"><h4>Fonksiyonel Egzersiz</h4></a>
+                        <p>Günlük hayatta yapılan hareketlerin egzersize uyarlanmış hali olarak düşünülebilir.</p>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+
+@* <div class="best-features about-features">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="section-heading">
+                    <h2>Joseph Pilates Hakkında</h2>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="right-image">
+                    <img src="assets/images/feature-image.jpg" alt="">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="left-content">
+                    <h4>Joseph Pilates Hakkında</h4>
+                    <p>
+                        Joseph Pilates, 26 Aralık 1880'de Mönchengladbach, Almanya'da doğdu. Çocukluğunda astım, ateşli romatizma ve raşitizm gibi hastalıklarla mücadele etti. Bu hastalıklarla başa çıkmak için fiziksel aktiviteye yöneldi ve jimnastik, vücut geliştirme ve yoga gibi çeşitli disiplinleri inceledi.
+                    </p>
+                    <p>
+                        Pilates, Birinci Dünya Savaşı sırasında İngilizler tarafından esir alındı. Bu dönemde, diğer esirlerle birlikte kendi egzersiz programını geliştirmeye başladı. Bu program, vücudun merkezi kaslarını güçlendirmeye ve esnetmeye odaklanan bir dizi hareket içeriyordu.
+                    </p>
+
+                    <ul class="social-icons">
+                    <li><a href="#"><i class="fa fa-facebook"></i></a></li>
+                    <li><a href="#"><i class="fa fa-twitter"></i></a></li>
+                    <li><a href="#"><i class="fa fa-linkedin"></i></a></li>
+                    <li><a href="#"><i class="fa fa-behance"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+
+<div class="team-members">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="section-heading">
+                    <h2>Ekibimiz</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="team-member">
+                    <div class="thumb-container">
+                        <img src="assets/images/team_01.jpg" alt="">
+                        <div class="hover-effect">
+                            <div class="hover-content">
+                                <ul class="social-icons">
+                                    @* <li><a href="#"><i class="fa fa-facebook"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-twitter"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-linkedin"></i></a></li> *@
+                                    <li><a href="#"><i class="fa fa-instagram"></i></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="down-content">
+                        <h4><a asp-controller="About" asp-action="SerkanSalihoglu">Serkan SALİHOĞLU</a></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="team-member">
+                    <div class="thumb-container">
+                        <img src="assets/images/team_02.jpg" alt="">
+                        <div class="hover-effect">
+                            <div class="hover-content">
+                                <ul class="social-icons">
+                                    @* <li><a href="#"><i class="fa fa-facebook"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-twitter"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-linkedin"></i></a></li> *@
+                                    <li><a href="#"><i class="fa fa-instagram"></i></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="down-content">
+                        <h4>Elif SALİHOĞLU</h4>
+                        @*<span>Product Expert</span>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing itaque corporis nulla.</p>*@
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="team-member">
+                    <div class="thumb-container">
+                        <img src="assets/images/team_03.jpg" alt="">
+                        <div class="hover-effect">
+                            <div class="hover-content">
+                                <ul class="social-icons">
+                                    @* <li><a href="#"><i class="fa fa-facebook"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-twitter"></i></a></li>
+                                    <li><a href="#"><i class="fa fa-linkedin"></i></a></li> *@
+                                    <li><a href="#"><i class="fa fa-instagram"></i></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="down-content">
+                        <h4>Beyza Nur DALAN</h4>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+@* <div class="services">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="service-item">
+                    <div class="icon">
+                        <i class="fa fa-gear"></i>
+                    </div>
+                    <div class="down-content">
+                        <h4>Product Management</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur an adipisicing elit. Itaque, corporis nulla at quia quaerat.</p>
+                        <a href="#" class="filled-button">Read More</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="service-item">
+                    <div class="icon">
+                        <i class="fa fa-gear"></i>
+                    </div>
+                    <div class="down-content">
+                        <h4>Customer Relations</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur an adipisicing elit. Itaque, corporis nulla at quia quaerat.</p>
+                        <a href="#" class="filled-button">Details</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="service-item">
+                    <div class="icon">
+                        <i class="fa fa-gear"></i>
+                    </div>
+                    <div class="down-content">
+                        <h4>Global Collection</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur an adipisicing elit. Itaque, corporis nulla at quia quaerat.</p>
+                        <a href="#" class="filled-button">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+
+@* <div class="happy-clients">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="section-heading">
+                    <h2>Galeri</h2>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="owl-clients owl-carousel">
+                    <div class="client-item">
+                        <img src="assets/images/client-01.png" alt="1">
+                    </div>
+
+                    <div class="client-item">
+                        <img src="assets/images/client-01.png" alt="2">
+                    </div>
+
+                    <div class="client-item">
+                        <img src="assets/images/client-01.png" alt="3">
+                    </div>
+
+                    <div class="client-item">
+                        <img src="assets/images/client-01.png" alt="4">
+                    </div>
+
+                    <div class="client-item">
+                        <img src="assets/images/client-01.png" alt="5">
+                    </div>
+
+                    <div class="client-item">
+                        <img src="assets/images/client-01.png" alt="6">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
