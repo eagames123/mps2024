@@ -1,0 +1,94 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model Mps2024.Project.WEB.UI.Areas.Admin.Models.UserLoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MPS| Log in</title>
+
+    <!-- Google Font: Source Sans Pro -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="~/admin/plugins/fontawesome-free/css/all.min.css">
+    <!-- icheck bootstrap -->
+    <link rel="stylesheet" href="~/admin/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="~/admin/dist/css/adminlte.min.css">
+</head>
+
+<body class="gray-bg">
+
+    <div class="middle-box text-center loginscreen animated fadeInDown">
+        <div>
+            <div>
+
+                <h1 class="logo-name">E.S.</h1>
+
+            </div>
+            <h3>Hoşgeldiniz MPS </h3>
+            <p>
+                marvelpilatesstudio.com Admin Paneli
+            </p>
+            <p>Giriş Yap</p>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert">
+            </div>
+            <form method="post" class="m-t" role="form">
+                <div class=" mb-3">
+                    <label class="col-form-label" asp-for="Email">E-Posta Adresi</label>
+                    <div class="col-md-12">
+                        <input asp-for="Email" class="form-control">
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Password" class="form-label" asp-for="Password">Şifre</label>
+                    <div class="col-md-12">
+                        <input asp-for="Password" class="form-control" type="password">
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                
+                <p class="text-muted text-center"><small>Hesabınız yok ise </small></p>
+                <a class="btn btn-sm btn-white btn-block" asp-area="Admin" asp-controller="Login" asp-action="SignUp">Kayıt Ol</a>
+
+            </form>
+            
+            
+            
+            
+            <form class="user" asp-action="Index" asp-controller="Login" method="post" asp-area="Admin">
+                <div class="form-group">
+
+                    <input type="text" class="form-control form-control-user" id="exampleInputEmail" placeholder="Kullanıcı Adı" name="Username" />
+                </div>
+                <div class="form-group">
+
+                    <input type="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Şifre" name="Password" />
+                </div>
+                <input type="submit" class="btn btn-primary btn-user btn-block" value="Giriş Yap" />
+            </form>
+            
+
+            <p class="m-t"> <small>erkansalihoglu.com @DateTime.Now</small> </p>
+            <p class="m-t"> <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank">Site Ön yüzüne Gitmek İçin Tıklayınız</a>  </p>
+        </div>
+    </div>
+
+<!-- jQuery -->
+<script src="~/admin/plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="~/admin/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+<script src="~/admin/dist/js/adminlte.min.js"></script>
+
+</body>
+
+</html>

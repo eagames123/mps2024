@@ -8,5 +8,7 @@ namespace Mps2024.Project.Business.Abstract
 
         int InsertContactForm(ContactForm contactForm);
 
+
+
     }
 }

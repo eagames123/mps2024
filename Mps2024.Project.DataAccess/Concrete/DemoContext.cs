@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Mps2024.Project.Entities.Entities.Concrete;
 
 namespace Mps2024.Project.DataAccess.Concrete
 {
-    public class DemoContext : DbContext
+    public class DemoContext : IdentityDbContext<AppUser, AppRole, int>
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
