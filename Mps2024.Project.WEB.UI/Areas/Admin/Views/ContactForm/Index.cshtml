@@ -48,6 +48,7 @@
                                         <th>Ip Adresi</th>
                                         <th>Tarih</th>
                                         <th>Güvenlik Kodu</th>
+                                        <th>İşlemler</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -62,6 +63,10 @@
                                             <td>@item.IpAddress</td>
                                             <td>@item.CreateDate</td>
                                             <td>@item.CaptchaCode</td>
+                                            <td>
+                                                <a asp-area="Admin" asp-controller="ContactForm" asp-action="UpdateForm" asp-route-id="@item.id" class="btn btn-block btn-warning btn-flat">Güncelle</a>
+                                                <a asp-area="Admin" asp-controller="ContactForm" asp-action="DeleteForm" asp-route-id="@item.id" class="btn btn-block btn-danger btn-flat">Sil</a>
+                                            </td>
                                         </tr>
                                     }
                                 </tbody>
@@ -75,6 +80,7 @@
                                         <th>Ip Adresi</th>
                                         <th>Tarih</th>
                                         <th>Güvenlik Kodu</th>
+                                        <th>İşlemler</th>
                                     </tr>
                                 </tfoot>
                             </table>
