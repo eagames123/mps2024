@@ -26,9 +26,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     var cookieBuilder = new CookieBuilder();
     cookieBuilder.Name = "MPSPanelCookie";
-    options.LoginPath = new PathString("/Admin/Login/SignIn");
-    options.LogoutPath = new PathString("/Admin/Default/Logout");
-    options.AccessDeniedPath = new PathString("/Admin/Default/AccessDenied");
+    options.LoginPath = new PathString("/giris-yap");
+    options.LogoutPath = new PathString("/cikis-yap");
+    options.AccessDeniedPath = new PathString("/yetki-kontrol");
     options.Cookie = cookieBuilder;
     options.ExpireTimeSpan = TimeSpan.FromDays(60);
     options.SlidingExpiration = true;

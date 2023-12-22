@@ -64,7 +64,7 @@ namespace Mps2024.Project.WEB.UI.Controllers
                         SmtpClient client = new SmtpClient("webmail.marvelpilatesstudio.com", 587);
                         MailMessage mesaj = new MailMessage();
                         mesaj.To.Add($"{contactForms.Email}");
-                        mesaj.Bcc.Add("iletisim@marvelpilatesstudio.com,serkan.salihoglu@hotmail.com,erkan.salihoglu@hotmail.com");
+                        mesaj.Bcc.Add("iletisim@marvelpilatesstudio.com,serkan.salihoglu@hotmail.com,salihogluserkan84@gmail.com,erkan.salihoglu@hotmail.com");
                         mesaj.From = new MailAddress("iletisim@marvelpilatesstudio.com");
                         mesaj.Subject = "İletişim Formu";
                         mesaj.Body = "Ad Soyad : " + contactForms.NameSurname + "<br/> E-Posta Adres : " + contactForms.Email + "<br/> Telefon Numarası : " + contactForms.Phone + "<br/> Mesaj : " + contactForms.Message;

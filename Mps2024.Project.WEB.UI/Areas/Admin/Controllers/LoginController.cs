@@ -19,6 +19,7 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             _userManager = userManager;
         }
 
+        //[Route("login")]
         public IActionResult Index()
         {
             return RedirectToAction("SignIn");
@@ -43,12 +44,14 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             return View();
         }
 
+        [Route("kayit-ol")]
         [HttpGet]
         public IActionResult SignUp()
         {
             return View();
         }
 
+        [Route("kayit-ol")]
         [HttpPost]
         public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
         {
@@ -80,12 +83,14 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             return View();
         }
 
+        [Route("giris-yap")]
         [HttpGet]
         public IActionResult SignIn()
         {
             return View();
         }
 
+        [Route("giris-yap")]
         [HttpPost]
         public async Task<IActionResult> SignIn(UserLoginViewModel userLoginViewModel)
         {
