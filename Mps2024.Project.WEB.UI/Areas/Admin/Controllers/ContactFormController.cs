@@ -10,7 +10,7 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
     [Area("Admin")]
     public class ContactFormController : Controller
     {
-        IContactFormService _contactFormService;
+        readonly IContactFormService _contactFormService;
 
         public ContactFormController(IContactFormService contactFormService)
         {

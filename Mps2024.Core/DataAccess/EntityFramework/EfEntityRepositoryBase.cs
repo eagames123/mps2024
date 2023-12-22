@@ -65,6 +65,14 @@ namespace Mps2024.Core.DataAccess.EntityFramework
             }
         }
 
+        public int Count(TEntity entity)
+        {
+            using (TContext context = new TContext())
+            {
+                return context.Set<TEntity>().Count();
+            }
+        }
+
         public IQueryable<TEntity> GetAllQeuryable()
         {
             using (TContext context = new TContext())

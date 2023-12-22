@@ -30,5 +30,10 @@ namespace Mps2024.Project.Business.Concrete
                 return 0;
             }
         }
+
+        public int CountContactForm(ContactForm contactForm)
+        {
+            return _contactFormDal.Count(contactForm);
+        }
     }
 }

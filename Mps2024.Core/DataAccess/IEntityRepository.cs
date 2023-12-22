@@ -7,6 +7,7 @@ namespace Mps2024.Core.DataAccess
     {
         Task<List<T>> GetAll(Expression<Func<T, bool>> filter);
         Task<List<T>> GetAll();
+        int Count(T entity);
         IQueryable<T> GetAllQeuryable();
         T Get(Expression<Func<T, bool>> filter);
         int Add(T entity);
