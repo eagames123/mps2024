@@ -16,5 +16,11 @@ namespace Mps2024.Project.WEB.UI.Controllers
             return View();
         }
 
+        [Route("elif-salihoglu")]
+        public IActionResult Elifsalihoglu()
+        {
+            return View();
+        }
+
     }
 }

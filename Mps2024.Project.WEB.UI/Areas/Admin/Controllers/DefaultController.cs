@@ -25,9 +25,10 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
         }
 
         [Route("cikis-yap")]
-        public async Task Logout()
+        public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Default");
         }
         [Route("yetki-kontrol")]
         public async Task<IActionResult> AccessDenied(string ReturnUrl)
