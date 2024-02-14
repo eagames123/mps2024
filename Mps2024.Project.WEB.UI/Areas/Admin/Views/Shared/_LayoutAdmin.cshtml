@@ -8,12 +8,17 @@
         </div>
         <partial name="Partial/_NavbarPartial" />
         <partial name="Partial/_LeftSideBarMenuPartial" />
-        @RenderBody()
+        <div class="content-wrapper">
+            @RenderBody()
+        </div>
         <footer class="main-footer">
             <strong> Copyright &copy; @DateTime.Now <a target="_blank" href="https://marvelpilatesstudio.com/"> marvelpilatesstudio.com </a></strong> Tüm Hakları Saklıdır.
         </footer>
         <aside class="control-sidebar control-sidebar-dark"></aside>
     </div>
     <partial name="Partial/_ScriptAreaPartial" />
-    </body>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
 </html>

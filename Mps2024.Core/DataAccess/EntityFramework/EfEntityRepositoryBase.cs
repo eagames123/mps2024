@@ -11,6 +11,11 @@ namespace Mps2024.Core.DataAccess.EntityFramework
         where TContext : DbContext, new()  //TContext DbContext türünde olmalı , newlenebilmeli 
 
     {
+        TEntity? IEntityRepository<TEntity>.GetByIdNoAsync(Expression<Func<TEntity, bool>> filter)
+        {
+            using TContext context = new TContext();
+            return context.Set<TEntity>().SingleOrDefault(filter);
+        }
 
         public int Add(TEntity entity)
         {
@@ -24,24 +29,19 @@ namespace Mps2024.Core.DataAccess.EntityFramework
             }
         }
 
-        public void Delete(TEntity entity)
+        public int Delete(TEntity entity)
         {
-            using (TContext context = new TContext())
-            {
-                var deletedEntity = context.Entry(entity);
-
-                deletedEntity.State = EntityState.Deleted;
-
-                context.SaveChanges();
-            }
+            using TContext context = new TContext();
+            var deletedEntity = context.Entry(entity);
+            deletedEntity.State = EntityState.Deleted;
+            int result = context.SaveChanges();
+            return result == 1 ? 1 : 0;
         }
 
-        public TEntity Get(Expression<Func<TEntity, bool>> filter)
+        public async Task<TEntity?> Get(Expression<Func<TEntity, bool>> filter)
         {
-            using (TContext context = new TContext())
-            {
-                return context.Set<TEntity>().SingleOrDefault(filter);
-            }
+            await using TContext context = new TContext();
+            return await context.Set<TEntity>().SingleOrDefaultAsync(filter);
         }
 
         public async Task<List<TEntity>> GetAll(Expression<Func<TEntity, bool>> filter)
@@ -61,7 +61,7 @@ namespace Mps2024.Core.DataAccess.EntityFramework
             {
                 //asnotracking ram e yazma ben burada ıslem yapmıcam demek 
                 //sadece okuyor degısıklıklerı takıp etmıyor
-                return await context.Set<TEntity>().DefaultIfEmpty().ToListAsync();
+                return await context.Set<TEntity>().DefaultIfEmpty().AsNoTracking().OrderByDescending(x => x.id).ToListAsync();
             }
         }
 
