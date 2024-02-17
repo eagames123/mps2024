@@ -9,8 +9,8 @@ namespace Mps2024.Core.DataAccess
         Task<List<T>> GetAll();
         int Count(T entity);
         IQueryable<T> GetAllQeuryable();
-        Task<T?> Get(Expression<Func<T, bool>> filter);
-        T? GetByIdNoAsync(Expression<Func<T, bool>> filter);
+        Task<T?> GetAsync(Expression<Func<T, bool>> filter);
+        T? GetById(Expression<Func<T, bool>> filter);
         int Add(T entity);
         void Update(T entity);
         int Delete(T entity);

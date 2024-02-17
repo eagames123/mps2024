@@ -11,7 +11,7 @@ namespace Mps2024.Core.DataAccess.EntityFramework
         where TContext : DbContext, new()  //TContext DbContext türünde olmalı , newlenebilmeli 
 
     {
-        TEntity? IEntityRepository<TEntity>.GetByIdNoAsync(Expression<Func<TEntity, bool>> filter)
+        TEntity? IEntityRepository<TEntity>.GetById(Expression<Func<TEntity, bool>> filter)
         {
             using TContext context = new TContext();
             return context.Set<TEntity>().SingleOrDefault(filter);
@@ -38,7 +38,7 @@ namespace Mps2024.Core.DataAccess.EntityFramework
             return result == 1 ? 1 : 0;
         }
 
-        public async Task<TEntity?> Get(Expression<Func<TEntity, bool>> filter)
+        public async Task<TEntity?> GetAsync(Expression<Func<TEntity, bool>> filter)
         {
             await using TContext context = new TContext();
             return await context.Set<TEntity>().SingleOrDefaultAsync(filter);

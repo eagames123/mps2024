@@ -64,13 +64,14 @@
                                         <td>@item.CreateDate</td>
                                         <td>@item.CaptchaCode</td>
                                         <td>
-                                            <a asp-area="Admin" asp-controller="ContactForm" asp-action="UpdateForm" asp-route-id="@item.id" class="btn btn-block btn-warning btn-flat">Güncelle</a>
-                                            @* <a asp-area="Admin" asp-controller="ContactForm" asp-action="DeleteFormPage" asp-route-id="@item.id" class="btn btn-block btn-danger btn-flat">Sil</a>
-                                        *@
+                                            <a asp-area="Admin" asp-controller="ContactForm" asp-action="AnswerMailPage" asp-route-id="@item.id" class="btn btn-block btn-warning btn-flat">Yanıtla</a>
+
+                                             <a asp-area="Admin" asp-controller="ContactForm" asp-action="DeleteFormPage" asp-route-id="@item.id" class="btn btn-block btn-danger btn-flat">Sil</a>
+                                        
                                             @* <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#modal-danger">
                                         Launch Danger Modal
                                         </button> *@
-                                            <a title="Sil" class="btn btn-outline btn-danger demo3">Sil</a>
+                                           @*  <a title="Sil" class="btn btn-outline btn-danger demo3">Sil</a> *@
                                             @* <button class="show-example-btn" aria-label="Try me!">Try me!</button> *@
                                         </td>
                                     </tr>
@@ -153,73 +154,73 @@
             //     }
             // });
 
-            $(".demo3").click(function (e) {
-                e.preventDefault();
-                var id = $("#numara").html();
-                
-                swal.fire({
-                    title: "Silmek istediğinize emin misiniz?",
-                    text: "Veri fiziksel olarak silinecektir!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#3085d6",
-                    cancelButtonColor: "#d33",
-                    confirmButtonText: "Evet",
-                    cancelButtonText: "Hayır",
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "/iletisim-formu-sil/" + id,
-                            type: "POST",
-                            success: function () {
-                                swal.fire("Silindi!", "Data silme işlemi başarılı.", "success");
-                                setTimeout(function () {
-                                    location.reload(true);
-                                },
-                                    5000);
-                            },
-                            error: function () {
-                                swal.fire("Problem!", "Bir problem oluştu.", "error");
-                                setTimeout(function () {
-                                        location.reload();
-                                    },
-                                    5000);
-                            },
-                        });
-                    }
-                });
-            });
+            // $(".demo3").click(function (e) {
+            //     e.preventDefault();
+            //     var id = $("#numara").html();
+            //     alert(id);
+            //     swal.fire({
+            //         title: "Silmek istediğinize emin misiniz?",
+            //         text: "Veri fiziksel olarak silinecektir!",
+            //         icon: "warning",
+            //         showCancelButton: true,
+            //         confirmButtonColor: "#3085d6",
+            //         cancelButtonColor: "#d33",
+            //         confirmButtonText: "Evet",
+            //         cancelButtonText: "Hayır",
+            //     }).then((result) => {
+            //         if (result.isConfirmed) {
+            //             $.ajax({
+            //                 url: "/iletisim-formu-sil/" + id,
+            //                 type: "POST",
+            //                 success: function () {
+            //                     swal.fire("Silindi!", "Data silme işlemi başarılı.", "success");
+            //                     setTimeout(function () {
+            //                         location.reload(true);
+            //                     },
+            //                         5000);
+            //                 },
+            //                 error: function () {
+            //                     swal.fire("Problem!", "Bir problem oluştu.", "error");
+            //                     setTimeout(function () {
+            //                             location.reload();
+            //                         },
+            //                         5000);
+            //                 },
+            //             });
+            //         }
+            //     });
+            // });
 
-            // if ('@(TempData["Add"])' == "True") {
-            //     setTimeout(function () {
-            //         toastr.options = {
-            //             closeButton: true,
-            //             progressBar: true,
-            //             showMethod: 'slideDown',
-            //             positionClass: "toast-top-full-width",
-            //             timeOut: 5000
-            //         };
-            //         toastr.success('İşlemi Tamamlanmıştır', 'Veri Girişi');
+            if ('@(TempData["Delete"])' == "True") {
+                setTimeout(function () {
+                    toastr.options = {
+                        closeButton: true,
+                        progressBar: true,
+                        showMethod: 'slideDown',
+                        positionClass: "toast-top-full-width",
+                        timeOut: 3000
+                    };
+                    toastr.success('İşlemi Tamamlanmıştır', 'Veri Silme');
 
-            //     },
-            //         5000);
-            // }
+                },
+                    1000);
+            }
 
 
-            // if ('@(TempData["Add"])' == "False") {
-            //     setTimeout(function () {
-            //         toastr.options = {
-            //             closeButton: true,
-            //             progressBar: true,
-            //             showMethod: 'slideDown',
-            //             positionClass: "toast-top-full-width",
-            //             timeOut: 5000
-            //         };
-            //         toastr.success('Problem', 'Veri Eklenemedi!');
+            if ('@(TempData["Delete"])' == "False") {
+                setTimeout(function () {
+                    toastr.options = {
+                        closeButton: true,
+                        progressBar: true,
+                        showMethod: 'slideDown',
+                        positionClass: "toast-top-full-width",
+                        timeOut: 3000
+                    };
+                    toastr.success('Problem', 'Veri Silinemedi!');
 
-            //     },
-            //         5000);
-            // }
+                },
+                    1000);
+            }
 
 
         });

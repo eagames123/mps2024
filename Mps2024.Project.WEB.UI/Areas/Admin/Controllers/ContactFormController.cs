@@ -10,8 +10,8 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
     [Area("Admin")]
     public class ContactFormController : Controller
     {
-        readonly IContactFormService _contactFormService;
 
+        readonly IContactFormService _contactFormService;
         public ContactFormController(IContactFormService contactFormService)
         {
             _contactFormService = contactFormService;
@@ -28,37 +28,35 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
         }
 
         [Route("iletisim-formugonder")]
-        public IActionResult CreateMail()
+        public async Task<IActionResult> AnswerMailPage(int id)
         {
-            return View();
+            ContactForm? contactForm = await _contactFormService.GetByIdAsync(id);
+            return View(contactForm);
         }
 
-        //[Route("iletisim-formu-sil-sayfasi")]
-        //public async Task<ActionResult> DeleteFormPage(int id)
-        //{
-        //    ContactForm? contactForm = await _contactFormService.GetById(id);
-        //    return View(contactForm);
-        //}
-
-        //[Route("iletisim-formu-sil")]
-        //[HttpPost]
-        //public IActionResult DeleteForm(ContactForm contactForm)
-        //{
-        //    int result = _contactFormService.Delete(contactForm);
-
-        //    TempData["Delete"] = result == 0 ? "False" : "True";
-
-        //    return result == 0 ? RedirectToAction("Index") : RedirectToAction("Index");
-
-        //}
-
-        [Route("iletisim-formu-sil/{id}")]
-        public IActionResult Delete(int id)
+        [Route("iletisim-formu-sil-sayfasi")]
+        public async Task<ActionResult> DeleteFormPage(int id)
         {
-            var detail = _contactFormService.GetByIdNoAsync(id);
-            int result = _contactFormService.Delete(detail);
-            return RedirectToAction("Index");
+            ContactForm? contactForm = await _contactFormService.GetByIdAsync(id);
+            return View(contactForm);
         }
+
+        [Route("iletisim-formu-sil")]
+        [HttpPost]
+        public IActionResult DeleteForm(ContactForm contactForm)
+        {
+            int result = _contactFormService.Delete(contactForm);
+            TempData["Delete"] = result == 0 ? "False" : "True";
+            return result == 0 ? RedirectToAction("Index") : RedirectToAction("Index");
+        }
+
+        //[Route("iletisim-formu-sil/{id}")]
+        //public IActionResult Delete(int id)
+        //{
+        //    var detail = _contactFormService.GetById(id);
+        //    int result = _contactFormService.Delete(detail);
+        //    return RedirectToAction("Index");
+        //}
 
     }
 }

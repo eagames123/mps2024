@@ -7,8 +7,8 @@ namespace Mps2024.Project.Business.Abstract
         Task<List<ContactForm>> GetAll();
         int InsertContactForm(ContactForm contactForm);
         int CountContactForm(ContactForm contactForm);
-        Task<ContactForm?> GetById(int id);
-        ContactForm? GetByIdNoAsync(int id);
+        Task<ContactForm?> GetByIdAsync(int id);
+        ContactForm? GetById(int id);
         int Delete(ContactForm contactForm);
 
 
