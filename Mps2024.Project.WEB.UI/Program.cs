@@ -8,6 +8,7 @@ using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.WEB.UI.Data;
 using Mps2024.Project.WEB.UI.Models;
 using Mps2024.Project.WEB.UI.Services;
+using Mps2024.Project.WEB.UI.Services.Bildirim;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -77,6 +78,17 @@ builder.Services.AddScoped<LoginCodeMailSender>();
 // E-posta (SMTP) ayarları: appsettings.json "Smtp" bölümü; şifre User Secrets / Production ayarında
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddScoped<ContactMailSender>();
+
+// Bildirimler (7. adım): e-posta + telefon (Web Push). Anahtarlar: "WebPush" bölümü (gizli anahtar User Secrets / Production)
+builder.Services.Configure<WebPushAyarlari>(builder.Configuration.GetSection(WebPushAyarlari.SectionName));
+builder.Services.AddScoped<IPushSubscriptionDal, EfPushSubscriptionDal>();
+builder.Services.AddScoped<INotificationLogDal, EfNotificationLogDal>();
+builder.Services.AddScoped<INotificationService, NotificationManager>();
+builder.Services.AddScoped<Bildirimci>();
+builder.Services.AddSingleton<BildirimKuyrugu>();
+builder.Services.AddHostedService<BildirimGonderici>();
+builder.Services.AddSingleton<BildirimZamanlayici>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<BildirimZamanlayici>());
 
 // İletişim formu spam koruması: aynı IP'den 10 dakikada en fazla 5 gönderim
 builder.Services.AddRateLimiter(options =>

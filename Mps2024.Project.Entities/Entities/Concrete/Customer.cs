@@ -39,6 +39,8 @@ namespace Mps2024.Project.Entities.Entities.Concrete
         public string? AdminNote { get; set; }
 
         public bool IsActive { get; set; } = true;
+        /// <summary>Ders hatırlatma / kayıt / iptal / paket e-postaları (müşteri Hesabım'dan kapatabilir).</summary>
+        public bool EmailNotifications { get; set; } = true;
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 

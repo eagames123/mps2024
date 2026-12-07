@@ -1,0 +1,104 @@
+using Mps2024.Project.Business;
+using Mps2024.Project.Business.Abstract;
+
+namespace Mps2024.Project.WEB.UI.Services.Bildirim
+{
+    /// <summary>
+    /// 5 dakikada bir zamanı gelen bildirimleri kuyruğa ekler (her biri NotificationLogs ile bir kez):
+    /// - Önceki akşam 20:00'den sonra: yarınki dersler için hatırlatma
+    /// - Dersten 2 saat önce: hatırlatma (ders 2 saatten kısa süre önce ayırtıldıysa gönderilmez)
+    /// - 09:00-21:00 arası: paketinde 1 ders kalan / dersi biten / 7 gün içinde biten paket
+    /// Not: Paylaşımlı hostingde site uzun süre ziyaret edilmezse uyuyabilir; o sırada bu servis de durur
+    /// (canlıda dışarıdan düzenli "ping" ya da hosting'in "always on" ayarı gerekir, notlarda).
+    /// </summary>
+    public class BildirimZamanlayici : BackgroundService
+    {
+        private static readonly TimeSpan Aralik = TimeSpan.FromMinutes(5);
+
+        private readonly IServiceScopeFactory _scopes;
+        private readonly ILogger<BildirimZamanlayici> _log;
+
+        public BildirimZamanlayici(IServiceScopeFactory scopes, ILogger<BildirimZamanlayici> log)
+        {
+            _scopes = scopes;
+            _log = log;
+        }
+
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken); // site açılışı bitsin
+                using var timer = new PeriodicTimer(Aralik);
+                do
+                {
+                    try
+                    {
+                        Calistir();
+                    }
+                    catch (Exception ex)
+                    {
+                        _log.LogError(ex, "Zamanlanmış bildirimler kontrol edilemedi.");
+                    }
+                } while (await timer.WaitForNextTickAsync(stoppingToken));
+            }
+            catch (OperationCanceledException)
+            {
+                // site kapanıyor
+            }
+        }
+
+        /// <summary>Bir kontrol turu (test için de çağrılabilir).</summary>
+        public void Calistir()
+        {
+            using var scope = _scopes.CreateScope();
+            var sp = scope.ServiceProvider;
+            var servis = sp.GetRequiredService<INotificationService>();
+            var paketler = sp.GetRequiredService<IPackageService>();
+            var bildirimci = sp.GetRequiredService<Bildirimci>();
+            var now = StudioClock.Now;
+
+            // 1) Önceki akşam hatırlatması
+            if (now.Hour >= 20)
+            {
+                var yarin = now.Date.AddDays(1);
+                foreach (var t in servis.GetReservationsStarting(yarin, yarin.AddDays(1).AddTicks(-1)))
+                {
+                    // Bu akşam ayırttıysa az önce "Dersiniz ayrıldı" bildirimi aldı
+                    if (t.ReservationCreatedAt >= now.Date.AddHours(19)) continue;
+                    if (servis.TryMarkSent($"aksam:{t.ReservationId}:{t.StartTime:yyyyMMddHHmm}"))
+                        bildirimci.AksamHatirlatmasi(t);
+                }
+            }
+
+            // 2) 2 saat önce hatırlatma
+            foreach (var t in servis.GetReservationsStarting(now, now.AddHours(2)))
+            {
+                if (t.ReservationCreatedAt > t.StartTime.AddHours(-2)) continue;
+                if (servis.TryMarkSent($"2saat:{t.ReservationId}:{t.StartTime:yyyyMMddHHmm}"))
+                    bildirimci.IkiSaatHatirlatmasi(t);
+            }
+
+            // 3) Paket bitiyor (gece rahatsız etmesin)
+            if (now.Hour >= 9 && now.Hour < 21)
+            {
+                foreach (var p in paketler.GetEndingSoon(7, 1))
+                {
+                    var c = p.Package.Customer;
+                    if (c == null || !c.IsActive) continue;
+                    // Müşterinin kullanılabilir başka paketi varsa uyarmaya gerek yok
+                    if (paketler.GetCustomerPackages(c.id).Any(o => o.Package.id != p.Package.id && o.IsUsable)) continue;
+
+                    var dersAzaldi = p.RemainingLessons <= 1;
+                    var anahtar = dersAzaldi
+                        ? $"paket-ders:{p.Package.id}:{p.RemainingLessons}"
+                        : $"paket-tarih:{p.Package.id}:{p.Package.EndDate:yyyyMMdd}";
+                    if (servis.TryMarkSent(anahtar))
+                        bildirimci.PaketBitiyor(c, p.Package.Name, p.RemainingLessons, p.Package.EndDate, dersAzaldi);
+                }
+            }
+
+            servis.CleanupLogs(now.AddDays(-60));
+        }
+    }
+}

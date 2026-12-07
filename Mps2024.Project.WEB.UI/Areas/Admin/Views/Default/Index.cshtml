@@ -3,6 +3,7 @@
 @inject IClassSessionService Dersler
 @inject IPackageService Paketler
 @inject ICustomerService Musteriler
+@inject Microsoft.Extensions.Options.IOptions<Mps2024.Project.WEB.UI.Services.Bildirim.WebPushAyarlari> PushAyar
 @{
     Layout = "_LayoutAdmin";
     ViewData["Title"] = "Anasayfa";
@@ -108,5 +109,24 @@
                 </div>
             </div>
         </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card card-outline card-secondary" data-push-kutu data-vapid="@PushAyar.Value.PublicKey">
+                    @Html.AntiForgeryToken()
+                    <div class="card-header"><h3 class="card-title"><i class="far fa-bell mr-1"></i> Telefon bildirimi</h3></div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">Müşteri siteden ders ayırtınca bu cihaza bildirim gelir. (E-posta ayrıca Smtp:NotifyTo adreslerine gider.)</p>
+                        <p class="mb-2" data-push-durum aria-live="polite">Kontrol ediliyor…</p>
+                        <button type="button" class="btn btn-sm btn-danger" data-push-ac hidden>Bu cihazda bildirimleri aç</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-push-kapat hidden>Kapat</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-push-deneme hidden>Deneme gönder</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+
+@section Scripts {
+    <script src="~/js/bildirim.js" asp-append-version="true"></script>
+}

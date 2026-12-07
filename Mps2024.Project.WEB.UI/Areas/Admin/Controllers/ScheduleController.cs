@@ -4,6 +4,7 @@ using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.Entities.Entities.Enums;
 using Mps2024.Project.WEB.UI.Areas.Admin.Models;
+using Mps2024.Project.WEB.UI.Services.Bildirim;
 
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
@@ -122,18 +123,28 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 
         [HttpPost("panel/dersler/{id:int}/iptal")]
         [ValidateAntiForgeryToken]
-        public IActionResult CancelSession(int id, string? returnUrl)
+        public IActionResult CancelSession(int id, string? returnUrl,
+            [FromServices] INotificationService bildirimVerisi, [FromServices] Bildirimci bildirimci)
         {
-            Bildir(_sessions.Cancel(id));
+            // Kayıtlılar iptalden önce alınır (iptal sonrası kayıtlar "İptal" olur)
+            var kayitlilar = bildirimVerisi.GetActiveReservations(id);
+            var sonuc = _sessions.Cancel(id);
+            Bildir(sonuc);
+            if (sonuc.Success) bildirimci.DersIptalEdildi(kayitlilar);
             return GeriDon(returnUrl, nameof(Index), "Schedule");
         }
 
         [HttpPost("panel/dersler/{id:int}/kayit")]
         [ValidateAntiForgeryToken]
-        public IActionResult Book(int id, int customerId, bool paketsiz, string? returnUrl)
+        public async Task<IActionResult> Book(int id, int customerId, bool paketsiz, string? returnUrl, [FromServices] Bildirimci bildirimci)
         {
             if (customerId <= 0) Hata("Müşteri seçin.");
-            else Bildir(_reservations.Book(id, customerId, withoutPackage: paketsiz));
+            else
+            {
+                var sonuc = _reservations.Book(id, customerId, withoutPackage: paketsiz);
+                Bildir(sonuc);
+                if (sonuc.Success && sonuc.Id.HasValue) await bildirimci.KayitYapildiAsync(sonuc.Id.Value, musteriYapti: false);
+            }
             return GeriDon(returnUrl, nameof(Index), "Schedule");
         }
 

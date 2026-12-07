@@ -7,10 +7,11 @@
     /offline.html gösterilir.
   - CSS, JS, resim ve yazı tipleri önbellekten hızlıca verilir, arka planda yenilenir.
   - Yönetici paneli (/Admin), giriş/çıkış ve form gönderimleri (POST) hiç karışmaz.
+  - Telefon bildirimleri (push): gelen bildirimi gösterir, dokununca ilgili sayfayı açar.
 
   Bu dosyada bir şey değiştirince SURUM'ü bir artırın; eski önbellek silinir.
 */
-const SURUM = 'mp-v1';
+const SURUM = 'mp-v2';
 const SABIT = SURUM + '-sabit';
 const DOSYALAR = SURUM + '-dosyalar';
 const CEVRIMDISI = '/offline.html';
@@ -97,4 +98,38 @@ self.addEventListener('fetch', function (e) {
     );
   }
   // Diğer her şey (Google Tag Manager, harita vb.) tarayıcının normal davranışıyla gider
+});
+
+// ---------- Telefon bildirimleri (Web Push) ----------
+self.addEventListener('push', function (e) {
+  var veri = {};
+  try { veri = e.data ? e.data.json() : {}; } catch (_) { veri = { body: e.data ? e.data.text() : '' }; }
+  var baslik = veri.title || 'Marvel Pilates Studio';
+  e.waitUntil(self.registration.showNotification(baslik, {
+    body: veri.body || '',
+    icon: '/img/pwa/icon-192.png',
+    badge: '/img/pwa/icon-192.png',
+    tag: veri.tag || undefined,
+    lang: 'tr',
+    data: { url: veri.url || '/' }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var hedef = (e.notification.data && e.notification.data.url) || '/';
+  // Yalnız site içi adres açılır
+  var tam = new URL(hedef, self.location.origin);
+  if (tam.origin !== self.location.origin) tam = new URL('/', self.location.origin);
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (pencereler) {
+      for (var i = 0; i < pencereler.length; i++) {
+        var p = pencereler[i];
+        if (new URL(p.url).origin === self.location.origin && 'focus' in p) {
+          return p.navigate(tam.href).then(function (x) { return (x || p).focus(); }).catch(function () { return p.focus(); });
+        }
+      }
+      return self.clients.openWindow(tam.href);
+    })
+  );
 });

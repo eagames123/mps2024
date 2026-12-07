@@ -1,4 +1,6 @@
 @using Mps2024.Project.WEB.UI.Areas.Admin.Models
+@using Mps2024.Project.WEB.UI.Services.Bildirim
+@inject Microsoft.Extensions.Options.IOptions<WebPushAyarlari> PushAyar
 @model MemberAccountViewModel
 @{
     ViewData["Title"] = "Hesabım";
@@ -138,5 +140,36 @@
                 </table>
             </div>
         }
+
+        <h2 class="h3 mb-3 mt-5" id="bildirimler">Bildirimler</h2>
+        <p class="text-muted">Ders kaydı, ders hatırlatması (önceki akşam ve 2 saat önce), stüdyonun ders iptali ve paketiniz bitmek üzereyken haber veririz.</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="mp-account-card">
+                    <h3 class="h5">E-posta</h3>
+                    <p class="mb-3">@(string.IsNullOrWhiteSpace(c.Email) ? "Kayıtlı e-posta adresiniz yok." : c.Email)</p>
+                    <form method="post" action="/hesabim/bildirim-eposta">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="acik" value="@(c.EmailNotifications ? "false" : "true")" />
+                        <p class="mb-2"><strong>@(c.EmailNotifications ? "Açık" : "Kapalı")</strong></p>
+                        <button type="submit" class="mp-btn mp-btn-ghost mp-btn-sm">@(c.EmailNotifications ? "E-postaları kapat" : "E-postaları aç")</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mp-account-card" data-push-kutu data-vapid="@PushAyar.Value.PublicKey">
+                    @Html.AntiForgeryToken()
+                    <h3 class="h5">Telefon bildirimi</h3>
+                    <p class="mb-3" data-push-durum aria-live="polite">Kontrol ediliyor…</p>
+                    <button type="button" class="mp-btn mp-btn-sm" data-push-ac hidden>Bu cihazda bildirimleri aç</button>
+                    <button type="button" class="mp-btn mp-btn-ghost mp-btn-sm" data-push-kapat hidden>Kapat</button>
+                    <button type="button" class="mp-btn mp-btn-ghost mp-btn-sm" data-push-deneme hidden>Deneme gönder</button>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+
+@section Scripts {
+    <script src="~/js/bildirim.js" asp-append-version="true"></script>
+}

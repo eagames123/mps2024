@@ -29,6 +29,10 @@ namespace Mps2024.Project.DataAccess.Concrete
         public DbSet<BlogCategory> BlogCategories { get; set; }
         public DbSet<BlogPost> BlogPosts { get; set; }
 
+        // --- Bildirimler (7. adım) ---
+        public DbSet<PushSubscription> PushSubscriptions { get; set; }
+        public DbSet<NotificationLog> NotificationLogs { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             // Identity tabloları için gerekli; silinmemeli
@@ -45,6 +49,7 @@ namespace Mps2024.Project.DataAccess.Concrete
                 b.Property(x => x.HealthConsentVersion).HasMaxLength(10);
                 b.Property(x => x.HealthConsentMethod).HasMaxLength(50);
                 b.Property(x => x.AdminNote).HasMaxLength(1000);
+                b.Property(x => x.EmailNotifications).HasDefaultValue(true);
                 // Aynı telefon / e-posta ile ikinci müşteri olamaz (üye girişi bunlarla yapılır)
                 b.HasIndex(x => x.Phone).IsUnique();
                 b.HasIndex(x => x.Email).IsUnique().HasFilter("[Email] IS NOT NULL");
@@ -107,6 +112,24 @@ namespace Mps2024.Project.DataAccess.Concrete
                 b.HasIndex(x => x.Token).IsUnique();
                 b.HasIndex(x => new { x.CustomerId, x.CreatedAt });
                 b.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<PushSubscription>(b =>
+            {
+                b.Property(x => x.Endpoint).HasMaxLength(800).IsRequired();
+                b.Property(x => x.P256dh).HasMaxLength(200).IsRequired();
+                b.Property(x => x.Auth).HasMaxLength(100).IsRequired();
+                b.Property(x => x.UserAgent).HasMaxLength(300);
+                b.HasIndex(x => x.Endpoint).IsUnique();
+                b.HasIndex(x => x.AppUserId);
+                b.HasOne<AppUser>().WithMany().HasForeignKey(x => x.AppUserId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<NotificationLog>(b =>
+            {
+                b.Property(x => x.Key).HasMaxLength(100).IsRequired();
+                b.HasIndex(x => x.Key).IsUnique();
+                b.HasIndex(x => x.CreatedAt);
             });
 
             builder.Entity<SiteContent>(b =>

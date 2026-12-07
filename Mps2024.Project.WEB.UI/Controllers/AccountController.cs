@@ -8,6 +8,7 @@ using Mps2024.Project.Entities.Entities.Enums;
 using Mps2024.Project.WEB.UI.Data;
 using Mps2024.Project.WEB.UI.Models;
 using Mps2024.Project.WEB.UI.Services;
+using Mps2024.Project.WEB.UI.Services.Bildirim;
 
 namespace Mps2024.Project.WEB.UI.Controllers
 {
@@ -168,17 +169,29 @@ namespace Mps2024.Project.WEB.UI.Controllers
 
         [HttpPost("hesabim/ders-ayirt/{id:int}")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Book(int id)
+        public async Task<IActionResult> Book(int id, [FromServices] Bildirimci bildirimci)
         {
             var c = await CurrentCustomerAsync();
             if (c == null) return RedirectToAction(nameof(Login));
             var sonuc = _reservations.Book(id, c.id, byCustomer: true);
+            if (sonuc.Success && sonuc.Id.HasValue) await bildirimci.KayitYapildiAsync(sonuc.Id.Value, musteriYapti: true);
             TempData[sonuc.Success ? "uyeMesaj" : "uyeHata"] = sonuc.Message;
             // Ders programı sayfasından geldiyse oraya döner
             var geldigi = Request.Headers.Referer.ToString();
             if (geldigi.Contains("/ders-programi", StringComparison.OrdinalIgnoreCase) && Uri.TryCreate(geldigi, UriKind.Absolute, out var u) && Url.IsLocalUrl(u.PathAndQuery))
                 return LocalRedirect(u.PathAndQuery);
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost("hesabim/bildirim-eposta")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EmailNotifications(bool acik, [FromServices] INotificationService bildirim)
+        {
+            var c = await CurrentCustomerAsync();
+            if (c == null) return RedirectToAction(nameof(Login));
+            var sonuc = bildirim.SetEmailNotifications(c.id, acik);
+            TempData[sonuc.Success ? "uyeMesaj" : "uyeHata"] = sonuc.Message;
+            return Redirect(Url.Action(nameof(Index)) + "#bildirimler");
         }
 
         [HttpPost("hesabim/iptal/{id:int}")]
