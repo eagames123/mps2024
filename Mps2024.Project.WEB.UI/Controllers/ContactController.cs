@@ -1,6 +1,8 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Mps2024.Project.Business;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.WEB.UI.Models;
@@ -46,7 +48,9 @@ namespace Mps2024.Project.WEB.UI.Controllers
                 return View("Index", model);
             }
 
-            var now = DateTime.Now;
+            // Türkiye saati ve Türkçe tarih (sunucu ABD'de / İngilizce olabilir)
+            var now = StudioClock.Now;
+            var tr = new CultureInfo("tr-TR");
             var contactForm = new ContactForm
             {
                 NameSurname = model.NameSurname.Trim(),
@@ -56,7 +60,7 @@ namespace Mps2024.Project.WEB.UI.Controllers
                 SendingMailAddress = model.Email.Trim(),
                 CaptchaCode = model.CaptchaCode.Trim(),
                 KvkkAydinlatmaOkundu = model.AydinlatmaOkundu,
-                CreateDate = $"{now.ToLongDateString()} - {now.ToLongTimeString()}",
+                CreateDate = $"{now.ToString("D", tr)} - {now.ToString("T", tr)}",
                 // Ziyaretçinin IP'si (önceden jsonip.com'a soruluyordu; o, sunucunun kendi IP'sini veriyordu)
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty
             };
