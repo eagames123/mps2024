@@ -1,0 +1,60 @@
+@model Mps2024.Project.Entities.Entities.Concrete.ContactForm
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Mesaj: " + Model.NameSurname;
+    var konu = Uri.EscapeDataString("Marvel Pilates Studio - mesajınız hakkında");
+    var govde = Uri.EscapeDataString($"Merhaba {Model.NameSurname},\n\n\n\n---\nMesajınız ({Model.CreateDate}):\n{Model.Message}");
+    var telefon = new string(Model.Phone.Where(ch => char.IsDigit(ch) || ch == '+').ToArray());
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>@Model.NameSurname</h1>
+            <a class="btn btn-outline-secondary" asp-action="Index">İletişim formları</a>
+        </div>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Mesaj</h3></div>
+                    <div class="card-body">
+                        <p class="mb-0" style="white-space: pre-wrap">@Model.Message</p>
+                    </div>
+                    <div class="card-footer">
+                        <a class="btn btn-danger" href="mailto:@(Model.Email)?subject=@konu&body=@govde">
+                            <i class="fas fa-reply"></i> E-posta ile yanıtla
+                        </a>
+                        @if (telefon.Length > 0)
+                        {
+                            <a class="btn btn-outline-secondary" href="tel:@telefon"><i class="fas fa-phone"></i> Ara</a>
+                        }
+                        <small class="d-block text-muted mt-2">"E-posta ile yanıtla" bilgisayarınızdaki e-posta programını açar; yanıt oradan gönderilir.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Bilgiler</h3></div>
+                    <div class="card-body">
+                        <dl class="mb-0">
+                            <dt>Tarih</dt><dd>@Model.CreateDate</dd>
+                            <dt>Telefon</dt><dd>@Model.Phone</dd>
+                            <dt>E-posta</dt><dd>@Model.Email</dd>
+                            <dt>KVKK aydınlatma metni</dt><dd>@(Model.KvkkAydinlatmaOkundu ? "Okundu olarak işaretlendi" : "İşaretlenmedi (eski kayıt)")</dd>
+                            <dt>IP adresi</dt><dd class="mb-0">@Model.IpAddress</dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <form asp-action="DeleteForm" method="post" onsubmit="return confirm('Bu mesaj kalıcı olarak silinsin mi?');">
+                            <input type="hidden" name="id" value="@Model.id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Mesajı sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

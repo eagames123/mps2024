@@ -1,231 +1,77 @@
-﻿@{
+﻿@model List<Mps2024.Project.Entities.Entities.Concrete.ContactForm>
+@{
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "İletişim formları";
 }
-
-@model List<Mps2024.Project.Entities.Entities.Concrete.ContactForm>
-
-@* @model IOrderedEnumerable<Mps2024.Project.Entities.Entities.Concrete.ContactForm> *@
-
-
-
-<!-- Content Header (Page header) -->
 <section class="content-header">
     <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1>İletişim Formları</h1>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Default" asp-action="Index">Anasayfa</a></li>
-                    <li class="breadcrumb-item active" asp-area="Admin" asp-controller="ContactForm" asp-action="Index">İletişim Formları</li>
-                </ol>
-            </div>
-        </div>
-    </div><!-- /.container-fluid -->
+        <h1>İletişim formları</h1>
+    </div>
 </section>
-
-<!-- Main content -->
 <section class="content">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">İletişim Formları</h3>
-                    </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <table id="example1" class="table table-bordered table-striped">
-                            <thead>
+        <partial name="_PanelMesaj" />
+        <div class="card">
+            <div class="card-body">
+                @if (Model.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz mesaj yok.</p>
+                }
+                else
+                {
+                    <table id="iletisimTablosu" class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Ad soyad</th>
+                                <th>Telefon</th>
+                                <th>E-posta</th>
+                                <th>Mesaj</th>
+                                <th style="width: 1%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderByDescending(x => x.id))
+                            {
+                                var kisa = item.Message.Length > 120 ? item.Message[..120] + "…" : item.Message;
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Ad Soyad</th>
-                                    <th>Email</th>
-                                    <th>Telefon</th>
-                                    <th>Mesaj</th>
-                                    <th>Ip Adresi</th>
-                                    <th>Tarih</th>
-                                    <th>Güvenlik Kodu</th>
-                                    <th>KVKK</th>
-                                    <th>İşlemler</th>
+                                    <td class="text-nowrap small">@item.CreateDate</td>
+                                    <td>@item.NameSurname</td>
+                                    <td class="text-nowrap">@item.Phone</td>
+                                    <td>@item.Email</td>
+                                    <td>@kisa</td>
+                                    <td class="text-nowrap">
+                                        <a asp-action="Detail" asp-route-id="@item.id" class="btn btn-sm btn-primary">Aç</a>
+                                        <form asp-action="DeleteForm" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu mesaj kalıcı olarak silinsin mi?');">
+                                            <input type="hidden" name="id" value="@item.id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Model.OrderByDescending(x => x.id))
-                                {
-                                    <tr>
-                                        <td id="numara">@item.id</td>
-                                        <td>@item.NameSurname</td>
-                                        <td>@item.Email</td>
-                                        <td>@item.Phone</td>
-                                        <td>@item.Message</td>
-                                        <td>@item.IpAddress</td>
-                                        <td>@item.CreateDate</td>
-                                        <td>@item.CaptchaCode</td>
-                                        <td class="small">Aydınlatma: @(item.KvkkAydinlatmaOkundu ? "Okundu" : "-")</td>
-                                        <td>
-                                            <a asp-area="Admin" asp-controller="ContactForm" asp-action="AnswerMailPage" asp-route-id="@item.id" class="btn btn-block btn-warning btn-flat">Yanıtla</a>
-
-                                             <a asp-area="Admin" asp-controller="ContactForm" asp-action="DeleteFormPage" asp-route-id="@item.id" class="btn btn-block btn-danger btn-flat">Sil</a>
-                                        
-                                            @* <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#modal-danger">
-                                        Launch Danger Modal
-                                        </button> *@
-                                           @*  <a title="Sil" class="btn btn-outline btn-danger demo3">Sil</a> *@
-                                            @* <button class="show-example-btn" aria-label="Try me!">Try me!</button> *@
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Ad Soyad</th>
-                                    <th>Email</th>
-                                    <th>Telefon</th>
-                                    <th>Mesaj</th>
-                                    <th>Ip Adresi</th>
-                                    <th>Tarih</th>
-                                    <th>Güvenlik Kodu</th>
-                                    <th>KVKK</th>
-                                    <th>İşlemler</th>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                    <!-- /.card-body -->
-                </div>
-                <!-- /.card -->
+                            }
+                        </tbody>
+                    </table>
+                }
             </div>
-            <!-- /.col -->
         </div>
-        <!-- /.row -->
     </div>
-    <!-- /.container-fluid -->
 </section>
-<!-- /.content -->
-@* <div class="modal fade" id="modal-danger">
-    <div class="modal-dialog">
-        <div class="modal-content bg-danger">
-            <div class="modal-header">
-                <h4 class="modal-title">Uyarı</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>Silmek İstediğinize Emin misiniz?</p><p><b>Veri Fiziksel olarak silinecektir!</b></p>
-            </div>
-            <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-outline-light" data-dismiss="modal">Kapat</button>
-                <button type="button" class="btn btn-outline-light">Sil</button>
-            </div>
-        </div>
-        <!-- /.modal-content -->
-    </div>
-    <!-- /.modal-dialog -->
-</div>
-<!-- /.modal --> *@
-@*
-<button type="button" class="btn btn-success toastrDefaultSuccess">
-    Launch Success Toast
-</button> *@
+
 @section Scripts
 {
-
     <script>
-        $(document).ready(function () {
-
-
-            // Swal.fire({
-            //     title: "Are you sure?",
-            //     text: "You won't be able to revert this!",
-            //     icon: "warning",
-            //     showCancelButton: true,
-            //     confirmButtonColor: "#3085d6",
-            //     cancelButtonColor: "#d33",
-            //     confirmButtonText: "Yes, delete it!"
-            // }).then((result) => {
-            //     if (result.isConfirmed) {
-            //         Swal.fire({
-            //             title: "Deleted!",
-            //             text: "Your file has been deleted.",
-            //             icon: "success"
-            //         });
-            //     }
-            // });
-
-            // $(".demo3").click(function (e) {
-            //     e.preventDefault();
-            //     var id = $("#numara").html();
-            //     alert(id);
-            //     swal.fire({
-            //         title: "Silmek istediğinize emin misiniz?",
-            //         text: "Veri fiziksel olarak silinecektir!",
-            //         icon: "warning",
-            //         showCancelButton: true,
-            //         confirmButtonColor: "#3085d6",
-            //         cancelButtonColor: "#d33",
-            //         confirmButtonText: "Evet",
-            //         cancelButtonText: "Hayır",
-            //     }).then((result) => {
-            //         if (result.isConfirmed) {
-            //             $.ajax({
-            //                 url: "/iletisim-formu-sil/" + id,
-            //                 type: "POST",
-            //                 success: function () {
-            //                     swal.fire("Silindi!", "Data silme işlemi başarılı.", "success");
-            //                     setTimeout(function () {
-            //                         location.reload(true);
-            //                     },
-            //                         5000);
-            //                 },
-            //                 error: function () {
-            //                     swal.fire("Problem!", "Bir problem oluştu.", "error");
-            //                     setTimeout(function () {
-            //                             location.reload();
-            //                         },
-            //                         5000);
-            //                 },
-            //             });
-            //         }
-            //     });
-            // });
-
-            if ('@(TempData["Delete"])' == "True") {
-                setTimeout(function () {
-                    toastr.options = {
-                        closeButton: true,
-                        progressBar: true,
-                        showMethod: 'slideDown',
-                        positionClass: "toast-top-full-width",
-                        timeOut: 3000
-                    };
-                    toastr.success('İşlemi Tamamlanmıştır', 'Veri Silme');
-
-                },
-                    1000);
-            }
-
-
-            if ('@(TempData["Delete"])' == "False") {
-                setTimeout(function () {
-                    toastr.options = {
-                        closeButton: true,
-                        progressBar: true,
-                        showMethod: 'slideDown',
-                        positionClass: "toast-top-full-width",
-                        timeOut: 3000
-                    };
-                    toastr.success('Problem', 'Veri Silinemedi!');
-
-                },
-                    1000);
-            }
-
-
+        $(function () {
+            // Sunucudan en yeni üstte gelir; tablo kendi sıralamasını değiştirmesin
+            $("#iletisimTablosu").DataTable({
+                responsive: true, lengthChange: false, autoWidth: false, order: [],
+                columnDefs: [{ orderable: false, targets: -1 }],
+                language: {
+                    search: "Ara:", info: "_TOTAL_ mesajdan _START_ - _END_", infoEmpty: "Mesaj yok",
+                    infoFiltered: "(_MAX_ mesaj içinde)", zeroRecords: "Eşleşen mesaj yok",
+                    paginate: { previous: "Önceki", next: "Sonraki" }
+                }
+            });
         });
     </script>
 }

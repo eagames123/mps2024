@@ -1,17 +1,17 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Business.Abstract;
-using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.WEB.UI.Data;
 
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
+    /// <summary>Sitedeki iletişim formundan gelen mesajlar.</summary>
     [Authorize(Roles = AppRoles.Admin)]
     [Area("Admin")]
     public class ContactFormController : Controller
     {
+        private readonly IContactFormService _contactFormService;
 
-        readonly IContactFormService _contactFormService;
         public ContactFormController(IContactFormService contactFormService)
         {
             _contactFormService = contactFormService;
@@ -20,44 +20,27 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
         [Route("iletisim-formlari")]
         public async Task<IActionResult> Index()
         {
-            List<ContactForm> list = await _contactFormService.GetAll();
-
-            //IOrderedEnumerable<ContactForm> descList = list.OrderByDescending(x => x.id);
-
-            return View(list);
+            return View(await _contactFormService.GetAll());
         }
 
-        [Route("iletisim-formugonder")]
-        public async Task<IActionResult> AnswerMailPage(int id)
+        /// <summary>Mesajın tamamı; "E-posta ile yanıtla" yöneticinin kendi e-posta programını açar.</summary>
+        [HttpGet("iletisim-formlari/{id:int}")]
+        public async Task<IActionResult> Detail(int id)
         {
-            ContactForm? contactForm = await _contactFormService.GetByIdAsync(id);
-            return View(contactForm);
+            var form = await _contactFormService.GetByIdAsync(id);
+            return form == null ? NotFound() : View(form);
         }
 
-        [Route("iletisim-formu-sil-sayfasi")]
-        public async Task<ActionResult> DeleteFormPage(int id)
-        {
-            ContactForm? contactForm = await _contactFormService.GetByIdAsync(id);
-            return View(contactForm);
-        }
-
-        [Route("iletisim-formu-sil")]
-        [HttpPost]
+        [HttpPost("iletisim-formu-sil")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteForm(ContactForm contactForm)
+        public IActionResult DeleteForm(int id)
         {
-            int result = _contactFormService.Delete(contactForm);
-            TempData["Delete"] = result == 0 ? "False" : "True";
-            return result == 0 ? RedirectToAction("Index") : RedirectToAction("Index");
+            var form = _contactFormService.GetById(id);
+            if (form != null && _contactFormService.Delete(form) == 1)
+                TempData["mesaj"] = "Mesaj silindi.";
+            else
+                TempData["hata"] = "Mesaj silinemedi.";
+            return RedirectToAction(nameof(Index));
         }
-
-        //[Route("iletisim-formu-sil/{id}")]
-        //public IActionResult Delete(int id)
-        //{
-        //    var detail = _contactFormService.GetById(id);
-        //    int result = _contactFormService.Delete(detail);
-        //    return RedirectToAction("Index");
-        //}
-
     }
 }
