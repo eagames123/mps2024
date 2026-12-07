@@ -29,6 +29,11 @@ namespace Mps2024.Project.WEB.UI.Models
         [Display(Name = "Mesaj")]
         public string Message { get; set; } = string.Empty;
 
+        /// <summary>KVKK: ziyaretçi aydınlatma metnini okuduğunu işaretlemeli (rıza değil, bilgilendirme onayı).</summary>
+        [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için KVKK Aydınlatma Metni'ni okuduğunuzu işaretleyin.")]
+        [Display(Name = "Aydınlatma metni")]
+        public bool AydinlatmaOkundu { get; set; }
+
         [Required(ErrorMessage = "Lütfen toplama işleminin sonucunu yazın.")]
         [StringLength(3, ErrorMessage = "Toplama sonucunu kontrol edin.")]
         [Display(Name = "Sonuç")]

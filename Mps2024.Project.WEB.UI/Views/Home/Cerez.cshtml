@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Çerez Politikası";
+    ViewData["Description"] = "Marvel Pilates Studio web sitesinde kullanılan çerezler ve çerez tercihlerinizi nasıl yönetebileceğiniz.";
+    ViewData["HideVisit"] = true;
+}
+
+<section class="mp-page-head">
+    <div class="container">
+        <h1>Çerez Politikası</h1>
+        <p>Sitemizde hangi çerezleri neden kullandığımızı ve tercihlerinizi nasıl değiştirebileceğinizi açıklıyoruz.</p>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <article class="mp-prose mp-legal">
+            <p class="mp-legal-meta">Sürüm 1 &middot; Son güncelleme: 7 Aralık 2026</p>
+
+            <p>
+                <button type="button" class="mp-btn" data-cerez-ayar>Çerez tercihlerimi değiştir</button>
+            </p>
+
+            <h2>Çerez nedir?</h2>
+            <p>
+                Çerezler, bir web sitesini ziyaret ettiğinizde tarayıcınıza kaydedilen küçük metin dosyalarıdır. Bu sayfada çerezlerle birlikte,
+                aynı amaçla kullanılan tarayıcı depolama alanından (localStorage) da söz ediyoruz.
+            </p>
+
+            <h2>Kullandığımız çerezler</h2>
+
+            <h3>1. Zorunlu çerezler (her zaman açık)</h3>
+            <p>Sitenin çalışması ve güvenliği için gereklidir; izninize bağlı değildir (KVKK m.5/2-c ve f). Kapatılırsa form gönderme ve giriş yapma çalışmaz.</p>
+            <div class="table-responsive">
+                <table class="mp-table">
+                    <thead><tr><th>Ad</th><th>Amaç</th><th>Süre</th></tr></thead>
+                    <tbody>
+                        <tr><td>.AspNetCore.Antiforgery.*</td><td>Formların sahte isteklere karşı korunması (güvenlik)</td><td>Oturum</td></tr>
+                        <tr><td>.AspNetCore.Session</td><td>İletişim formundaki toplama sorusunun doğrulanması</td><td>Oturum (10 dk işlem yapılmazsa biter)</td></tr>
+                        <tr><td>MPSPanelCookie</td><td>Giriş yapan kullanıcının oturumunu açık tutmak</td><td>Oturum; &quot;Beni hatırla&quot; seçilirse 14 gün</td></tr>
+                        <tr><td>mp-cerez (localStorage)</td><td>Çerez tercihlerinizi hatırlamak</td><td>Siz silene kadar (en fazla 1 yıl sonra yeniden sorulur)</td></tr>
+                        <tr><td>mp-tema (localStorage)</td><td>Gece/gündüz görünüm tercihinizi hatırlamak</td><td>Siz silene kadar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>2. Analitik çerezler (izninizle)</h3>
+            <p>
+                Sitemizin kaç kişi tarafından, hangi sayfalarda nasıl kullanıldığını ölçmek için Google Tag Manager aracılığıyla Google Analytics
+                çerezleri kullanılır. Bu çerezler Google LLC (ABD) tarafından yerleştirilir; verileriniz yurt dışına aktarılır.
+                <strong>Yalnızca açık rıza vermeniz hâlinde</strong> yüklenir.
+            </p>
+            <div class="table-responsive">
+                <table class="mp-table">
+                    <thead><tr><th>Ad</th><th>Amaç</th><th>Süre</th></tr></thead>
+                    <tbody>
+                        <tr><td>_ga</td><td>Ziyaretçileri birbirinden ayırt etmek</td><td>2 yıl</td></tr>
+                        <tr><td>_ga_*</td><td>Oturum bilgisini tutmak</td><td>2 yıl</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>3. Harici içerik (izninizle)</h3>
+            <p>
+                Stüdyomuzun konumunu gösteren Google Haritalar penceresi, Google'ın kendi çerezlerini yerleştirebilir ve IP adresinizi Google'a iletir.
+                Bu nedenle harita, izin vermediğiniz sürece yüklenmez; dilerseniz &quot;Haritayı göster&quot; düğmesiyle tek seferlik açabilirsiniz.
+                Google'ın çerezleri hakkında bilgi: <a href="https://policies.google.com/technologies/cookies?hl=tr" target="_blank" rel="noopener">Google çerez politikası</a>.
+            </p>
+
+            <h2>Tercihlerinizi nasıl yönetirsiniz?</h2>
+            <ul>
+                <li>Siteye ilk girişte çıkan pencereden &quot;Kabul et&quot;, &quot;Reddet&quot; veya &quot;Tercihler&quot; seçeneklerini kullanabilirsiniz.</li>
+                <li>Seçiminizi istediğiniz zaman bu sayfadaki düğmeyle veya sayfanın en altındaki &quot;Çerez tercihleri&quot; bağlantısıyla değiştirebilirsiniz.</li>
+                <li>Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Zorunlu çerezleri engellerseniz sitenin bazı bölümleri çalışmaz.</li>
+            </ul>
+
+            <p>
+                Kişisel verilerinizin işlenmesine ilişkin ayrıntılı bilgi ve haklarınız için
+                <a asp-controller="Home" asp-action="Aydinlatma">KVKK Aydınlatma Metni</a>'ni inceleyebilirsiniz.
+            </p>
+        </article>
+    </div>
+</section>

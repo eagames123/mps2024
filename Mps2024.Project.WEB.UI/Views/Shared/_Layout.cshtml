@@ -14,15 +14,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <!-- Google Tag Manager -->
-    <script>
-        (function (w, d, s, l, i) {
-            w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-            var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
-            j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-P87GZJF');
-    </script>
-    <!-- End Google Tag Manager -->
+    @* Google Tag Manager artık burada değil: yalnızca çerez onayı verilirse wwwroot/js/cerez.js yükler (KVKK) *@
     <meta charset="utf-8">
     <script>
         // Gece/gündüz: sayfa çizilmeden önce tema seçilir (yanıp sönmesin diye)
@@ -40,18 +32,25 @@
     <meta name="description" content="@description">
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#161414" media="(prefers-color-scheme: dark)">
-    <link rel="icon" href="~/favicon.ico">
+    <link rel="icon" href="~/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="96x96" href="~/img/pwa/favicon-96.png">
+    @* PWA: telefonda "Ana ekrana ekle" ile uygulama gibi açılır (manifest + service worker) *@
+    <link rel="manifest" href="~/manifest.json">
+    <link rel="apple-touch-icon" href="~/img/pwa/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Marvel Pilates">
+    <meta name="application-name" content="Marvel Pilates">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="~/css/marvel.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/marvel-kvkk.css" asp-append-version="true">
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
-    <noscript>
-        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P87GZJF" height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
 
     <a class="mp-skip" href="#icerik">İçeriğe geç</a>
 
@@ -110,8 +109,14 @@
                         </div>
                     </div>
                     <div class="col-lg-7">
-                        <iframe class="mp-map" title="Marvel Pilates Studio harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                                src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595"></iframe>
+                        @* Google Haritalar yalnızca çerez onayıyla ya da düğmeye basınca yüklenir (wwwroot/js/cerez.js) *@
+                        <div class="mp-map-kutu" data-harita-src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595" data-harita-baslik="Marvel Pilates Studio harita konumu">
+                            <div class="mp-map-bekle">
+                                <p>Harita Google Haritalar'dan yüklenir; Google çerez kullanabilir ve IP adresiniz Google'a iletilir.</p>
+                                <button type="button" class="mp-btn" data-harita-goster>Haritayı göster</button>
+                                <a href="https://www.google.com/maps/dir/?api=1&destination=Marvel+Pilates+Studio+Altunizade" target="_blank" rel="noopener">Google Haritalar'da aç</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -124,6 +129,11 @@
                 &copy; @DateTime.Now.Year Marvel Pilates Studio |
                 <a href="https://yeterlilik.tcf.gov.tr/Facility/Detail?uniqueId=471264" target="_blank" rel="noopener">Türkiye Cimnastik Federasyonu yeterlilik belgesi</a>
             </p>
+            <div class="mp-footer-legal">
+                <a asp-controller="Home" asp-action="Aydinlatma">KVKK Aydınlatma Metni</a>
+                <a asp-controller="Home" asp-action="Cerez">Çerez Politikası</a>
+                <button type="button" class="mp-linkbtn" data-cerez-ayar>Çerez tercihleri</button>
+            </div>
             <div class="mp-footer-social">
                 <a href="https://www.instagram.com/marvelpilatesstudio/" target="_blank" rel="noopener">Instagram</a>
                 <a href="https://www.facebook.com/Marvel-Pilates-Studio-322028178269451/" target="_blank" rel="noopener">Facebook</a>
@@ -131,6 +141,29 @@
         </div>
     </footer>
 
+    @* Çerez onay penceresi (KVKK). Davranışı: wwwroot/js/cerez.js *@
+    <div class="mp-cerez" id="cerez-pencere" role="dialog" aria-labelledby="cerez-baslik" aria-describedby="cerez-aciklama" hidden>
+        <h2 id="cerez-baslik">Çerez tercihleriniz</h2>
+        <p id="cerez-aciklama">
+            Sitenin çalışması için zorunlu çerezler kullanıyoruz. İzin verirseniz ziyaret istatistikleri (Google Analytics) ve
+            Google Haritalar için de çerez kullanılır; bu veriler yurt dışına (ABD) aktarılır. Ayrıntılar:
+            <a asp-controller="Home" asp-action="Cerez">Çerez Politikası</a>,
+            <a asp-controller="Home" asp-action="Aydinlatma">KVKK Aydınlatma Metni</a>.
+        </p>
+        <div class="mp-cerez-secim" id="cerez-secim" hidden>
+            <label><input type="checkbox" checked disabled> <span><strong>Zorunlu</strong><small>Güvenlik, form ve giriş için gerekli; kapatılamaz.</small></span></label>
+            <label><input type="checkbox" id="cerez-analitik"> <span><strong>Analitik</strong><small>Google Analytics ile ziyaret istatistikleri.</small></span></label>
+            <label><input type="checkbox" id="cerez-harici"> <span><strong>Harici içerik</strong><small>Google Haritalar penceresi.</small></span></label>
+        </div>
+        <div class="mp-cerez-btns">
+            <button type="button" class="mp-btn" data-cerez="kabul">Tümünü kabul et</button>
+            <button type="button" class="mp-btn" data-cerez="red">Reddet</button>
+            <button type="button" class="mp-btn mp-btn-ghost" data-cerez="tercih">Tercihler</button>
+            <button type="button" class="mp-btn mp-btn-ghost" data-cerez="kaydet" hidden>Seçimimi kaydet</button>
+        </div>
+    </div>
+
+    <script src="~/js/cerez.js" asp-append-version="true"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         (function () {
@@ -158,6 +191,14 @@
             }
             guncelle();
         })();
+    </script>
+    <script>
+        // PWA: service worker kaydı (wwwroot/sw.js). HTTPS ya da localhost gerekir.
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () { });
+            });
+        }
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -13,7 +13,27 @@ namespace Mps2024.Project.WEB.UI.Controllers
             return View();
         }
 
+        // Eski şablondan kalan boş "Privacy" sayfası: KVKK aydınlatma metnine yönlendirilir
         public IActionResult Privacy()
+        {
+            return RedirectToActionPermanent(nameof(Aydinlatma));
+        }
+
+        [Route("kvkk-aydinlatma-metni")]
+        public IActionResult Aydinlatma()
+        {
+            return View();
+        }
+
+        [Route("cerez-politikasi")]
+        public IActionResult Cerez()
+        {
+            return View();
+        }
+
+        /// <summary>Sağlık verileri açık rıza metni (yazdırılabilir imza formu).</summary>
+        [Route("acik-riza-metni")]
+        public IActionResult AcikRiza()
         {
             return View();
         }

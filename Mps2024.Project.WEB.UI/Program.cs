@@ -38,6 +38,21 @@ builder.Services.AddIdentity<AppUser, AppRole>(options =>
 builder.Services.AddScoped<IContactFormService, ContactFormManager>();
 builder.Services.AddScoped<IContactFormDal, EfContactFormDal>();
 
+// Pilates tabloları (6. adım): müşteri, eğitmen, paket, ders, rezervasyon, ayarlar
+builder.Services.AddScoped<ICustomerDal, EfCustomerDal>();
+builder.Services.AddScoped<IInstructorDal, EfInstructorDal>();
+builder.Services.AddScoped<IPackageDefinitionDal, EfPackageDefinitionDal>();
+builder.Services.AddScoped<ICustomerPackageDal, EfCustomerPackageDal>();
+builder.Services.AddScoped<IClassSessionDal, EfClassSessionDal>();
+builder.Services.AddScoped<IReservationDal, EfReservationDal>();
+builder.Services.AddScoped<IStudioSettingDal, EfStudioSettingDal>();
+builder.Services.AddScoped<IStudioSettingService, StudioSettingManager>();
+builder.Services.AddScoped<ICustomerService, CustomerManager>();
+builder.Services.AddScoped<IInstructorService, InstructorManager>();
+builder.Services.AddScoped<IPackageService, PackageManager>();
+builder.Services.AddScoped<IClassSessionService, ClassSessionManager>();
+builder.Services.AddScoped<IReservationService, ReservationManager>();
+
 // E-posta (SMTP) ayarları: appsettings.json "Smtp" bölümü; şifre User Secrets / Production ayarında
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddScoped<ContactMailSender>();

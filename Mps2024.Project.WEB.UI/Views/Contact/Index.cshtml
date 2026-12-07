@@ -61,6 +61,16 @@
                         <span asp-validation-for="CaptchaCode"></span>
                     </div>
 
+                    <div class="mp-field">
+                        <label class="mp-check" for="AydinlatmaOkundu">
+                            <input asp-for="AydinlatmaOkundu" type="checkbox" />
+                            <span>
+                                Kişisel verilerimin işlenmesine ilişkin <a asp-controller="Home" asp-action="Aydinlatma" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum.
+                            </span>
+                        </label>
+                        <span asp-validation-for="AydinlatmaOkundu"></span>
+                    </div>
+
                     <button type="submit" id="form-submit" class="mp-btn">Mesajı gönder</button>
                 </form>
             </div>
@@ -90,8 +100,14 @@
     </div>
 </section>
 
-<iframe class="mp-map" title="Marvel Pilates Studio harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595"></iframe>
+@* Google Haritalar yalnızca çerez onayıyla ya da düğmeye basınca yüklenir (wwwroot/js/cerez.js) *@
+<div class="mp-map-kutu" data-harita-src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595" data-harita-baslik="Marvel Pilates Studio harita konumu">
+    <div class="mp-map-bekle">
+        <p>Harita Google Haritalar'dan yüklenir; Google çerez kullanabilir ve IP adresiniz Google'a iletilir.</p>
+        <button type="button" class="mp-btn" data-harita-goster>Haritayı göster</button>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=Marvel+Pilates+Studio+Altunizade" target="_blank" rel="noopener">Google Haritalar'da aç</a>
+    </div>
+</div>
 
 @section Scripts {
     <script>
