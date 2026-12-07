@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -28,7 +28,7 @@ namespace Mps2024.Project.Business.Concrete
         {
             var now = StudioClock.Now;
 
-            var session = _sessionDal.GetAllQeuryable().FirstOrDefault(x => x.id == sessionId);
+            var session = _sessionDal.Query().FirstOrDefault(x => x.id == sessionId);
             if (session == null || session.IsCancelled) return OperationResult.Fail("Ders bulunamadı veya iptal edilmiş.");
 
             if (byCustomer)
@@ -39,15 +39,15 @@ namespace Mps2024.Project.Business.Concrete
                 if (withoutPackage) return OperationResult.Fail("Paketsiz kayıt yalnızca stüdyo tarafından yapılabilir.");
             }
 
-            var customer = _customerDal.GetAllQeuryable().FirstOrDefault(x => x.id == customerId);
+            var customer = _customerDal.Query().FirstOrDefault(x => x.id == customerId);
             if (customer == null) return OperationResult.Fail("Müşteri bulunamadı.");
             if (!customer.IsActive) return OperationResult.Fail("Müşteri pasif durumda.");
 
-            var existing = _reservationDal.GetById(r => r.ClassSessionId == sessionId && r.CustomerId == customerId);
+            var existing = _reservationDal.Get(r => r.ClassSessionId == sessionId && r.CustomerId == customerId);
             if (existing != null && existing.Status != ReservationStatus.Cancelled)
                 return OperationResult.Fail("Bu derse zaten kayıtlı.");
 
-            var active = _reservationDal.GetAllQeuryable()
+            var active = _reservationDal.Query()
                 .Count(r => r.ClassSessionId == sessionId && r.Status != ReservationStatus.Cancelled);
             if (active >= session.Capacity) return OperationResult.Fail("Bu derste boş yer kalmadı.");
 
@@ -114,7 +114,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult Cancel(int reservationId, bool deductLesson, bool byCustomer = false)
         {
-            var r = _reservationDal.GetById(x => x.id == reservationId);
+            var r = _reservationDal.Get(x => x.id == reservationId);
             if (r == null) return OperationResult.Fail("Kayıt bulunamadı.");
             if (r.Status == ReservationStatus.Cancelled) return OperationResult.Fail("Kayıt zaten iptal edilmiş.");
 
@@ -123,7 +123,7 @@ namespace Mps2024.Project.Business.Concrete
             {
                 if (!_settings.GetBool(StudioSettingKeys.CustomerSelfCancel, false))
                     return OperationResult.Fail("İptal için lütfen stüdyoyu arayın.");
-                var start = _sessionDal.GetAllQeuryable().Where(s => s.id == r.ClassSessionId).Select(s => s.StartTime).FirstOrDefault();
+                var start = _sessionDal.Query().Where(s => s.id == r.ClassSessionId).Select(s => s.StartTime).FirstOrDefault();
                 if (start <= now) return OperationResult.Fail("Başlamış veya geçmiş bir ders iptal edilemez.");
                 // Müşteri iptalinde ders şimdilik düşmez; yönetici isterse sonradan SetDeducts ile düşürür
                 deductLesson = false;
@@ -140,7 +140,7 @@ namespace Mps2024.Project.Business.Concrete
         public OperationResult SetStatus(int reservationId, ReservationStatus status)
         {
             if (status == ReservationStatus.Cancelled) return OperationResult.Fail("İptal için iptal işlemini kullanın.");
-            var r = _reservationDal.GetById(x => x.id == reservationId);
+            var r = _reservationDal.Get(x => x.id == reservationId);
             if (r == null) return OperationResult.Fail("Kayıt bulunamadı.");
             if (r.Status == ReservationStatus.Cancelled) return OperationResult.Fail("İptal edilmiş kayıt için yoklama alınamaz; önce yeniden kayıt yapın.");
 
@@ -156,7 +156,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult SetDeducts(int reservationId, bool deductsLesson)
         {
-            var r = _reservationDal.GetById(x => x.id == reservationId);
+            var r = _reservationDal.Get(x => x.id == reservationId);
             if (r == null) return OperationResult.Fail("Kayıt bulunamadı.");
             if (deductsLesson && r.CustomerPackageId == null) return OperationResult.Fail("Bu kayıt bir pakete bağlı değil.");
             r.DeductsLesson = deductsLesson;

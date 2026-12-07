@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -18,7 +18,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<Customer>> GetAllAsync(bool onlyActive = false, string? search = null)
         {
-            var q = _dal.GetAllQeuryable();
+            var q = _dal.Query();
             if (onlyActive) q = q.Where(x => x.IsActive);
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -32,7 +32,7 @@ namespace Mps2024.Project.Business.Concrete
             return await Task.FromResult(q.OrderBy(x => x.FullName).ToList());
         }
 
-        public Customer? GetById(int id) => _dal.GetById(x => x.id == id);
+        public Customer? GetById(int id) => _dal.Get(x => x.id == id);
 
         public async Task<Customer?> GetByAppUserIdAsync(int appUserId)
         {
@@ -69,7 +69,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult Update(Customer customer)
         {
-            var existing = _dal.GetById(x => x.id == customer.id);
+            var existing = _dal.Get(x => x.id == customer.id);
             if (existing == null) return OperationResult.Fail("Müşteri bulunamadı.");
 
             Normalize(customer);
@@ -98,7 +98,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult GiveHealthConsent(int customerId, string method)
         {
-            var c = _dal.GetById(x => x.id == customerId);
+            var c = _dal.Get(x => x.id == customerId);
             if (c == null) return OperationResult.Fail("Müşteri bulunamadı.");
 
             var now = StudioClock.Now;
@@ -115,7 +115,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult RevokeHealthConsent(int customerId)
         {
-            var c = _dal.GetById(x => x.id == customerId);
+            var c = _dal.Get(x => x.id == customerId);
             if (c == null) return OperationResult.Fail("Müşteri bulunamadı.");
 
             var now = StudioClock.Now;
@@ -129,7 +129,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult SetActive(int customerId, bool isActive)
         {
-            var c = _dal.GetById(x => x.id == customerId);
+            var c = _dal.Get(x => x.id == customerId);
             if (c == null) return OperationResult.Fail("Müşteri bulunamadı.");
             c.IsActive = isActive;
             c.UpdatedAt = StudioClock.Now;
@@ -139,9 +139,9 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult LinkAppUser(int customerId, int? appUserId)
         {
-            var c = _dal.GetById(x => x.id == customerId);
+            var c = _dal.Get(x => x.id == customerId);
             if (c == null) return OperationResult.Fail("Müşteri bulunamadı.");
-            if (appUserId.HasValue && _dal.GetAllQeuryable().Any(x => x.AppUserId == appUserId && x.id != customerId))
+            if (appUserId.HasValue && _dal.Query().Any(x => x.AppUserId == appUserId && x.id != customerId))
             {
                 return OperationResult.Fail("Bu giriş hesabı başka bir müşteriye bağlı.");
             }
@@ -181,9 +181,9 @@ namespace Mps2024.Project.Business.Concrete
             if (c.HeightCm is < 50 or > 250) return "Boy 50 ile 250 cm arasında olmalı.";
             if (c.WeightKg is < 20m or > 300m) return "Kilo 20 ile 300 kg arasında olmalı.";
 
-            var ayniTelefon = _dal.GetAllQeuryable().Where(x => x.Phone == c.Phone && x.id != currentId).Select(x => x.FullName).FirstOrDefault();
+            var ayniTelefon = _dal.Query().Where(x => x.Phone == c.Phone && x.id != currentId).Select(x => x.FullName).FirstOrDefault();
             if (ayniTelefon != null) return $"Bu telefon numarası başka bir müşteride kayıtlı: {ayniTelefon}.";
-            var ayniEposta = _dal.GetAllQeuryable().Where(x => x.Email == c.Email && x.id != currentId).Select(x => x.FullName).FirstOrDefault();
+            var ayniEposta = _dal.Query().Where(x => x.Email == c.Email && x.id != currentId).Select(x => x.FullName).FirstOrDefault();
             if (ayniEposta != null) return $"Bu e-posta adresi başka bir müşteride kayıtlı: {ayniEposta}.";
             return null;
         }

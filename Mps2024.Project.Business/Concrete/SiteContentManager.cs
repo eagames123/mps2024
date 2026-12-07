@@ -29,7 +29,7 @@ namespace Mps2024.Project.Business.Concrete
                 if (_onbellek != null) return _onbellek;
                 try
                 {
-                    _onbellek = _dal.GetAllQeuryable().ToList().ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
+                    _onbellek = _dal.Query().ToList().ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
                     return _onbellek;
                 }
                 catch
@@ -79,7 +79,7 @@ namespace Mps2024.Project.Business.Concrete
             if (hatalar.Count > 0) return OperationResult.Fail(string.Join(" ", hatalar));
 
             var anahtarlar = grup.Fields.Select(f => f.Key).ToList();
-            var mevcut = _dal.GetAllQeuryable().Where(x => anahtarlar.Contains(x.Key)).ToList();
+            var mevcut = _dal.Query().Where(x => anahtarlar.Contains(x.Key)).ToList();
             var simdi = StudioClock.Now;
             foreach (var (key, deger) in yeni)
             {

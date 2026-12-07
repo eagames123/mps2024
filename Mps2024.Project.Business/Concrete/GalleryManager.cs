@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -16,11 +16,11 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<GalleryImage>> GetAllAsync(bool onlyActive)
         {
-            var list = onlyActive ? await _dal.GetAll(x => x.IsActive) : await _dal.GetAll();
+            var list = onlyActive ? await _dal.GetAllAsync(x => x.IsActive) : await _dal.GetAllAsync();
             return list.OrderBy(x => x.SortOrder).ThenBy(x => x.id).ToList();
         }
 
-        public GalleryImage? GetById(int id) => _dal.GetById(x => x.id == id);
+        public GalleryImage? GetById(int id) => _dal.Get(x => x.id == id);
 
         private static string? AltHazirla(string? alt)
         {
@@ -32,7 +32,7 @@ namespace Mps2024.Project.Business.Concrete
         public OperationResult Add(string url, string? alt)
         {
             if (!SiteContentManager.GorselAdresiUygun(url)) return OperationResult.Fail("Geçersiz görsel adresi.");
-            var son = _dal.GetAllQeuryable().Select(x => (int?)x.SortOrder).Max() ?? 0;
+            var son = _dal.Query().Select(x => (int?)x.SortOrder).Max() ?? 0;
             var g = new GalleryImage { Url = url, Alt = AltHazirla(alt), SortOrder = son + 1, IsActive = true, CreatedAt = StudioClock.Now };
             _dal.Add(g);
             return OperationResult.Ok("Fotoğraf eklendi.", g.id);

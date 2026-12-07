@@ -32,7 +32,7 @@ namespace Mps2024.Project.Business.Concrete
             }).ToList();
         }
 
-        public ClassSession? GetById(int id) => _sessionDal.GetById(x => x.id == id);
+        public ClassSession? GetById(int id) => _sessionDal.Get(x => x.id == id);
 
         public OperationResult Add(ClassSession session)
         {
@@ -73,14 +73,14 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult Update(ClassSession session)
         {
-            var existing = _sessionDal.GetById(x => x.id == session.id);
+            var existing = _sessionDal.Get(x => x.id == session.id);
             if (existing == null) return OperationResult.Fail("Ders bulunamadı.");
             if (existing.IsCancelled) return OperationResult.Fail("İptal edilmiş ders değiştirilemez.");
             ApplyDefaults(session);
             var hata = Validate(session);
             if (hata != null) return OperationResult.Fail(hata);
 
-            var active = _reservationDal.GetAllQeuryable()
+            var active = _reservationDal.Query()
                 .Count(r => r.ClassSessionId == existing.id && r.Status != ReservationStatus.Cancelled);
             if (session.Capacity < active)
                 return OperationResult.Fail($"Bu derste {active} kayıtlı kişi var; kapasite bundan az olamaz.");
@@ -97,17 +97,17 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult Cancel(int sessionId)
         {
-            var s = _sessionDal.GetById(x => x.id == sessionId);
+            var s = _sessionDal.Get(x => x.id == sessionId);
             if (s == null) return OperationResult.Fail("Ders bulunamadı.");
             if (s.IsCancelled) return OperationResult.Fail("Ders zaten iptal edilmiş.");
 
             var now = StudioClock.Now;
-            var ids = _reservationDal.GetAllQeuryable()
+            var ids = _reservationDal.Query()
                 .Where(r => r.ClassSessionId == sessionId && r.Status != ReservationStatus.Cancelled)
                 .Select(r => r.id).ToList();
             foreach (var id in ids)
             {
-                var r = _reservationDal.GetById(x => x.id == id);
+                var r = _reservationDal.Get(x => x.id == id);
                 if (r == null) continue;
                 r.Status = ReservationStatus.Cancelled;
                 r.DeductsLesson = false; // stüdyo iptal etti: ders paketten düşmez

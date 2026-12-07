@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -16,11 +16,11 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<Instructor>> GetAllAsync(bool onlyActive = false)
         {
-            var list = onlyActive ? await _dal.GetAll(x => x.IsActive) : await _dal.GetAll();
+            var list = onlyActive ? await _dal.GetAllAsync(x => x.IsActive) : await _dal.GetAllAsync();
             return list.OrderBy(x => x.FullName).ToList();
         }
 
-        public Instructor? GetById(int id) => _dal.GetById(x => x.id == id);
+        public Instructor? GetById(int id) => _dal.Get(x => x.id == id);
 
         public OperationResult Add(Instructor instructor)
         {
@@ -34,7 +34,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult Update(Instructor instructor)
         {
-            var existing = _dal.GetById(x => x.id == instructor.id);
+            var existing = _dal.Get(x => x.id == instructor.id);
             if (existing == null) return OperationResult.Fail("Eğitmen bulunamadı.");
             if (string.IsNullOrWhiteSpace(instructor.FullName)) return OperationResult.Fail("Ad soyad boş olamaz.");
             existing.FullName = instructor.FullName.Trim();

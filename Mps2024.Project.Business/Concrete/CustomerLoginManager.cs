@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.DataAccess.Abstract;
@@ -32,7 +32,7 @@ namespace Mps2024.Project.Business.Concrete
             }
 
             var now = StudioClock.Now;
-            var recent = _codeDal.GetAllQeuryable()
+            var recent = _codeDal.Query()
                 .Where(x => x.CustomerId == customer.id && x.CreatedAt > now.AddHours(-1))
                 .OrderByDescending(x => x.CreatedAt)
                 .ToList();
@@ -69,7 +69,7 @@ namespace Mps2024.Project.Business.Concrete
             code = new string((code ?? string.Empty).Where(char.IsDigit).ToArray());
             if (string.IsNullOrEmpty(token) || code.Length != 6) return new LoginCodeVerification { Error = "6 haneli kodu yazın." };
 
-            var lc = _codeDal.GetById(x => x.Token == token);
+            var lc = _codeDal.Get(x => x.Token == token);
             var now = StudioClock.Now;
             if (lc == null || lc.UsedAt != null || lc.ExpiresAt <= now) return new LoginCodeVerification { Error = genel };
             if (lc.FailedAttempts >= MaxAttempts)
@@ -88,7 +88,7 @@ namespace Mps2024.Project.Business.Concrete
             lc.UsedAt = now;
             _codeDal.Update(lc);
 
-            var customer = _customerDal.GetAllQeuryable().FirstOrDefault(x => x.id == lc.CustomerId);
+            var customer = _customerDal.Query().FirstOrDefault(x => x.id == lc.CustomerId);
             if (customer == null || !customer.IsActive) return new LoginCodeVerification { Error = "Hesabınız aktif değil. Lütfen stüdyoyla iletişime geçin." };
             return new LoginCodeVerification { Customer = customer };
         }
@@ -101,10 +101,10 @@ namespace Mps2024.Project.Business.Concrete
             if (id.Contains('@'))
             {
                 var email = id.ToLowerInvariant();
-                return _customerDal.GetAllQeuryable().FirstOrDefault(x => x.Email == email);
+                return _customerDal.Query().FirstOrDefault(x => x.Email == email);
             }
             var phone = PhoneNumber.Normalize(id);
-            return phone == null ? null : _customerDal.GetAllQeuryable().FirstOrDefault(x => x.Phone == phone);
+            return phone == null ? null : _customerDal.Query().FirstOrDefault(x => x.Phone == phone);
         }
 
         private static string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));

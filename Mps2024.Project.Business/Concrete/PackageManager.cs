@@ -23,11 +23,11 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<PackageDefinition>> GetDefinitionsAsync(bool onlyActive = false)
         {
-            var list = onlyActive ? await _definitionDal.GetAll(x => x.IsActive) : await _definitionDal.GetAll();
+            var list = onlyActive ? await _definitionDal.GetAllAsync(x => x.IsActive) : await _definitionDal.GetAllAsync();
             return list.OrderBy(x => x.SortOrder).ThenBy(x => x.Name).ToList();
         }
 
-        public PackageDefinition? GetDefinition(int id) => _definitionDal.GetById(x => x.id == id);
+        public PackageDefinition? GetDefinition(int id) => _definitionDal.Get(x => x.id == id);
 
         public OperationResult AddDefinition(PackageDefinition definition)
         {
@@ -41,7 +41,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult UpdateDefinition(PackageDefinition definition)
         {
-            var existing = _definitionDal.GetById(x => x.id == definition.id);
+            var existing = _definitionDal.Get(x => x.id == definition.id);
             if (existing == null) return OperationResult.Fail("Paket tanımı bulunamadı.");
             var hata = ValidateDefinition(definition);
             if (hata != null) return OperationResult.Fail(hata);
@@ -60,7 +60,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public List<CustomerPackageSummary> GetCustomerPackages(int customerId)
         {
-            var packages = _packageDal.GetAllQeuryable()
+            var packages = _packageDal.Query()
                 .Where(x => x.CustomerId == customerId)
                 .OrderByDescending(x => x.EndDate).ThenByDescending(x => x.id)
                 .ToList();
@@ -74,17 +74,17 @@ namespace Mps2024.Project.Business.Concrete
 
         public CustomerPackageSummary? GetCustomerPackage(int customerPackageId)
         {
-            var p = _packageDal.GetAllQeuryable().FirstOrDefault(x => x.id == customerPackageId);
+            var p = _packageDal.Query().FirstOrDefault(x => x.id == customerPackageId);
             return p == null ? null : new CustomerPackageSummary { Package = p, UsedLessons = GetUsedLessons(p.id) };
         }
 
         public OperationResult SellPackage(int customerId, int packageDefinitionId, DateTime startDate, decimal? paidAmount, string? note)
         {
-            var customer = _customerDal.GetAllQeuryable().FirstOrDefault(x => x.id == customerId);
+            var customer = _customerDal.Query().FirstOrDefault(x => x.id == customerId);
             if (customer == null) return OperationResult.Fail("Müşteri bulunamadı.");
             if (!customer.IsActive) return OperationResult.Fail("Pasif müşteriye paket satılamaz. Önce müşteriyi aktif yapın.");
 
-            var def = _definitionDal.GetAllQeuryable().FirstOrDefault(x => x.id == packageDefinitionId);
+            var def = _definitionDal.Query().FirstOrDefault(x => x.id == packageDefinitionId);
             if (def == null) return OperationResult.Fail("Paket tanımı bulunamadı.");
             if (!def.IsActive) return OperationResult.Fail("Bu paket artık satışta değil.");
             if (paidAmount is < 0m) return OperationResult.Fail("Ödenen tutar eksi olamaz.");
@@ -109,7 +109,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult CancelPackage(int customerPackageId)
         {
-            var p = _packageDal.GetById(x => x.id == customerPackageId);
+            var p = _packageDal.Get(x => x.id == customerPackageId);
             if (p == null) return OperationResult.Fail("Paket bulunamadı.");
             if (p.IsCancelled) return OperationResult.Fail("Paket zaten iptal edilmiş.");
             p.IsCancelled = true;
@@ -119,7 +119,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult ChangeEndDate(int customerPackageId, DateTime newEndDate)
         {
-            var p = _packageDal.GetById(x => x.id == customerPackageId);
+            var p = _packageDal.Get(x => x.id == customerPackageId);
             if (p == null) return OperationResult.Fail("Paket bulunamadı.");
             if (newEndDate.Date < p.StartDate.Date) return OperationResult.Fail("Bitiş tarihi başlangıçtan önce olamaz.");
             p.EndDate = newEndDate.Date;
@@ -130,7 +130,7 @@ namespace Mps2024.Project.Business.Concrete
         public CustomerPackageSummary? FindUsablePackage(int customerId, ClassType classType, DateTime lessonDate)
         {
             var day = lessonDate.Date;
-            var candidates = _packageDal.GetAllQeuryable()
+            var candidates = _packageDal.Query()
                 .Where(x => x.CustomerId == customerId && !x.IsCancelled
                             && x.StartDate <= day && x.EndDate >= day
                             && (x.ClassType == null || x.ClassType == classType))
@@ -162,18 +162,18 @@ namespace Mps2024.Project.Business.Concrete
 
         public int GetUsedLessons(int customerPackageId)
         {
-            return _reservationDal.GetAllQeuryable().Count(r => r.CustomerPackageId == customerPackageId && r.DeductsLesson);
+            return _reservationDal.Query().Count(r => r.CustomerPackageId == customerPackageId && r.DeductsLesson);
         }
 
         public List<CustomerPackageSummary> GetEndingSoon(int days, int maxRemaining)
         {
             var today = StudioClock.Today;
-            var packages = _packageDal.GetAllQeuryable()
+            var packages = _packageDal.Query()
                 .Where(x => !x.IsCancelled && x.EndDate >= today && x.StartDate <= today)
                 .ToList();
             var used = UsedCounts(packages.Select(p => p.id).ToList());
             var customerIds = packages.Select(p => p.CustomerId).Distinct().ToList();
-            var customers = _customerDal.GetAllQeuryable()
+            var customers = _customerDal.Query()
                 .Where(c => customerIds.Contains(c.id))
                 .ToDictionary(c => c.id);
             return packages
@@ -190,7 +190,7 @@ namespace Mps2024.Project.Business.Concrete
         private Dictionary<int, int> UsedCounts(List<int> packageIds)
         {
             if (packageIds.Count == 0) return new Dictionary<int, int>();
-            return _reservationDal.GetAllQeuryable()
+            return _reservationDal.Query()
                 .Where(r => r.CustomerPackageId != null && packageIds.Contains(r.CustomerPackageId.Value) && r.DeductsLesson)
                 .GroupBy(r => r.CustomerPackageId!.Value)
                 .Select(g => new { g.Key, Count = g.Count() })

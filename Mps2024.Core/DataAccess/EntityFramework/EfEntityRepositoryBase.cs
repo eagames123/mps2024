@@ -7,6 +7,7 @@ namespace Mps2024.Core.DataAccess.EntityFramework
     /// <summary>
     /// Tüm tablolar için ortak veri erişim sınıfı.
     /// DbContext dışarıdan (Program.cs üzerinden) verilir, bağlantı bilgisi burada bilinmez.
+    /// Aynı istek içindeki tüm DAL'lar aynı DbContext'i paylaşır (scoped).
     /// </summary>
     public class EfEntityRepositoryBase<TEntity, TContext> : IEntityRepository<TEntity>
         where TEntity : BaseEntity, new()
@@ -19,9 +20,19 @@ namespace Mps2024.Core.DataAccess.EntityFramework
             Context = context;
         }
 
-        public TEntity? GetById(Expression<Func<TEntity, bool>> filter)
+        public IQueryable<TEntity> Query()
         {
-            return Context.Set<TEntity>().SingleOrDefault(filter);
+            return Context.Set<TEntity>().AsNoTracking();
+        }
+
+        public async Task<List<TEntity>> GetAllAsync(Expression<Func<TEntity, bool>> filter)
+        {
+            return await Context.Set<TEntity>().AsNoTracking().Where(filter).ToListAsync();
+        }
+
+        public async Task<List<TEntity>> GetAllAsync()
+        {
+            return await Context.Set<TEntity>().AsNoTracking().OrderByDescending(x => x.id).ToListAsync();
         }
 
         public async Task<TEntity?> GetAsync(Expression<Func<TEntity, bool>> filter)
@@ -29,25 +40,9 @@ namespace Mps2024.Core.DataAccess.EntityFramework
             return await Context.Set<TEntity>().SingleOrDefaultAsync(filter);
         }
 
-        public async Task<List<TEntity>> GetAll(Expression<Func<TEntity, bool>> filter)
+        public TEntity? Get(Expression<Func<TEntity, bool>> filter)
         {
-            return await Context.Set<TEntity>().AsNoTracking().Where(filter).ToListAsync();
-        }
-
-        public async Task<List<TEntity>> GetAll()
-        {
-            // AsNoTracking: sadece okuma, değişiklik takibi yapılmaz (daha hızlı).
-            return await Context.Set<TEntity>().AsNoTracking().OrderByDescending(x => x.id).ToListAsync();
-        }
-
-        public int Count(TEntity entity)
-        {
-            return Context.Set<TEntity>().Count();
-        }
-
-        public IQueryable<TEntity> GetAllQeuryable()
-        {
-            return Context.Set<TEntity>().AsNoTracking();
+            return Context.Set<TEntity>().SingleOrDefault(filter);
         }
 
         public int Add(TEntity entity)

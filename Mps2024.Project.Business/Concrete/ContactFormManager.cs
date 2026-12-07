@@ -15,7 +15,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<ContactForm>> GetAll()
         {
-            return await _contactFormDal.GetAll();
+            return await _contactFormDal.GetAllAsync();
         }
 
         public int InsertContactForm(ContactForm contactForm)
@@ -38,7 +38,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public ContactForm? GetById(int id)
         {
-            return _contactFormDal.GetById(filter: form => form.id == id);
+            return _contactFormDal.Get(filter: form => form.id == id);
         }
 
         public int Delete(ContactForm contactForm)

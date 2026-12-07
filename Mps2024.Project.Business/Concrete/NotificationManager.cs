@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
@@ -31,7 +31,7 @@ namespace Mps2024.Project.Business.Concrete
                 return OperationResult.Fail("Bildirim aboneliği geçersiz.");
 
             userAgent = userAgent is { Length: > 300 } ? userAgent[..300] : userAgent;
-            var mevcut = _subs.GetById(x => x.Endpoint == endpoint);
+            var mevcut = _subs.Get(x => x.Endpoint == endpoint);
             if (mevcut != null)
             {
                 // Aynı cihaz başka hesapla açılmış olabilir: abonelik son giriş yapan hesaba geçer
@@ -58,28 +58,28 @@ namespace Mps2024.Project.Business.Concrete
 
         public void Unsubscribe(int appUserId, string endpoint)
         {
-            var s = _subs.GetById(x => x.Endpoint == endpoint && x.AppUserId == appUserId);
+            var s = _subs.Get(x => x.Endpoint == endpoint && x.AppUserId == appUserId);
             if (s != null) _subs.Delete(s);
         }
 
         public void RemoveEndpoint(string endpoint)
         {
-            var s = _subs.GetById(x => x.Endpoint == endpoint);
+            var s = _subs.Get(x => x.Endpoint == endpoint);
             if (s != null) _subs.Delete(s);
         }
 
         public List<PushSubscription> GetSubscriptions(IReadOnlyCollection<int> appUserIds)
         {
             if (appUserIds.Count == 0) return new();
-            return _subs.GetAllQeuryable().AsNoTracking().Where(x => appUserIds.Contains(x.AppUserId)).ToList();
+            return _subs.Query().AsNoTracking().Where(x => appUserIds.Contains(x.AppUserId)).ToList();
         }
 
         public int CountSubscriptions(int appUserId) =>
-            _subs.GetAllQeuryable().Count(x => x.AppUserId == appUserId);
+            _subs.Query().Count(x => x.AppUserId == appUserId);
 
         public bool TryMarkSent(string key)
         {
-            if (_logs.GetAllQeuryable().Any(x => x.Key == key)) return false;
+            if (_logs.Query().Any(x => x.Key == key)) return false;
             try
             {
                 _logs.Add(new NotificationLog { Key = key, CreatedAt = StudioClock.Now });
@@ -93,19 +93,19 @@ namespace Mps2024.Project.Business.Concrete
 
         public void CleanupLogs(DateTime olderThan)
         {
-            var eski = _logs.GetAllQeuryable().Where(x => x.CreatedAt < olderThan).Take(500).ToList();
+            var eski = _logs.Query().Where(x => x.CreatedAt < olderThan).Take(500).ToList();
             foreach (var l in eski) _logs.Delete(l);
         }
 
         public NotificationTarget? GetReservation(int reservationId) =>
-            Projeksiyon(_reservations.GetAllQeuryable().Where(r => r.id == reservationId)).FirstOrDefault();
+            Projeksiyon(_reservations.Query().Where(r => r.id == reservationId)).FirstOrDefault();
 
         public List<NotificationTarget> GetActiveReservations(int sessionId) =>
-            Projeksiyon(_reservations.GetAllQeuryable()
+            Projeksiyon(_reservations.Query()
                 .Where(r => r.ClassSessionId == sessionId && r.Status != ReservationStatus.Cancelled)).ToList();
 
         public List<NotificationTarget> GetReservationsStarting(DateTime from, DateTime to) =>
-            Projeksiyon(_reservations.GetAllQeuryable()
+            Projeksiyon(_reservations.Query()
                 .Where(r => r.Status == ReservationStatus.Reserved
                             && !r.ClassSession!.IsCancelled
                             && r.Customer!.IsActive
@@ -113,7 +113,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult SetEmailNotifications(int customerId, bool enabled)
         {
-            var c = _customers.GetById(x => x.id == customerId);
+            var c = _customers.Get(x => x.id == customerId);
             if (c == null) return OperationResult.Fail("Müşteri bulunamadı.");
             c.EmailNotifications = enabled;
             c.UpdatedAt = StudioClock.Now;

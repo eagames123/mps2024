@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
 
@@ -15,12 +15,12 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<StudioSetting>> GetAllAsync()
         {
-            return (await _dal.GetAll()).OrderBy(x => x.id).ToList();
+            return (await _dal.GetAllAsync()).OrderBy(x => x.id).ToList();
         }
 
         public string Get(string key, string defaultValue)
         {
-            return _dal.GetAllQeuryable().Where(x => x.Key == key).Select(x => x.Value).FirstOrDefault() ?? defaultValue;
+            return _dal.Query().Where(x => x.Key == key).Select(x => x.Value).FirstOrDefault() ?? defaultValue;
         }
 
         public int GetInt(string key, int defaultValue)
@@ -35,7 +35,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public void Set(string key, string value)
         {
-            var existing = _dal.GetById(x => x.Key == key);
+            var existing = _dal.Get(x => x.Key == key);
             if (existing == null)
             {
                 _dal.Add(new StudioSetting { Key = key, Value = value });

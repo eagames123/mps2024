@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Content;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
@@ -19,7 +19,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public Task<List<BlogPost>> GetPanelListAsync() => _posts.GetPanelListAsync();
 
-        public BlogPost? GetById(int id) => _posts.GetById(x => x.id == id);
+        public BlogPost? GetById(int id) => _posts.Get(x => x.id == id);
 
         private static string? Bosa(string? s, int max)
         {
@@ -32,7 +32,7 @@ namespace Mps2024.Project.Business.Concrete
         private string BenzersizAdres(string slug, int id)
         {
             var aday = slug;
-            for (var n = 2; _posts.GetAllQeuryable().Any(p => p.Slug == aday && p.id != id); n++)
+            for (var n = 2; _posts.Query().Any(p => p.Slug == aday && p.id != id); n++)
             {
                 var ek = "-" + n;
                 aday = (slug.Length + ek.Length > Slug.MaxLength ? slug[..(Slug.MaxLength - ek.Length)].TrimEnd('-') : slug) + ek;
@@ -55,7 +55,7 @@ namespace Mps2024.Project.Business.Concrete
             if (!string.IsNullOrWhiteSpace(input.CoverImageUrl) && !SiteContentManager.GorselAdresiUygun(input.CoverImageUrl.Trim()))
                 return OperationResult.Fail("Kapak görseli adresi geçersiz.");
 
-            if (input.BlogCategoryId.HasValue && _categories.GetById(c => c.id == input.BlogCategoryId.Value) == null)
+            if (input.BlogCategoryId.HasValue && _categories.Get(c => c.id == input.BlogCategoryId.Value) == null)
                 return OperationResult.Fail("Kategori bulunamadı.");
 
             if (input.SeoTitle?.Trim().Length > SiteContentCatalog.SeoTitleMax)
@@ -113,7 +113,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public async Task<List<BlogCategory>> GetCategoriesAsync()
         {
-            var list = await _categories.GetAll();
+            var list = await _categories.GetAllAsync();
             return list.OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToList();
         }
 
@@ -123,18 +123,18 @@ namespace Mps2024.Project.Business.Concrete
             if (ad.Length < 2 || ad.Length > 80) return OperationResult.Fail("Kategori adı 2-80 karakter olmalı.");
             var slug = Slug.Create(ad);
             if (slug.Length == 0) return OperationResult.Fail("Kategori adında harf ya da rakam olmalı.");
-            if (_categories.GetAllQeuryable().Any(c => c.Slug == slug && c.id != id)) return OperationResult.Fail("Bu adda bir kategori zaten var.");
+            if (_categories.Query().Any(c => c.Slug == slug && c.id != id)) return OperationResult.Fail("Bu adda bir kategori zaten var.");
 
             if (id > 0)
             {
-                var c = _categories.GetById(x => x.id == id);
+                var c = _categories.Get(x => x.id == id);
                 if (c == null) return OperationResult.Fail("Kategori bulunamadı.");
                 c.Name = ad;
                 c.Slug = slug;
                 _categories.Update(c);
                 return OperationResult.Ok("Kategori güncellendi.", c.id);
             }
-            var sira = (_categories.GetAllQeuryable().Select(x => (int?)x.SortOrder).Max() ?? 0) + 1;
+            var sira = (_categories.Query().Select(x => (int?)x.SortOrder).Max() ?? 0) + 1;
             var yeni = new BlogCategory { Name = ad, Slug = slug, SortOrder = sira };
             _categories.Add(yeni);
             return OperationResult.Ok("Kategori eklendi.", yeni.id);
@@ -142,7 +142,7 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult DeleteCategory(int id)
         {
-            var c = _categories.GetById(x => x.id == id);
+            var c = _categories.Get(x => x.id == id);
             if (c == null) return OperationResult.Fail("Kategori bulunamadı.");
             _categories.Delete(c);
             return OperationResult.Ok($"\"{c.Name}\" kategorisi silindi; yazıları kategorisiz kaldı.");
