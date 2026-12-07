@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -146,6 +146,18 @@ namespace Mps2024.Project.Business.Concrete
                 .OrderBy(s => s.Package.ClassType == null ? 1 : 0)
                 .ThenBy(s => s.Package.EndDate)
                 .FirstOrDefault();
+        }
+
+        public HashSet<int> GetBookableSessionIds(IEnumerable<CustomerPackageSummary> packages, IEnumerable<ClassSessionSummary> sessions)
+        {
+            var usable = packages.Where(p => p.IsUsable).ToList();
+            if (usable.Count == 0) return new HashSet<int>();
+            return sessions
+                .Where(s => !s.IsFull && usable.Any(p =>
+                    (p.Package.ClassType == null || p.Package.ClassType == s.Session.ClassType)
+                    && s.Session.StartTime.Date >= p.Package.StartDate && s.Session.StartTime.Date <= p.Package.EndDate))
+                .Select(s => s.Session.id)
+                .ToHashSet();
         }
 
         public int GetUsedLessons(int customerPackageId)

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Business;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -28,12 +28,10 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             _settings = settings;
         }
 
-        private static DateTime Pazartesi(DateTime d) => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
-
         [HttpGet("panel/ders-takvimi")]
         public async Task<IActionResult> Index(DateTime? tarih)
         {
-            var hafta = Pazartesi(tarih ?? StudioClock.Today);
+            var hafta = StudioClock.WeekStart(tarih ?? StudioClock.Today);
             return View(new ScheduleViewModel
             {
                 WeekStart = hafta,

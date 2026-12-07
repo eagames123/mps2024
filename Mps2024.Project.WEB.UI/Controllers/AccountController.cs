@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Mps2024.Project.Business;
@@ -209,13 +209,7 @@ namespace Mps2024.Project.WEB.UI.Controllers
 
         // ---------- Yardımcılar ----------
 
-        private async Task<Customer?> CurrentCustomerAsync()
-        {
-            if (User.Identity?.IsAuthenticated != true || !User.IsInRole(AppRoles.Customer)) return null;
-            if (!int.TryParse(_users.GetUserId(User), out var userId)) return null;
-            var c = await _customers.GetByAppUserIdAsync(userId);
-            return c is { IsActive: true } ? c : null;
-        }
+        private Task<Customer?> CurrentCustomerAsync() => _customers.GetCurrentMemberAsync(_users, User);
 
         /// <summary>Müşterinin giriş hesabını (AppUser) bulur, yoksa oluşturup müşteriye bağlar; "Musteri" rolünü verir.</summary>
         private async Task<AppUser?> EnsureMemberUserAsync(Customer c)
