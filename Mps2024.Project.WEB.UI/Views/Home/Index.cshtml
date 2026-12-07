@@ -1,106 +1,84 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = null;
 }
 
-<!-- Banner Starts Here -->
-<div class="banner header-text">
-    <div class="owl-banner owl-carousel">
-        <div class="banner-item-01">
-            <div class="text-content">
-                <h4></h4>
-                <h2></h2>
+<section class="mp-hero">
+    <div class="mp-hero-grid">
+        <div class="mp-hero-text">
+            <h1>Altunizade'de 2016'dan beri pilates</h1>
+            <p>Aletli ve mat pilates, grup dersleri, fonksiyonel egzersiz ve kişisel antrenman.</p>
+            <div class="mp-hero-actions">
+                <a class="mp-btn" asp-controller="Contact" asp-action="Index">Ders için bize yazın</a>
+                <a class="mp-btn mp-btn-ghost" asp-controller="Services" asp-action="Index">Dersleri incele</a>
             </div>
+            <p class="mp-hero-phone">Ya da arayın: <a href="tel:02163259700">0216 325 97 00</a></p>
         </div>
-        <div class="banner-item-02">
-            <div class="text-content">
-                <h4></h4>
-                <h2></h2>
-            </div>
-        </div>
-        <div class="banner-item-03">
-            <div class="text-content">
-                <h4></h4>
-                <h2></h2>
-            </div>
+        <div class="mp-hero-img">
+            <img src="~/assets/images/banner-1.jpg" alt="Marvel Pilates Studio'da Cadillac pilates aleti" width="1920" height="621" fetchpriority="high">
         </div>
     </div>
-</div>
-<!-- Banner Ends Here -->
+</section>
 
-<div class="latest-products">
+<section class="mp-section" aria-labelledby="dersler">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Hizmetlerimiz</h2>
-                    <a asp-controller="Services" asp-action="Index">Tümünü Gör <i class="fa fa-angle-right"></i></a>
-                </div>
+        <div class="mp-section-head">
+            <div>
+                <h2 id="dersler">Derslerimiz</h2>
+                <p>Hangi dersin size uygun olduğunu bize yazarak ya da arayarak sorabilirsiniz.</p>
             </div>
-
-            <div class="col-md-4">
-                <div class="product-item">
-                    <a asp-controller="Services" asp-action="MatPilates"><img src="assets/images/product_02.jpg" alt=""></a>
-                    <div class="down-content">
-                        <a asp-controller="Services" asp-action="MatPilates"><h4>Mat Pilates</h4></a>
-                        <p>Minder üzerinde genellikle grup halinde yapılan egzersiz bütünüdür.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="product-item">
-                    <a asp-controller="Services" asp-action="AletliPilates"><img src="assets/images/product_01.jpg" alt=""></a>
-                    <div class="down-content">
-                        <a asp-controller="Services" asp-action="AletliPilates"><h4>Aletli Pilates</h4></a>
-                        <p>Derslerde kullanılan değişik makinelerin bir parçasını oluşturan yaylar ve çeşitli ekipmanlar kullanılarak yapılan egzersiz sistemidir.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="product-item">
-                    <a asp-controller="Services" asp-action="FonksiyonelEgzersiz"><img src="assets/images/product_03.jpg" alt=""></a>
-                    <div class="down-content">
-                        <a asp-controller="Services" asp-action="FonksiyonelEgzersiz"><h4>Fonksiyonel Egzersiz</h4></a>
-                        <p>Günlük hayatta yapılan hareketlerin egzersize uyarlanmış hali olarak düşünülebilir.</p>
-                    </div>
-                </div>
-            </div>
-
-
-
+            <a class="mp-link" asp-controller="Services" asp-action="Index">Tüm dersler</a>
         </div>
+        <ul class="mp-classes">
+            <li class="mp-class">
+                <a asp-controller="Services" asp-action="AletliPilates">
+                    <img src="~/assets/images/product_01.jpg" alt="" width="370" height="170" loading="lazy">
+                    <div><h3>Aletli Pilates</h3><p>Reformer, Cadillac, Chair ve Barrel gibi yaylı aletlerle yapılan egzersiz sistemi.</p></div>
+                    <span class="mp-class-more">Ayrıntılar</span>
+                </a>
+            </li>
+            <li class="mp-class">
+                <a asp-controller="Services" asp-action="MatPilates">
+                    <img src="~/assets/images/product_02.jpg" alt="" width="370" height="170" loading="lazy">
+                    <div><h3>Mat Pilates</h3><p>Minder üzerinde, genellikle grup halinde yapılan egzersiz bütünü.</p></div>
+                    <span class="mp-class-more">Ayrıntılar</span>
+                </a>
+            </li>
+            <li class="mp-class">
+                <a asp-controller="Services" asp-action="FonksiyonelEgzersiz">
+                    <img src="~/assets/images/product_03.jpg" alt="" width="370" height="170" loading="lazy">
+                    <div><h3>Fonksiyonel Egzersiz</h3><p>Günlük hayattaki hareketlerin egzersize uyarlanmış hali.</p></div>
+                    <span class="mp-class-more">Ayrıntılar</span>
+                </a>
+            </li>
+        </ul>
     </div>
-</div>
+</section>
 
-<div class="best-features">
+<section class="mp-section mp-section-cream" aria-labelledby="fonksiyonel">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Fonksiyonel Egzersiz Nedir?</h2>
-                </div>
+        <div class="mp-split">
+            <div>
+                <h2 id="fonksiyonel">Fonksiyonel egzersiz nedir?</h2>
+                <p class="mp-lead mt-4">Günlük hayatta yapılan hareketlerin egzersize uyarlanmış hali olarak düşünülebilir. Aynı anda iki ya da daha fazla eklemli hareketlerdir.</p>
+                <p>Atletik performans veya genel fiziksel performansı geliştirmek için; Kuvvet, Güç, Dayanıklılık, Esneklik, Hız, Çabukluk, Denge ve Koordinasyon özelliklerini geliştirmeye yönelik çeşitli olanaklar sağlar.</p>
+                <ul class="mp-ticks">
+                    <li>İnsan vücudunun hareket potansiyelini korumaya ve günlük hayattaki performansını artırmaya yönelik egzersizlerdir.</li>
+                    <li>Fonksiyonel antrenman aynı anda çok çeşitli kas gruplarına yönelik egzersizlerle bedeninizde genel bir güçlenme sağlar.</li>
+                    <li>En basit hareketleri dahi yapabilmek için farklı kas gruplarını senkronize olarak çalıştırmak.</li>
+                </ul>
+                <a class="mp-btn mp-btn-ghost" asp-controller="Services" asp-action="FonksiyonelEgzersiz">Devamını oku</a>
             </div>
-            <div class="col-md-6">
-                <div class="left-content">
-                    <h4>Günlük hayatta yapılan hareketlerin egzersize uyarlanmış hali olarak düşünülebilir. Aynı anda iki ya da daha fazla eklemli hareketlerdir.</h4>
-                    <p>Atletik performans veya genel fiziksel performansı geliştirmek için; Kuvvet, Güç, Dayanıklılık, Esneklik, Hız, Çabukluk, Denge ve Koordinasyon özelliklerini geliştirmeye yönelik çeşitli olanaklar sağlar.</p>
-                    <ul class="featured-list">
-                        <li><a href="#">İnsan vücudunun hareket potansiyelini korumaya ve günlük hayattaki performansını artırmaya yönelik egzersizlerdir.</a></li>
-                        <li><a href="#">Fonksiyonel antrenman aynı anda çok çeşitli kas gruplarına yönelik egzersizlerle bedeninizde genel bir güçlenme sağlar.</a></li>
-                        <li><a href="#">En basit hareketleri dahi yapabilmek için farklı kas gruplarını senkronize olarak çalıştırmak.</a></li>
-                    </ul>
-                    <a asp-controller="Services" asp-action="FonksiyonelEgzersiz" class="filled-button">Devamını Oku</a>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="right-image">
-                    <img src="assets/images/feature-image.jpg" alt="">
-                </div>
-            </div>
+            <img src="~/assets/images/feature-image.jpg" alt="Fonksiyonel egzersiz" width="570" height="350" loading="lazy">
         </div>
     </div>
-</div>
+</section>
 
-<br/>
-
+<section class="mp-section" aria-labelledby="ekip">
+    <div class="container">
+        <div class="mp-section-head">
+            <h2 id="ekip">Eğitmenlerimiz</h2>
+            <a class="mp-link" asp-controller="About" asp-action="Index">Ekibimizi tanıyın</a>
+        </div>
+        <partial name="~/Views/About/_Ekip.cshtml" />
+    </div>
+</section>

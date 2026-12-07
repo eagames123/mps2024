@@ -1,45 +1,28 @@
-﻿@{
+@{
     ViewData["Title"] = "Grup Pilates";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-heading about-heading header-text">
+<section class="mp-page-head">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="text-content">
-                    <h4>Hizmetlerimiz</h4>
-                    <h2>Grup Pilates</h2>
-                </div>
+        <nav class="mp-crumb" aria-label="Konum"><a asp-controller="Services" asp-action="Index">Hizmetlerimiz</a></nav>
+        <h1>Grup Pilates</h1>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="row g-5">
+            <article class="col-lg-8 mp-prose">
+                <p>
+                Joseph Pilates tarafından geliştirilen bir egzersiz sistemidir ve vücut bilincini artırmaya, güçlenmeye, esnekliği artırmaya ve postürü düzeltmeye odaklanır. Genellikle mat üzerinde yapılan hareketlerden oluşan bir sistemdir, ancak bazı durumlarda özel pilates ekipmanları da kullanılabilir.
+                </p>
+                <p>
+                Grup pilates dersleri genellikle bir eğitmen tarafından yönetilir ve birkaç kişiden oluşan bir grup içinde gerçekleştirilir. Bu derslerde katılımcılara temel pilates hareketleri öğretilir ve düzenli olarak uygulamaları teşvik edilir. Grup pilatesin avantajları arasında sosyal bir ortamda egzersiz yapma imkanı, eğitmenin rehberliği ve grup dinamiklerinden kaynaklanan motivasyon yer alabilir.
+                </p>
+            </article>
+            <div class="col-lg-4">
+                <partial name="~/Views/PartialView/Hizmetlerimiz.cshtml" />
             </div>
         </div>
     </div>
-</div>
-
-<div class="best-features about-features">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Grup Pilates</h2>
-                </div>
-            </div>
-
-            <div class="col-md-12">
-                <div class="left-content">
-                    <p>
-                        Joseph Pilates tarafından geliştirilen bir egzersiz sistemidir ve vücut bilincini artırmaya, güçlenmeye, esnekliği artırmaya ve postürü düzeltmeye odaklanır. Genellikle mat üzerinde yapılan hareketlerden oluşan bir sistemdir, ancak bazı durumlarda özel pilates ekipmanları da kullanılabilir.
-                    </p>
-                    <p>
-                    Grup pilates dersleri genellikle bir eğitmen tarafından yönetilir ve birkaç kişiden oluşan bir grup içinde gerçekleştirilir. Bu derslerde katılımcılara temel pilates hareketleri öğretilir ve düzenli olarak uygulamaları teşvik edilir. Grup pilatesin avantajları arasında sosyal bir ortamda egzersiz yapma imkanı, eğitmenin rehberliği ve grup dinamiklerinden kaynaklanan motivasyon yer alabilir.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-@await Html.PartialAsync("/views/partialview/hizmetlerimiz.cshtml")
+</section>

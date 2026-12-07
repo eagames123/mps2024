@@ -1,212 +1,105 @@
-﻿@{
-    ViewData["Title"] = "İletişim";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
-
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model Mps2024.Project.WEB.UI.Models.ContactFormViewModel
+@{
+    ViewData["Title"] = "İletişim";
+    ViewData["HideVisit"] = true;
+}
 
-
-<!-- Page Content -->
-<div class="page-heading about-heading header-text">
+<section class="mp-page-head">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="text-content">
-                    <h4>İletişim</h4>
-                    <h2>Ulaşım</h2>
-                </div>
-            </div>
-        </div>
+        <h1>İletişim</h1>
+        <p>Ders bilgisi ve randevu için formu doldurun ya da bizi arayın. Mesajınıza en kısa sürede dönüş yaparız.</p>
     </div>
-</div>
+</section>
 
-
-<div class="find-us">
+<section class="mp-section">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>İletişim / Ulaşım</h2>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div id="map">
-                    <iframe width="100%" height="310" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595"></iframe>
-                </div>
-            </div>
-            @* <div class="col-md-4">
-            <div class="left-content">
-            <h4>About our office</h4>
-            <p>Lorem ipsum dolor sit amet, consectetur adipisic elit. Sed voluptate nihil eumester consectetur similiqu consectetur.<br><br>Lorem ipsum dolor sit amet, consectetur adipisic elit. Et, consequuntur, modi mollitia corporis ipsa voluptate corrupti.</p>
-            <ul class="social-icons">
-            <li><a href="#"><i class="fa fa-facebook"></i></a></li>
-            <li><a href="#"><i class="fa fa-twitter"></i></a></li>
-            <li><a href="#"><i class="fa fa-linkedin"></i></a></li>
-            <li><a href="#"><i class="fa fa-behance"></i></a></li>
-            </ul>
-            </div>
-            </div> *@
-        </div>
-    </div>
-</div>
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <h2 class="h3 mb-4">Bize yazın</h2>
 
+                @if (TempData["sonuc"] is string sonuc)
+                {
+                    <p class="mp-notice" role="status">@sonuc</p>
+                }
 
-<div class="send-message">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Bize Ulaşın</h2>
-                </div>
-            </div>
-            <div class="col-md-8">
-                <div class="contact-form">
-                   @*<form id="contact" action="" method="post">
-                        <div class="row">
-                            <div class="col-lg-12 col-md-12 col-sm-12">
-                                <fieldset>
-                                    <input name="name" type="text" class="form-control" id="name" placeholder="Full Name" required="">
-                                </fieldset>
-                            </div>
-                            <div class="col-lg-12 col-md-12 col-sm-12">
-                                <fieldset>
-                                    <input name="email" type="text" class="form-control" id="email" placeholder="E-Mail Address" required="">
-                                </fieldset>
-                            </div>
-                            <div class="col-lg-12 col-md-12 col-sm-12">
-                                <fieldset>
-                                    <input name="subject" type="text" class="form-control" id="subject" placeholder="Subject" required="">
-                                </fieldset>
-                            </div>
-                            <div class="col-lg-12">
-                                <fieldset>
-                                    <textarea name="message" rows="6" class="form-control" id="message" placeholder="Your Message" required=""></textarea>
-                                </fieldset>
-                            </div>
-                            <div class="col-lg-12">
-                                <fieldset>
-                                    <button type="submit" id="form-submit" class="filled-button">Send Message</button>
-                                </fieldset>
-                            </div>
+                <form class="mp-form" asp-controller="Contact" asp-action="SendMail" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="field-validation-error mb-3"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mp-field">
+                            <label for="NameSurname">Ad soyad</label>
+                            <input asp-for="NameSurname" class="form-control" type="text" autocomplete="name" maxlength="100" />
+                            <span asp-validation-for="NameSurname"></span>
                         </div>
-                    </form>*@
-                    
-                   
-                    @if (TempData["sonuc"] is string sonuc)
-                    {
-                        <p style="color:#C8102E;font-weight:bold;" role="status">@sonuc</p>
-                    }
-                    <form asp-controller="Contact" asp-action="SendMail" method="post" novalidate>
-                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-                        <input asp-for="NameSurname" class="span8" type="text" placeholder="Ad Soyad" autocomplete="name" maxlength="100" />
-                        <span asp-validation-for="NameSurname" class="text-danger d-block"></span>
-
-                        <input asp-for="Email" class="span8" type="email" placeholder="E-posta" autocomplete="email" maxlength="150" />
-                        <span asp-validation-for="Email" class="text-danger d-block"></span>
-
-                        <input asp-for="Phone" class="span8" type="tel" placeholder="Telefon (05xx xxx xx xx)" autocomplete="tel" maxlength="20" />
-                        <span asp-validation-for="Phone" class="text-danger d-block"></span>
-
-                        <textarea asp-for="Message" id="message" class="span8" placeholder="Mesajınız" maxlength="2000"></textarea>
-                        <span asp-validation-for="Message" class="text-danger d-block"></span>
-
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <img id="img-captcha" src="/Contact/GetCaptchaImage/" alt="Toplama işlemi" />
-                            </div>
-                            <input asp-for="CaptchaCode" type="text" class="form-control" placeholder="Sonuç" inputmode="numeric" maxlength="3" autocomplete="off" />
+                        <div class="col-md-6 mp-field">
+                            <label for="Phone">Telefon</label>
+                            <input asp-for="Phone" class="form-control" type="tel" placeholder="05xx xxx xx xx" autocomplete="tel" maxlength="20" />
+                            <span asp-validation-for="Phone"></span>
                         </div>
-                        <span asp-validation-for="CaptchaCode" class="text-danger d-block"></span>
-                        <div class="clear"></div>
-                        <br />
-                        <div class="col-lg-12">
-                            <fieldset>
-                                <button type="submit" id="form-submit" class="filled-button">Gönder</button>
-                            </fieldset>
-                        </div>
-                        <div class="clear"></div>
-                    </form>
+                    </div>
 
-                </div>
+                    <div class="mp-field">
+                        <label for="Email">E-posta</label>
+                        <input asp-for="Email" class="form-control" type="email" autocomplete="email" maxlength="150" />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+
+                    <div class="mp-field">
+                        <label for="message">Mesajınız</label>
+                        <textarea asp-for="Message" id="message" class="form-control" rows="6" maxlength="2000"></textarea>
+                        <span asp-validation-for="Message"></span>
+                    </div>
+
+                    <div class="mp-field">
+                        <label for="CaptchaCode">Resimdeki toplamanın sonucu</label>
+                        <div class="mp-captcha">
+                            <img id="img-captcha" src="/Contact/GetCaptchaImage/" alt="Toplama işlemi" width="100" height="50" />
+                            <input asp-for="CaptchaCode" type="text" class="form-control" inputmode="numeric" maxlength="3" autocomplete="off" />
+                            <button type="button" id="captcha-yenile">Yeni soru</button>
+                        </div>
+                        <span asp-validation-for="CaptchaCode"></span>
+                    </div>
+
+                    <button type="submit" id="form-submit" class="mp-btn">Mesajı gönder</button>
+                </form>
             </div>
-            <div class="col-md-4">
-                <ul class="accordion">
+
+            <div class="col-lg-5">
+                <ul class="mp-contact-list">
                     <li>
-                        <a>Adres</a>
-                        <div class="content">
-                            <p>Barbaros Mahallesi, Tophanelioğlu Caddesi, Sırma Perde Sokak, Özyurt Sitesi, A Blok, Daire 2 / Altunizade - Üsküdar / İstanbul</p>
-                        </div>
+                        <h3>Telefon</h3>
+                        <p><a href="tel:02163259700">0216 325 97 00</a></p>
                     </li>
                     <li>
-                        <a>Telefon</a>
-                        <div class="content">
-                            <p><a href="tel:02163259700">0216 325 97 00</a></p>
-                        </div>
+                        <h3>E-posta</h3>
+                        <p><a href="mailto:info@marvelpilatesstudio.com">info@marvelpilatesstudio.com</a></p>
                     </li>
                     <li>
-                        <a>E-Posta</a>
-                        <div class="content">
-                            <p> <a href="mailto: info@marvelpilatesstudio.com"> info@marvelpilatesstudio.com</a></p>
-                        </div>
+                        <h3>Adres</h3>
+                        <p>Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul</p>
+                        <p class="mt-2"><a href="https://www.google.com/maps/dir/?api=1&destination=Marvel+Pilates+Studio+Altunizade" target="_blank" rel="noopener">Yol tarifi al</a></p>
+                    </li>
+                    <li>
+                        <h3>Instagram</h3>
+                        <p><a href="https://www.instagram.com/marvelpilatesstudio/" target="_blank" rel="noopener">marvelpilatesstudio</a></p>
                     </li>
                 </ul>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="happy-clients">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2></h2>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<iframe class="mp-map" title="Marvel Pilates Studio harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595"></iframe>
 
-
-@* <div class="happy-clients">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Our Happy Customers</h2>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="owl-clients owl-carousel">
-                    <div class="client-item">
-                        <img src="assets/images/client-01.png" alt="1">
-                    </div>
-
-                    <div class="client-item">
-                        <img src="assets/images/client-01.png" alt="2">
-                    </div>
-
-                    <div class="client-item">
-                        <img src="assets/images/client-01.png" alt="3">
-                    </div>
-
-                    <div class="client-item">
-                        <img src="assets/images/client-01.png" alt="4">
-                    </div>
-
-                    <div class="client-item">
-                        <img src="assets/images/client-01.png" alt="5">
-                    </div>
-
-                    <div class="client-item">
-                        <img src="assets/images/client-01.png" alt="6">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div> *@
-
-                    
+@section Scripts {
+    <script>
+        document.getElementById('captcha-yenile').addEventListener('click', function () {
+            document.getElementById('img-captcha').src = '/Contact/GetCaptchaImage/?t=' + Date.now();
+            var kutu = document.getElementById('CaptchaCode');
+            kutu.value = '';
+            kutu.focus();
+        });
+    </script>
+}

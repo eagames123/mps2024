@@ -1,173 +1,164 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    // Hata sayfası da Home controller'da; orada menüde hiçbir öğe seçili görünmesin
+    bool IsCurrent(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase)
+        && !(c == "Home" && !string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase));
+    string Active(string c) => IsCurrent(c) ? "active" : "";
+    string? Current(string c) => IsCurrent(c) ? "page" : null;
+    var title = ViewData["Title"] as string;
+    var pageTitle = string.IsNullOrWhiteSpace(title) ? "Marvel Pilates Studio | Altunizade, Üsküdar" : $"{title} | Marvel Pilates Studio";
+    var description = ViewData["Description"] as string ?? "Altunizade, Üsküdar'da aletli pilates, mat pilates, grup pilates, fonksiyonel egzersiz ve kişisel antrenman.";
+    var hideVisit = ViewData["HideVisit"] is true;
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <!-- Google Tag Manager -->
     <script>
         (function (w, d, s, l, i) {
-            w[l] = w[l] || []; w[l].push({
-                'gtm.start':
-                    new Date().getTime(), event: 'gtm.js'
-            }); var f = d.getElementsByTagName(s)[0],
-                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
-                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-P87GZJF');</script>
+            w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+            var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+            j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-P87GZJF');
+    </script>
     <!-- End Google Tag Manager -->
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900&display=swap" rel="stylesheet">
-    <title>Marvel Pilates Studio</title>
-    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="~/assets/css/fontawesome.css">
-    <link rel="stylesheet" href="~/assets/css/templatemo-sixteen.css">
-    <link rel="stylesheet" href="~/assets/css/owl.css">
-    
+    <script>
+        // Gece/gündüz: sayfa çizilmeden önce tema seçilir (yanıp sönmesin diye)
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('mp-tema'); } catch (e) { }
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@pageTitle</title>
+    <meta name="description" content="@description">
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161414" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="~/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/marvel.css" asp-append-version="true">
+    @await RenderSectionAsync("Head", required: false)
 </head>
-
 <body>
-    <!-- Google Tag Manager (noscript) -->
     <noscript>
-        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P87GZJF"
-                height="0" width="0" style="display:none;visibility:hidden"></iframe>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P87GZJF" height="0" width="0" style="display:none;visibility:hidden"></iframe>
     </noscript>
-    <!-- End Google Tag Manager (noscript) -->
-    <!-- ***** Preloader Start ***** -->
-    <div id="preloader">
-        <div class="jumper">
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-    </div>
-    <!-- ***** Preloader End ***** -->
-    <!-- Header -->
-    <header class="">
-        <nav class="navbar navbar-expand-lg">
+
+    <a class="mp-skip" href="#icerik">İçeriğe geç</a>
+
+    <header class="mp-header">
+        <nav class="navbar navbar-expand-lg navbar-light" aria-label="Ana menü">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                    <img src="~/img/logo.png" alt="Marvel Pilates Studio" />
+                    <img class="mp-logo-light" src="~/img/logo.png" alt="Marvel Pilates Studio" width="252" height="51">
+                    <img class="mp-logo-dark" src="~/img/logo-dark.png" alt="Marvel Pilates Studio" width="252" height="51">
                 </a>
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                <button type="button" class="mp-theme-btn order-lg-last ms-auto ms-lg-3" id="tema-dugmesi" aria-label="Gece moduna geç" title="Gece / gündüz">
+                    <svg class="mp-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.5.5 0 0 0-.6-.6A9.5 9.5 0 1 0 21.6 15.1a.5.5 0 0 0-.6-.6z" /></svg>
+                    <svg class="mp-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.9 4.9a1 1 0 0 1 1.4 0l1.4 1.4a1 1 0 0 1-1.4 1.4L4.9 6.3a1 1 0 0 1 0-1.4zm12 12a1 1 0 0 1 1.4 0l1.4 1.4a1 1 0 0 1-1.4 1.4l-1.4-1.4a1 1 0 0 1 0-1.4zM4.9 19.1a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 1 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4 0zm12-12a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 1 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4 0z" /></svg>
+                </button>
+                <button class="navbar-toggler ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarResponsive">
-                    <ul class="navbar-nav ml-auto">
-                        <li class="nav-item" style="display:none">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Default" asp-action="Index">Admin</a>
-                        </li>
-                        @* <li class="nav-item active"> *@
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                        <li class="nav-item"><a class="nav-link @Active("Home")" aria-current="@Current("Home")" asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Services")" aria-current="@Current("Services")" asp-controller="Services" asp-action="Index">Hizmetlerimiz</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("About")" aria-current="@Current("About")" asp-controller="About" asp-action="Index">Hakkımızda</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Gallery")" aria-current="@Current("Gallery")" asp-controller="Gallery" asp-action="Index">Galeri</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Contact")" aria-current="@Current("Contact")" asp-controller="Contact" asp-action="Index">İletişim</a></li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                Anasayfa
-                                <span class="sr-only">(current)</span>
+                            <a class="nav-link" href="https://www.instagram.com/marvelpilatesstudio/" target="_blank" rel="noopener" aria-label="Instagram'da Marvel Pilates Studio">
+                                <svg class="mp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z" /></svg>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Services" asp-action="Index">Hizmetlerimiz</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Gallery" asp-action="Index">Galeri</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="About" asp-action="Index">Hakkımızda</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Contact" asp-action="Index">İletişim</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" target="_blank" href="https://www.facebook.com/Marvel-Pilates-Studio-322028178269451/" title="Marvel Pilates Studio Facebook"><i class="fa fa-facebook"></i></a>
-                        </li>
-                        <li>
-                            <a class="nav-link" target="_blank" href="https://www.instagram.com/marvelpilatesstudio/" title="Marvel Pilates Studio Instagram"><i class="fa fa-instagram"></i></a>
-                        </li>
+                        <li class="nav-item"><a class="mp-btn mp-nav-cta" href="tel:02163259700">0216 325 97 00</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
 
-    <!-- Page Content -->
-    @RenderBody()
+    <main id="icerik">
+        @RenderBody()
+    </main>
 
-    <div class="call-to-action">
-        <div class="container">
-            <div class="row">
-
-
-                <div class="col-md-12">
-
-                    <div class="section-heading">
-                        <h2>İletişim / Ulaşım</h2>
-                    </div>
-
-                    <div class="inner-content">
-                        <div class="row">
-                            <div class="col-md-8">
-                                <h4>Marvel Pilates Studio</h4>
-                                <p>
-                                    <iframe width="100%" height="310" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595"></iframe>
-                                </p>
-                            </div>
-                            <div class="col-md-4">
-                                <p>Barbaros Mahallesi, Tophanelioğlu Caddesi, Sırma Perde Sokak, Özyurt Sitesi, A Blok, Daire 2 / Altunizade - Üsküdar / İstanbul</p>
-                                <p>Telefon : <a href="tel:02163259700">0216 325 97 00</a><br />Email: <a href="mailto: info@marvelpilatesstudio.com"> info@marvelpilatesstudio.com</a></p>
-                                <a asp-controller="Contact" asp-action="Index" class="filled-button">Bize Ulaşın</a>
-                            </div>
+    @if (!hideVisit)
+    {
+        <section class="mp-visit" aria-labelledby="ziyaret-baslik">
+            <div class="container">
+                <div class="row g-5 align-items-center">
+                    <div class="col-lg-5">
+                        <h2 id="ziyaret-baslik">Stüdyomuz Altunizade'de</h2>
+                        <address>
+                            Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul
+                        </address>
+                        <p class="mb-1">Telefon: <a href="tel:02163259700">0216 325 97 00</a></p>
+                        <p class="mb-0">E-posta: <a href="mailto:info@marvelpilatesstudio.com">info@marvelpilatesstudio.com</a></p>
+                        <div class="mp-visit-actions">
+                            <a class="mp-btn" asp-controller="Contact" asp-action="Index">Bize yazın</a>
+                            <a class="mp-btn mp-btn-light" href="https://www.google.com/maps/dir/?api=1&destination=Marvel+Pilates+Studio+Altunizade" target="_blank" rel="noopener">Yol tarifi al</a>
                         </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <iframe class="mp-map" title="Marvel Pilates Studio harita konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                                src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12041.519932852732!2d29.043242!3d41.016942!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xc0ea7c0b32ff7c77!2sMarvel+Pilates+Studio!5e0!3m2!1str!2str!4v1513275250595"></iframe>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
+    }
 
-    <footer>
+    <footer class="mp-footer">
         <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="inner-content">
-                        <p>
-                            &copy; @DateTime.Now.Year Tüm Hakları Saklıdır. |  <a class="" target="_blank" href="https://yeterlilik.tcf.gov.tr/Facility/Detail?uniqueId=471264" title="Türkiye Cimnastik Federasyonu Yeterlilik">Türkiye Cimnastik Federasyonu Yeterlilik</a>
-                            <br />
-                            <a class="" target="_blank" href="https://www.facebook.com/Marvel-Pilates-Studio-322028178269451/" title="Marvel Pilates Studio Facebook"><i class="fa fa-facebook"></i></a>
-
-                            <a class="" target="_blank" href="https://www.instagram.com/marvelpilatesstudio/" title="Marvel Pilates Studio Instagram"><i class="fa fa-instagram"></i></a>
-                            
-                        </p>
-                    </div>
-                </div>
+            <p class="mb-0">
+                &copy; @DateTime.Now.Year Marvel Pilates Studio |
+                <a href="https://yeterlilik.tcf.gov.tr/Facility/Detail?uniqueId=471264" target="_blank" rel="noopener">Türkiye Cimnastik Federasyonu yeterlilik belgesi</a>
+            </p>
+            <div class="mp-footer-social">
+                <a href="https://www.instagram.com/marvelpilatesstudio/" target="_blank" rel="noopener">Instagram</a>
+                <a href="https://www.facebook.com/Marvel-Pilates-Studio-322028178269451/" target="_blank" rel="noopener">Facebook</a>
             </div>
         </div>
     </footer>
 
-
-    <!-- Bootstrap core JavaScript -->
-    <script src="~/vendor/jquery/jquery.min.js"></script>
-    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-
-
-    <!-- Additional Scripts -->
-    <script src="~/assets/js/custom.js"></script>
-    <script src="~/assets/js/owl.js"></script>
-    <script src="~/assets/js/slick.js"></script>
-    <script src="~/assets/js/isotope.js"></script>
-    <script src="~/assets/js/accordions.js"></script>
-
-
-    <script language="text/Javascript">
-        cleared[0] = cleared[1] = cleared[2] = 0; //set a cleared flag for each field
-        function clearField(t) {                   //declaring the array outside of the
-            if (!cleared[t.id]) {                      // function makes it static and global
-                cleared[t.id] = 1;  // you could use true and false, but that's more typing
-                t.value = '';         // with more chance of typos
-                t.style.color = '#fff';
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var kok = document.documentElement, dugme = document.getElementById('tema-dugmesi');
+            function guncelle() {
+                var gece = kok.getAttribute('data-theme') === 'dark';
+                dugme.setAttribute('aria-label', gece ? 'Gündüz moduna geç' : 'Gece moduna geç');
+                dugme.setAttribute('aria-pressed', gece ? 'true' : 'false');
             }
-        }
+            dugme.addEventListener('click', function () {
+                var yeni = kok.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                kok.setAttribute('data-theme', yeni);
+                try { localStorage.setItem('mp-tema', yeni); } catch (e) { }
+                guncelle();
+            });
+            // Ziyaretçi kendisi seçmediyse telefonun/bilgisayarın ayarını izle
+            if (window.matchMedia) {
+                var mq = window.matchMedia('(prefers-color-scheme: dark)');
+                var izle = function (e) {
+                    var secim = null;
+                    try { secim = localStorage.getItem('mp-tema'); } catch (x) { }
+                    if (!secim) { kok.setAttribute('data-theme', e.matches ? 'dark' : 'light'); guncelle(); }
+                };
+                if (mq.addEventListener) mq.addEventListener('change', izle);
+            }
+            guncelle();
+        })();
     </script>
-
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
-
 </html>
-
-

@@ -1,66 +1,50 @@
-﻿@{
+@{
     ViewData["Title"] = "Aletli Pilates";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-heading about-heading header-text">
+<section class="mp-page-head">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="text-content">
-                    <h4>Hizmetlerimiz</h4>
-                    <h2>Aletli Pilates</h2>
-                </div>
+        <nav class="mp-crumb" aria-label="Konum"><a asp-controller="Services" asp-action="Index">Hizmetlerimiz</a></nav>
+        <h1>Aletli Pilates</h1>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="row g-5">
+            <article class="col-lg-8 mp-prose">
+                <p><b>Bedeninizi Güçlendirin, Esnekliğinizi Artırın</b></p>
+
+                <p>
+                Pilates, güçlü bir vücut, esneklik ve denge sağlayan bir egzersiz sistemidir. Aletli Pilates ise bu etkileyici metodu daha da ileri taşıyan bir yaklaşımdır. Aletli Pilates, özel tasarlanmış aletlerin kullanımını içerir ve vücut mekaniği üzerinde odaklanarak kasları güçlendirir, esnekliği artırır ve genel vücut bilincini geliştirir.
+
+                Bu egzersiz yöntemi, Joseph Pilates tarafından geliştirilen klasik Pilates prensiplerine dayanmaktadır. Ancak, özel olarak tasarlanmış aletler, egzersizleri daha etkili hale getirerek kas grupları arasında denge sağlamak ve vücudu desteklemek için kullanılır.
+                </p>
+                <p><b>Aletli Pilates'in temel prensipleri şunlardır:</b></p>
+
+                <p>
+                <b>Kontrol ve Kesinlik:</b> Hareketlerinizi kontrol altında tutmak ve her hareketi özenle uygulamak, kas gelişimini artırırken yaralanma riskini azaltır.
+                </p>
+                <p>
+                <b>Merkezleme:</b> Pilates'te olduğu gibi, aletli Pilates de merkezi, yani karın bölgesi, vücut hareketlerinin kontrol merkezi olarak kabul eder. Merkezi güçlendirmek, diğer kas gruplarının da daha etkili bir şekilde çalışmasını sağlar.
+                </p>
+                <p>
+                <b>Akıcı Hareket:</b> Hareketler arasında akıcı geçişler yapmak, kasları güçlendirirken esnekliği artırır. Aletler, bu akıcılığı destekleyerek vücudu doğru bir şekilde hizalamaya yardımcı olur.
+                </p>
+                <p>
+                <b>Kesintisiz Solunum:</b> Doğru solunum teknikleri, oksijen alımını artırır ve vücutta enerji dolaşımını sağlar. Her harekette düzenli ve kesintisiz solunum, egzersizlerin etkisini artırır.
+                </p>
+                <p>
+                Aletli Pilates, bir dizi farklı aletin kullanımını içerir. Reformer, Cadillac, Chair ve Barrel gibi aletler, farklı direnç seviyeleri ve pozisyonlar sağlayarak egzersiz çeşitliliğini artırır. Bu aletler, egzersizleri kişiselleştirmenize ve spesifik hedeflere odaklanmanıza olanak tanır.
+
+                Bu egzersiz metodu, sadece fiziksel sağlığı değil, aynı zamanda zihinsel sağlığı da geliştirir. Düzenli olarak uygulandığında, aletli Pilates, stresi azaltır, vücuttaki gerilimi hafifletir ve genel bir sağlık ve zindelik seviyesini yükseltir.
+
+                Aletli Pilates, her yaş grubundan ve fitness seviyesinden kişilere uygundur. Ancak, yeni başlayanlar için bir uzman eğitmen rehberliğinde başlamak önemlidir. Böylece doğru teknikleri öğrenir ve maksimum faydayı elde edebilirsiniz. Unutmayın, sağlıklı bir yaşam tarzına adım atmak için her zaman profesyonel bir danışmanlık almak önemlidir.
+                </p>
+            </article>
+            <div class="col-lg-4">
+                <partial name="~/Views/PartialView/Hizmetlerimiz.cshtml" />
             </div>
         </div>
     </div>
-</div>
-
-<div class="best-features about-features">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Aletli Pilates</h2>
-                </div>
-            </div>
-
-            <div class="col-md-12">
-                <div class="left-content">
-
-                    <p><b>Bedeninizi Güçlendirin, Esnekliğinizi Artırın</b></p>
-
-                    <p>
-                        Pilates, güçlü bir vücut, esneklik ve denge sağlayan bir egzersiz sistemidir. Aletli Pilates ise bu etkileyici metodu daha da ileri taşıyan bir yaklaşımdır. Aletli Pilates, özel tasarlanmış aletlerin kullanımını içerir ve vücut mekaniği üzerinde odaklanarak kasları güçlendirir, esnekliği artırır ve genel vücut bilincini geliştirir.
-
-                        Bu egzersiz yöntemi, Joseph Pilates tarafından geliştirilen klasik Pilates prensiplerine dayanmaktadır. Ancak, özel olarak tasarlanmış aletler, egzersizleri daha etkili hale getirerek kas grupları arasında denge sağlamak ve vücudu desteklemek için kullanılır.
-                    </p>
-                    <p><b>Aletli Pilates'in temel prensipleri şunlardır:</b></p>
-
-                    <p>
-                        <b>Kontrol ve Kesinlik:</b> Hareketlerinizi kontrol altında tutmak ve her hareketi özenle uygulamak, kas gelişimini artırırken yaralanma riskini azaltır.
-                    </p>
-                    <p>
-                        <b>Merkezleme:</b> Pilates'te olduğu gibi, aletli Pilates de merkezi, yani karın bölgesi, vücut hareketlerinin kontrol merkezi olarak kabul eder. Merkezi güçlendirmek, diğer kas gruplarının da daha etkili bir şekilde çalışmasını sağlar.
-                    </p>
-                    <p>
-                        <b>Akıcı Hareket:</b> Hareketler arasında akıcı geçişler yapmak, kasları güçlendirirken esnekliği artırır. Aletler, bu akıcılığı destekleyerek vücudu doğru bir şekilde hizalamaya yardımcı olur.
-                    </p>
-                    <p>
-                        <b>Kesintisiz Solunum:</b> Doğru solunum teknikleri, oksijen alımını artırır ve vücutta enerji dolaşımını sağlar. Her harekette düzenli ve kesintisiz solunum, egzersizlerin etkisini artırır.
-                    </p>
-                    <p>
-                        Aletli Pilates, bir dizi farklı aletin kullanımını içerir. Reformer, Cadillac, Chair ve Barrel gibi aletler, farklı direnç seviyeleri ve pozisyonlar sağlayarak egzersiz çeşitliliğini artırır. Bu aletler, egzersizleri kişiselleştirmenize ve spesifik hedeflere odaklanmanıza olanak tanır.
-
-                        Bu egzersiz metodu, sadece fiziksel sağlığı değil, aynı zamanda zihinsel sağlığı da geliştirir. Düzenli olarak uygulandığında, aletli Pilates, stresi azaltır, vücuttaki gerilimi hafifletir ve genel bir sağlık ve zindelik seviyesini yükseltir.
-
-                        Aletli Pilates, her yaş grubundan ve fitness seviyesinden kişilere uygundur. Ancak, yeni başlayanlar için bir uzman eğitmen rehberliğinde başlamak önemlidir. Böylece doğru teknikleri öğrenir ve maksimum faydayı elde edebilirsiniz. Unutmayın, sağlıklı bir yaşam tarzına adım atmak için her zaman profesyonel bir danışmanlık almak önemlidir.
-                    </p>
-
-                </div>
-            </div>
-        </div>
-    </div>
-</div> 
-
-@await Html.PartialAsync("/views/partialview/hizmetlerimiz.cshtml")
+</section>

@@ -8,19 +8,20 @@ Pilates stüdyosu için tanıtım sitesi + müşteri girişi + ders rezervasyonu
 ## Teknoloji (karar verildi)
 - .NET 8, ASP.NET Core MVC + Razor, 5 katman: Core, Entities, DataAccess, Business, WEB.UI
 - MSSQL + EF Core, Identity (AppUser, AppRole, int)
-- Arayüz Razor ile devam; Angular ileride istenirse eklenir
+- Arayüz Razor ile devam (7 Ara 2026 kararı: Angular'a geçilmeyecek; ileride müşteri paneli çok büyürse yalnız o kısım için yeniden düşünülür)
 - Local veritabanı: `Server=localhost;Database=MarvelPilates;Trusted_Connection=True;TrustServerCertificate=True;` (appsettings.Development.json)
 - Local adres: http://localhost:5165/
 - Canlı: hosting SmarterASP.NET (ABD), domain GüzelHost (Türkiye). Canlı bağlantı bilgisi `appsettings.Production.json` ya da ortam değişkeninde olacak, repoya girmeyecek.
 
 ## Stüdyo bilgileri (2022 arşivinden, doğrulanacak)
+- Stüdyo 2016'da kuruldu (kullanıcı, 7 Ara 2026). Eğitmen yazılarındaki 2017/2018 ifadeleri 2016 olarak düzeltildi; anasayfa başlığı "Altunizade'de 2016'dan beri pilates".
 - Marvel Pilates Studio, Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul
 - Tel: 0216 325 97 00, E-posta: info@marvelpilatesstudio.com
 - Instagram: marvelpilatesstudio
 - Dersler: aletli pilates, mat pilates, grup pilates, fonksiyonel egzersiz, kişisel antrenman
 - Eski sayfalar: Anasayfa, Hizmetlerimiz, Biz Kimiz, Galeri, İletişim
 
-## Renk önerisi (onay bekliyor)
+## Renkler (onaylandı, 7 Ara 2026)
 Kırmızı #C8102E, siyah #141414, beyaz #FFFFFF, krem #FAF6F4, gri #6B6460, açık pembe #F6E3E3. Kırmızı sadece düğme ve vurgu.
 
 ## Yapılanlar
@@ -35,7 +36,7 @@ Kırmızı #C8102E, siyah #141414, beyaz #FFFFFF, krem #FAF6F4, gri #6B6460, aç
 1. ~~Güvenlik~~ (tamamlandı, localde derlendi ve giriş denendi)
 2. ~~Git~~ (tamamlandı: bin/obj/.vs takip edilmiyordu; değişiklikler f2c613e ile main'e commitlendi, push edilmedi)
 3. ~~Best practice temizliği~~ (tamamlandı, 7 Ara 2026 tarayıcıda test edildi: /iletisim boş gönderim → 5 alanda Türkçe uyarı, yanlış toplama → uyarı ve bilgiler korunuyor, doğru gönderim → "Mesajınız alındı" (kayıt veritabanına yazıldıktan sonra gösteriliyor); /olmayan-sayfa → Türkçe 404, HTTP 404. Main'e commitlendi, push edilmedi)
-4. Tasarım: kırmızı/beyaz/siyah tanıtım ön yüzü (Anasayfa, Hizmetler, Biz Kimiz, Galeri, İletişim)
+4. ~~Tasarım~~ (tamamlandı, 7 Ara 2026, main'e commitlendi, push edilmedi): kırmızı/beyaz/siyah ön yüz Bootstrap 5.1 ile sıfırdan yapıldı. Tema: `wwwroot/css/marvel.css`, yazı tipi Jost; `_Layout` yeni (eski şablonun `assets/` CSS/JS dosyaları artık kullanılmıyor, silinmedi). Ekip kartları `Views/About/_Ekip.cshtml`, ders yan menüsü `Views/PartialView/Hizmetlerimiz.cshtml`. Masaüstü + mobil tarayıcıda denendi. Gece/gündüz modu var (sağ üstteki düğme; seçim tarayıcıda `mp-tema` olarak saklanır, seçim yoksa cihazın ayarı izlenir; gece logosu `img/logo-dark.png`). Beyza Nur Dalan ekipten çıkarıldı (sayfa, route ve kart silindi).
 5. PWA: manifest, service worker, ikonlar
 6. Pilates tabloları: müşteri, paket, ders, rezervasyon, ayarlar
 7. Bildirimler (push + e-posta), sonra yönetici ayarları

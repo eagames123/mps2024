@@ -1,39 +1,22 @@
-﻿<div class="happy-clients">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Hizmetlerimiz</h2>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="owl-clients owl-carousel">
-                    <div class="client-item">
-                        <a asp-controller="Services" asp-action="FonksiyonelEgzersiz">Fonksiyonel Egzersiz</a>
-                        <img src="assets/images/client-03.png" alt="1">
-                    </div>
-
-                    <div class="client-item">
-                        <a asp-controller="Services" asp-action="AletliPilates">Aletli Pilates</a>
-                        <img src="assets/images/client-01.png" alt="2">
-                    </div>
-
-                    <div class="client-item">
-                        <a asp-controller="Services" asp-action="MatPilates">Mat Pilates</a>
-                        <img src="assets/images/client-02.png" alt="3">
-                    </div>
-
-                    <div class="client-item">
-                        <a asp-controller="Services" asp-action="KisiselAntrenman">Kişisel Antrenman</a>
-                        <img src="assets/images/client-05.png" alt="4">
-                    </div>
-
-                    <div class="client-item">
-                        <a asp-controller="Services" asp-action="GrupPilates">Grup Pilates</a>
-                        <img src="assets/images/client-04.png" alt="5">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+@{
+    // Ders sayfalarında ve eğitmen sayfalarında yan menü
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var dersler = new (string Action, string Ad)[]
+    {
+        ("AletliPilates", "Aletli Pilates"),
+        ("MatPilates", "Mat Pilates"),
+        ("GrupPilates", "Grup Pilates"),
+        ("FonksiyonelEgzersiz", "Fonksiyonel Egzersiz"),
+        ("KisiselAntrenman", "Kişisel Antrenman")
+    };
+}
+<aside class="mp-aside" aria-labelledby="dersler-baslik">
+    <h2 id="dersler-baslik">Derslerimiz</h2>
+    <ul>
+        @foreach (var d in dersler)
+        {
+            <li><a asp-controller="Services" asp-action="@d.Action" aria-current="@(d.Action == action ? "page" : null)">@d.Ad</a></li>
+        }
+    </ul>
+    <a class="mp-btn" asp-controller="Contact" asp-action="Index">Ders için bize yazın</a>
+</aside>

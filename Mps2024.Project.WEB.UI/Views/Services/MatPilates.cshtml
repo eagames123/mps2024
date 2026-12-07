@@ -1,62 +1,46 @@
-﻿@{
+@{
     ViewData["Title"] = "Mat Pilates";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-heading about-heading header-text">
+<section class="mp-page-head">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="text-content">
-                    <h4>Hizmetlerimiz</h4>
-                    <h2>Mat Pilates</h2>
-                </div>
+        <nav class="mp-crumb" aria-label="Konum"><a asp-controller="Services" asp-action="Index">Hizmetlerimiz</a></nav>
+        <h1>Mat Pilates</h1>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="row g-5">
+            <article class="col-lg-8 mp-prose">
+                <p>
+                Mat pilates, Joseph Pilates tarafından geliştirilen pilates egzersiz sistemine odaklanan bir türdür. Bu egzersiz sistemi, vücut bilincini artırmaya, merkezi güçlendirmeye, esnekliği artırmaya ve postürü düzeltmeye odaklanır. Mat pilates, genellikle bir mat üzerinde yer alan ve vücut ağırlığı kullanılarak yapılan hareketleri içerir.
+                </p>
+                <p>
+                Mat pilates dersleri, genellikle bir eğitmen tarafından yönetilir ve katılımcılara temel pilates pozisyonları ve hareketleri öğretilir. Bu hareketler genellikle karın, sırt, kalça ve bacak kaslarını hedef alarak vücudu dengelemeye ve güçlendirmeye odaklanır. Mat pilates, özel pilates ekipmanlarını kullanmadan, sadece bir mat, direnç bantları veya hafif ağırlıklar gibi basit ekipmanlarla gerçekleştirilebilir.
+                </p>
+                <p>
+                Mat pilatesin temel prensipleri arasında şunlar bulunur:
+                </p>
+                <p>
+                Merkezi Kontrol (Core Control): Hareketler, özellikle karın bölgesini içeren merkezi (core) güçlendirmeye odaklanır.
+                </p>
+                <p>
+                Kontrollü Hareketler: Hareketler yavaş ve kontrollü bir şekilde yapılır, bu da kaslara odaklanmayı ve vücut bilincini artırmayı sağlar.
+                </p>
+                <p>
+                Dengeli Gelişim: Tüm vücut, bütünsel bir yaklaşımla çalıştırılır, böylece dengeli bir kas gelişimi ve vücut bilinci sağlanır.
+                </p>
+                <p>
+                Akıcı Hareket: Hareketler birbirine akıcı bir şekilde geçer, bu da kaslara ve eklemlere zarar vermeden esneklik kazandırmayı amaçlar.
+                </p>
+                <p>
+                Mat pilates, her fitness seviyesine uyarlanabilir ve farklı zorluk seviyelerinde hareketler içerir. Bu nedenle, hem başlangıç seviyesindeki kişiler hem de daha deneyimli egzersiz yapanlar için uygundur. Mat pilates, genellikle grup dersleri şeklinde sunulsa da, bireysel olarak da uygulanabilir.
+                </p>
+            </article>
+            <div class="col-lg-4">
+                <partial name="~/Views/PartialView/Hizmetlerimiz.cshtml" />
             </div>
         </div>
     </div>
-</div>
-
-<div class="best-features about-features">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Mat Pilates</h2>
-                </div>
-            </div>
-
-            <div class="col-md-12">
-                <div class="left-content">
-                    <p>
-                        Mat pilates, Joseph Pilates tarafından geliştirilen pilates egzersiz sistemine odaklanan bir türdür. Bu egzersiz sistemi, vücut bilincini artırmaya, merkezi güçlendirmeye, esnekliği artırmaya ve postürü düzeltmeye odaklanır. Mat pilates, genellikle bir mat üzerinde yer alan ve vücut ağırlığı kullanılarak yapılan hareketleri içerir.
-                    </p>
-                    <p>
-                        Mat pilates dersleri, genellikle bir eğitmen tarafından yönetilir ve katılımcılara temel pilates pozisyonları ve hareketleri öğretilir. Bu hareketler genellikle karın, sırt, kalça ve bacak kaslarını hedef alarak vücudu dengelemeye ve güçlendirmeye odaklanır. Mat pilates, özel pilates ekipmanlarını kullanmadan, sadece bir mat, direnç bantları veya hafif ağırlıklar gibi basit ekipmanlarla gerçekleştirilebilir.
-                    </p>
-                    <p>
-                        Mat pilatesin temel prensipleri arasında şunlar bulunur:
-                    </p>
-                    <p>
-                        Merkezi Kontrol (Core Control): Hareketler, özellikle karın bölgesini içeren merkezi (core) güçlendirmeye odaklanır.
-                    </p>
-                    <p>
-                        Kontrollü Hareketler: Hareketler yavaş ve kontrollü bir şekilde yapılır, bu da kaslara odaklanmayı ve vücut bilincini artırmayı sağlar.
-                    </p>
-                    <p>
-                        Dengeli Gelişim: Tüm vücut, bütünsel bir yaklaşımla çalıştırılır, böylece dengeli bir kas gelişimi ve vücut bilinci sağlanır.
-                    </p>
-                    <p>
-                        Akıcı Hareket: Hareketler birbirine akıcı bir şekilde geçer, bu da kaslara ve eklemlere zarar vermeden esneklik kazandırmayı amaçlar.
-                    </p>
-                    <p>
-                        Mat pilates, her fitness seviyesine uyarlanabilir ve farklı zorluk seviyelerinde hareketler içerir. Bu nedenle, hem başlangıç seviyesindeki kişiler hem de daha deneyimli egzersiz yapanlar için uygundur. Mat pilates, genellikle grup dersleri şeklinde sunulsa da, bireysel olarak da uygulanabilir.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-@await Html.PartialAsync("/views/partialview/hizmetlerimiz.cshtml")
+</section>

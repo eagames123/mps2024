@@ -1,72 +1,25 @@
-﻿
 @{
-    ViewData["Title"] = "Index";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Galeri";
 }
 
-
-<!-- Page Content -->
-<div class="page-heading about-heading header-text">
+<section class="mp-page-head">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="text-content">
-                    <h4>Galeri</h4>
-                    <h2></h2>
-                </div>
-            </div>
+        <h1>Galeri</h1>
+        <p>Stüdyomuzdan ve derslerimizden kareler.</p>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="mp-gallery">
+            <figure class="mp-wide"><img src="~/assets/images/banner-1.jpg" alt="Stüdyoda Cadillac pilates aleti" loading="lazy"></figure>
+            <figure><img src="~/assets/images/feature-image.jpg" alt="Fonksiyonel egzersiz" loading="lazy"></figure>
+            <figure><img src="~/assets/images/product_01.jpg" alt="Aletli pilates" loading="lazy"></figure>
+            <figure><img src="~/assets/images/product_02.jpg" alt="Mat pilates" loading="lazy"></figure>
+            <figure><img src="~/assets/images/product_03.jpg" alt="Fonksiyonel egzersiz" loading="lazy"></figure>
+            <figure><img src="~/assets/images/product_04.jpg" alt="Grup pilates" loading="lazy"></figure>
+            <figure class="mp-wide"><img src="~/assets/images/banner-2.jpg" alt="Stüdyonun Tophanelioğlu Caddesi cephesi" loading="lazy"></figure>
+            <figure><img src="~/assets/images/product_05.jpg" alt="Kişisel antrenman" loading="lazy"></figure>
         </div>
     </div>
-</div>
-
-
-<div class="products">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="filters">
-                    <ul>
-                        <li class="active" data-filter="*">Tümü</li>
-                        <li data-filter=".des">Featured</li>
-                        <li data-filter=".dev">Flash Deals</li>
-                        <li data-filter=".gra">Last Minute</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="filters-content">
-                    <div class="row grid">
-                        <div class="col-lg-4 col-md-4 all des">
-                            <div class="product-item">
-                                <a href="#"><img src="assets/images/product_01.jpg" alt=""></a>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-4 all dev">
-                            <div class="product-item">
-                                <a href="#"><img src="assets/images/product_02.jpg" alt=""></a>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-4 all gra">
-                            <div class="product-item">
-                                <a href="#"><img src="assets/images/product_03.jpg" alt=""></a>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-4 all des">
-                            <div class="product-item">
-                                <a href="#"><img src="assets/images/product_04.jpg" alt=""></a>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-4 all dev">
-                            <div class="product-item">
-                                <a href="#"><img src="assets/images/product_05.jpg" alt=""></a>
-                            </div>
-                        </div>
-                        
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-@await Html.PartialAsync("/views/partialview/hizmetlerimiz.cshtml")
+</section>

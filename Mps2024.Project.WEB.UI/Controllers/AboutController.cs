@@ -22,11 +22,5 @@ namespace Mps2024.Project.WEB.UI.Controllers
             return View();
         }
 
-        [Route("beyza-nur-dalan")]
-        public IActionResult BeyzaNurDALAN()
-        {
-            return View();
-        }
-
     }
 }

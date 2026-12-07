@@ -1,60 +1,43 @@
-﻿@{
+@{
     ViewData["Title"] = "Kişisel Antrenman";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-heading about-heading header-text">
+<section class="mp-page-head">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="text-content">
-                    <h4>Hizmetlerimiz</h4>
-                    <h2>Kişisel Antrenman</h2>
-                </div>
+        <nav class="mp-crumb" aria-label="Konum"><a asp-controller="Services" asp-action="Index">Hizmetlerimiz</a></nav>
+        <h1>Kişisel Antrenman</h1>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="row g-5">
+            <article class="col-lg-8 mp-prose">
+                <p>
+                Kişisel antrenman, bir bireyin özel hedefleri, sağlık durumu, fiziksel yetenekleri ve kişisel tercihleri temel alınarak uyarlanmış bir antrenman programını içerir. Antrenör, bireyin vücut kompozisyonunu iyileştirmesi, kuvvet ve dayanıklılık kazanması, esnekliği artırması veya belirli bir spor dalında performansını optimize etmesi gibi hedeflere ulaşmasına yardımcı olmak için programı tasarlar.
+                </p>
+                <p>
+                <b>Kişisel antrenmanın avantajları şunları içerebilir:</b>
+                </p>
+                <p>
+                <b>Bireysel Odak:</b> Antrenman programları bireyin ihtiyaçlarına ve hedeflerine göre özelleştirilir.
+                </p>
+                <p>
+                <b>Motivasyon:</b> Bire bir çalışma, antrenördan alınan doğrudan geribildirim ve destekle motivasyonu artırabilir.
+                </p>
+                <p>
+                <b>Düzeltici Geri Bildirim:</b> Antrenör, bireyin teknik hatalarını düzeltir ve daha etkili, güvenli bir antrenman sağlar.
+                </p>
+                <p>
+                <b>Zaman Tasarrufu:</b> Antrenmanlar genellikle daha yoğun ve etkili bir şekilde yapıldığı için zaman tasarrufu sağlayabilir.
+                </p>
+                <p>
+                <b>Esneklik:</b> Kişisel antrenmanlar genellikle bireyin programına ve yaşam tarzına daha iyi uyarlanabilir.
+                </p>
+            </article>
+            <div class="col-lg-4">
+                <partial name="~/Views/PartialView/Hizmetlerimiz.cshtml" />
             </div>
         </div>
     </div>
-</div>
-
-<div class="best-features about-features">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="section-heading">
-                    <h2>Kişisel Antrenman</h2>
-                </div>
-            </div>
-
-            <div class="col-md-12">
-                <div class="left-content">
-                    <p>
-                        Kişisel antrenman, bir bireyin özel hedefleri, sağlık durumu, fiziksel yetenekleri ve kişisel tercihleri temel alınarak uyarlanmış bir antrenman programını içerir. Antrenör, bireyin vücut kompozisyonunu iyileştirmesi, kuvvet ve dayanıklılık kazanması, esnekliği artırması veya belirli bir spor dalında performansını optimize etmesi gibi hedeflere ulaşmasına yardımcı olmak için programı tasarlar.
-                    </p>
-                    <p>
-                        <b>Kişisel antrenmanın avantajları şunları içerebilir:</b>
-                    </p>
-                    <p>
-                        <b>Bireysel Odak:</b> Antrenman programları bireyin ihtiyaçlarına ve hedeflerine göre özelleştirilir.
-                    </p>
-                    <p>
-                        <b>Motivasyon:</b> Bire bir çalışma, antrenördan alınan doğrudan geribildirim ve destekle motivasyonu artırabilir.
-                    </p>
-                    <p>
-                        <b>Düzeltici Geri Bildirim:</b> Antrenör, bireyin teknik hatalarını düzeltir ve daha etkili, güvenli bir antrenman sağlar.
-                    </p>
-                    <p>
-                        <b>Zaman Tasarrufu:</b> Antrenmanlar genellikle daha yoğun ve etkili bir şekilde yapıldığı için zaman tasarrufu sağlayabilir.
-                    </p>
-                    <p>
-                        <b>Esneklik:</b> Kişisel antrenmanlar genellikle bireyin programına ve yaşam tarzına daha iyi uyarlanabilir.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-@await Html.PartialAsync("/views/partialview/hizmetlerimiz.cshtml")
+</section>
