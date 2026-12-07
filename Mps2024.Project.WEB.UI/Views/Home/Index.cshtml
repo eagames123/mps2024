@@ -1,6 +1,33 @@
 @{
     ViewData["FullTitle"] = Icerik.Metin("home.seo.baslik");
     ViewData["Description"] = Icerik.Metin("home.seo.aciklama");
+    var kok = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var isletme = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "ExerciseGym",
+        ["name"] = "Marvel Pilates Studio",
+        ["url"] = kok + "/",
+        ["logo"] = kok + "/img/pwa/icon-512.png",
+        ["image"] = kok + "/img/pwa/icon-512.png",
+        ["telephone"] = Icerik.Metin("iletisim.telefon"),
+        ["email"] = Icerik.Metin("iletisim.eposta"),
+        ["foundingDate"] = "2016",
+        ["address"] = new Dictionary<string, object?>
+        {
+            ["@type"] = "PostalAddress",
+            ["streetAddress"] = Icerik.Metin("iletisim.adres"),
+            ["addressLocality"] = "Üsküdar",
+            ["addressRegion"] = "İstanbul",
+            ["addressCountry"] = "TR"
+        },
+        ["sameAs"] = new[] { Icerik.Metin("iletisim.instagram") }
+    };
+    // </script> içeride kapanmasın diye "<" kaçırılır (System.Text.Json varsayılanı)
+    var isletmeJson = System.Text.Json.JsonSerializer.Serialize(isletme);
+}
+@section Head {
+    <script type="application/ld+json">@Html.Raw(isletmeJson)</script>
 }
 
 <section class="mp-hero">

@@ -24,13 +24,21 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             return View();
         }
 
+        // Çıkış yalnız POST + CSRF ile (başka bir sitedeki bağlantı/resim kullanıcıyı panelden atamasın)
         [AllowAnonymous]
-        [Route("cikis-yap")]
+        [HttpPost("cikis-yap")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Index", "Default");
+            TempData["PanelCikis"] = "1";
+            return RedirectToAction("SignIn", "Login", new { area = "Admin" });
         }
+
+        // Eski GET bağlantısı (yer imi vb.) çıkış yapmaz, panele yönlendirir
+        [AllowAnonymous]
+        [HttpGet("cikis-yap")]
+        public IActionResult LogoutGet() => RedirectToAction("Index", "Default");
 
         // Yetkisi olmayan (örn. üye girişi yapmış müşteri) panel sayfasına gelirse "yetkiniz yok" yerine
         // doğrudan yönetici giriş sayfasına gider; giriş yapınca istediği sayfaya döner
