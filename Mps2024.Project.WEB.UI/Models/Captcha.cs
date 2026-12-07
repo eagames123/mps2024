@@ -1,24 +1,12 @@
 ﻿using System.Drawing;
 using System.Drawing.Imaging;
-using System.Text;
+using System.Runtime.Versioning;
 
 namespace Mps2024.Project.WEB.UI.Models
 {
+    /// <summary>İletişim formundaki toplama sorusu (resim olarak). System.Drawing yalnız Windows'ta çalışır (SmarterASP Windows).</summary>
     public static class Captcha
     {
-
-        public static string GenerateCaptchaCode()
-        {
-            Random rnd = new Random();
-            byte sayi1 = (byte)rnd.Next(1, 9);
-            byte sayi2 = (byte)rnd.Next(1, 9);
-            StringBuilder sb1 = new StringBuilder();
-            sb1.Append(sayi1.ToString());
-            sb1.Append("+");
-            sb1.Append(sayi2.ToString());
-            return sb1.ToString();
-        }
-
         public static bool ValidateCaptchaCode(string userInputCaptcha, HttpContext context)
         {
             var isValid = userInputCaptcha == context.Session.GetString("CaptchaCode");
@@ -26,6 +14,7 @@ namespace Mps2024.Project.WEB.UI.Models
             return isValid;
         }
 
+        [SupportedOSPlatform("windows")]
         public static CaptchaResult GenerateCaptchaImage(int width, int height, string captchaCode)
         {
             using (Bitmap baseMap = new Bitmap(width, height))
@@ -36,7 +25,7 @@ namespace Mps2024.Project.WEB.UI.Models
                 DrawCaptchaCode();
                 MemoryStream ms = new MemoryStream();
                 baseMap.Save(ms, ImageFormat.Png);
-                return new CaptchaResult { CaptchaCode = captchaCode, CaptchaTotalIntData = ms.ToArray(), Timestamp = DateTime.Now };
+                return new CaptchaResult { CaptchaCode = captchaCode, CaptchaTotalIntData = ms.ToArray() };
                 int GetFontSize(int imageWidth, int captchCodeCount)
                 {
                     var averageSize = imageWidth / captchCodeCount;

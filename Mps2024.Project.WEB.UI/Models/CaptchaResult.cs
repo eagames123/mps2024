@@ -2,13 +2,9 @@
 {
     public class CaptchaResult
     {
-        public string CaptchaCode { get; set; }
-        public byte[] CaptchaByteData { get; set; }
-        public string CaptchBase64Data => Convert.ToBase64String(CaptchaByteData);
-        public DateTime Timestamp { get; set; }
+        public string CaptchaCode { get; set; } = string.Empty;
 
-        public int CaptchaTotal { get; set; }
-        public byte[] CaptchaTotalIntData { get; set; }
-        public string CaptchINTBase64Data => Convert.ToBase64String(CaptchaTotalIntData);
+        /// <summary>PNG resmi</summary>
+        public byte[] CaptchaTotalIntData { get; set; } = Array.Empty<byte>();
     }
 }

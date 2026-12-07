@@ -93,6 +93,8 @@ namespace Mps2024.Project.WEB.UI.Controllers
             var number2 = Random.Shared.Next(1, 50);
             var question = new StringBuilder().Append(number1).Append('+').Append(number2).ToString();
 
+            // Resim System.Drawing ile çiziliyor; yalnız Windows sunucuda çalışır (canlı: SmarterASP, Windows)
+            if (!OperatingSystem.IsWindows()) return NotFound();
             var result = Captcha.GenerateCaptchaImage(100, 50, question);
             HttpContext.Session.SetString("CaptchaCode", (number1 + number2).ToString());
             return File(result.CaptchaTotalIntData, "image/png");
