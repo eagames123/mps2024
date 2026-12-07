@@ -31,11 +31,6 @@ namespace Mps2024.Project.Business.Concrete
             }
         }
 
-        public int CountContactForm(ContactForm contactForm)
-        {
-            return _contactFormDal.Count(contactForm);
-        }
-
         public async Task<ContactForm?> GetByIdAsync(int id)
         {
             return await _contactFormDal.GetAsync(filter: form => form.id == id);
