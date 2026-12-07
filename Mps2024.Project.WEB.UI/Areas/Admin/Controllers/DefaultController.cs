@@ -32,13 +32,14 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             return RedirectToAction("Index", "Default");
         }
 
-        // Rolü olmayan, giriş yapmış kullanıcı buraya düşer; sonsuz yönlendirme olmasın diye açık
+        // Yetkisi olmayan (örn. üye girişi yapmış müşteri) panel sayfasına gelirse "yetkiniz yok" yerine
+        // doğrudan yönetici giriş sayfasına gider; giriş yapınca istediği sayfaya döner
         [AllowAnonymous]
         [Route("yetki-kontrol")]
-        public IActionResult AccessDenied(string ReturnUrl)
+        public IActionResult AccessDenied(string? ReturnUrl)
         {
-            ViewBag.message = "Erişmek istediğiniz sayfaya yetkiniz bulunmamaktadır.";
-            return View();
+            var donus = !string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : null;
+            return RedirectToAction("SignIn", "Login", new { area = "Admin", returnUrl = donus });
         }
 
     }

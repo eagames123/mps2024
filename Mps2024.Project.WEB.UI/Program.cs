@@ -12,6 +12,12 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Yalnız local geliştirme: git'e girmeyen appsettings.Local.json (test hesabı şifresi vb.)
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+}
+
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 
 // Bağlantı bilgisi koda yazılmaz. Local: appsettings.Development.json,
@@ -115,6 +121,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     await IdentitySeeder.SeedDevelopmentAdminAsync(app.Services, app.Configuration);
+    await IdentitySeeder.SeedDevelopmentTestAccountsAsync(app.Services, app.Configuration);
 }
 
 if (!app.Environment.IsDevelopment())

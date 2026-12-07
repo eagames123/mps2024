@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
 
 namespace Mps2024.Project.WEB.UI.Data
@@ -69,6 +70,63 @@ namespace Mps2024.Project.WEB.UI.Data
                 if (!addResult.Succeeded)
                 {
                     logger.LogError("Kullanıcı Admin rolüne eklenemedi: {Errors}", Join(addResult));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Yalnız Development: deneme için sabit test yöneticisi ve test müşterisi.
+        /// Bilgiler git'e girmeyen appsettings.Local.json'dan okunur (TestAdmin, TestCustomer).
+        /// Test yöneticisinin şifresi her açılışta bu dosyadakine eşitlenir (sabit kalsın diye).
+        /// </summary>
+        public static async Task SeedDevelopmentTestAccountsAsync(IServiceProvider services, IConfiguration configuration)
+        {
+            using var scope = services.CreateScope();
+            var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("IdentitySeeder");
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+            var email = configuration["TestAdmin:Email"];
+            var password = configuration["TestAdmin:Password"];
+            if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(password))
+            {
+                var user = await userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    user = new AppUser { UserName = email, Email = email, EmailConfirmed = true, Name = "Test", Surname = "Yönetici", Gender = "", ImageUrl = "" };
+                    var r = await userManager.CreateAsync(user, password);
+                    if (!r.Succeeded) { logger.LogError("Test yöneticisi oluşturulamadı: {Errors}", Join(r)); user = null; }
+                }
+                else if (!await userManager.CheckPasswordAsync(user, password))
+                {
+                    // Token sağlayıcı kayıtlı olmadığı için şifre kaldırılıp yeniden eklenir
+                    await userManager.RemovePasswordAsync(user);
+                    var r = await userManager.AddPasswordAsync(user, password);
+                    if (!r.Succeeded) logger.LogError("Test yöneticisi şifresi eşitlenemedi: {Errors}", Join(r));
+                }
+                if (user != null)
+                {
+                    await userManager.SetLockoutEndDateAsync(user, null);
+                    if (!await userManager.IsInRoleAsync(user, AppRoles.Admin)) await userManager.AddToRoleAsync(user, AppRoles.Admin);
+                }
+            }
+
+            var phone = configuration["TestCustomer:Phone"];
+            var customerEmail = configuration["TestCustomer:Email"];
+            if (!string.IsNullOrWhiteSpace(phone) && !string.IsNullOrWhiteSpace(customerEmail))
+            {
+                var customers = scope.ServiceProvider.GetRequiredService<ICustomerService>();
+                var normalized = Mps2024.Project.Business.PhoneNumber.Normalize(phone);
+                var mevcut = await customers.GetAllAsync(onlyActive: false, search: normalized);
+                if (mevcut.Count == 0)
+                {
+                    var sonuc = customers.Add(new Customer
+                    {
+                        FullName = configuration["TestCustomer:FullName"] ?? "Test Müşteri",
+                        Phone = phone,
+                        Email = customerEmail,
+                        AdminNote = "Local test müşterisi (appsettings.Local.json)"
+                    });
+                    if (!sonuc.Success) logger.LogWarning("Test müşterisi eklenemedi: {Mesaj}", sonuc.Message);
                 }
             }
         }

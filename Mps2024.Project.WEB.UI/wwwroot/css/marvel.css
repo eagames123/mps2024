@@ -98,12 +98,14 @@ a:hover { color: var(--mp-link-hover); }
     content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--mp-red);
 }
 .mp-header .mp-nav-cta { margin-left: 8px; padding: 12px 16px; }
-@media (min-width: 992px) and (max-width: 1199.98px) { .mp-header .navbar-nav .nav-link { padding: 8px 9px !important; } .mp-header .navbar-nav .nav-link.active::after { left: 9px; right: 9px; } }
+/* Menü 1200px altında hamburgere geçer (7 öğe + telefon düğmesi tek satıra sığsın diye) */
+.mp-header .navbar-nav .nav-link { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1399.98px) { .mp-header .navbar-nav .nav-link { padding: 8px 9px !important; font-size: .97rem; } .mp-header .navbar-nav .nav-link.active::after { left: 9px; right: 9px; } .mp-header .mp-nav-cta { padding: 12px 14px; } }
 .mp-header .navbar-toggler { border: 0; padding: 10px; }
 .mp-header .navbar-toggler:focus { box-shadow: none; }
 .mp-icon { width: 20px; height: 20px; fill: currentColor; vertical-align: -4px; }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .mp-header .navbar-collapse { padding: 8px 0 20px; }
     .mp-header .navbar-nav .nav-link { padding: 12px 0 !important; border-bottom: 1px solid var(--mp-line); }
     .mp-header .navbar-nav .nav-link.active::after { display: none; }

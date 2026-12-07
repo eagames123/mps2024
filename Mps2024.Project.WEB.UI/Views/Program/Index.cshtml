@@ -1,0 +1,106 @@
+@using Mps2024.Project.WEB.UI.Areas.Admin.Models
+@model ProgramViewModel
+@{
+    ViewData["Title"] = "Ders programı";
+    ViewData["Description"] = "Marvel Pilates Studio haftalık ders programı: aletli pilates, mat pilates, grup pilates, fonksiyonel egzersiz ve kişisel antrenman saatleri.";
+    var bugun = Mps2024.Project.Business.StudioClock.Today;
+    var bas = Model.WeekStart;
+    var gunler = Enumerable.Range(0, 7).Select(i => bas.AddDays(i)).Where(g => g >= bugun).ToList();
+}
+<section class="mp-page-head">
+    <div class="container">
+        <h1>Ders programı</h1>
+        <p>Gruplarımız en fazla 3 kişilik. Derse katılmak için üye girişi yapıp yerinizi ayırtabilir ya da bizi arayabilirsiniz.</p>
+    </div>
+</section>
+
+<section class="mp-section pt-4">
+    <div class="container">
+        @if (TempData["uyeMesaj"] is string mesaj) { <p class="mp-notice" role="status">@mesaj</p> }
+        @if (TempData["uyeHata"] is string hata) { <p class="mp-notice mp-notice-error" role="alert">@hata</p> }
+
+        <div class="mp-program-nav">
+            @if (Model.WeekIndex > 0)
+            {
+                <a class="mp-btn mp-btn-ghost mp-btn-sm" asp-action="Index" asp-route-hafta="@(Model.WeekIndex - 1)">&larr; Önceki hafta</a>
+            }
+            else
+            {
+                <span></span>
+            }
+            <strong>@Etiket.Tarih(bas) &ndash; @Etiket.Tarih(bas.AddDays(6))</strong>
+            @if (Model.WeekIndex < Model.MaxWeeks - 1)
+            {
+                <a class="mp-btn mp-btn-ghost mp-btn-sm" asp-action="Index" asp-route-hafta="@(Model.WeekIndex + 1)">Sonraki hafta &rarr;</a>
+            }
+            else
+            {
+                <span></span>
+            }
+        </div>
+
+        @if (!Model.IsMember)
+        {
+            <p class="mp-program-info">
+                Üyeyseniz <a asp-controller="Account" asp-action="Login">üye girişi</a> yaparak paketinize uygun derslere buradan kayıt olabilirsiniz.
+                Bilgi ve kayıt için: <a href="tel:02163259700">0216 325 97 00</a>
+            </p>
+        }
+        else if (!Model.CanBook)
+        {
+            <p class="mp-program-info">Ders ayırtmak için geçerli bir paketiniz olmalı. Bilgi için: <a href="tel:02163259700">0216 325 97 00</a></p>
+        }
+
+        @if (Model.Sessions.Count == 0)
+        {
+            <p class="mp-account-empty">Bu hafta için yayınlanmış ders yok.</p>
+        }
+        else
+        {
+            <div class="mp-program">
+                @foreach (var gun in gunler)
+                {
+                    var dersler = Model.Sessions.Where(s => s.Session.StartTime.Date == gun).OrderBy(s => s.Session.StartTime).ToList();
+                    if (dersler.Count == 0) { continue; }
+                    <div class="mp-program-day">
+                        <h2 class="mp-program-date">@Etiket.Gun(gun)@if (gun == bugun) { <span class="mp-program-today">Bugün</span> }</h2>
+                        <ul class="mp-program-list">
+                            @foreach (var d in dersler)
+                            {
+                                var s = d.Session;
+                                var kayitli = Model.BookedSessionIds.Contains(s.id);
+                                <li class="mp-program-item @(d.IsFull && !kayitli ? "is-full" : "")">
+                                    <div class="mp-program-time">@s.StartTime.ToString("HH:mm")<small>@s.DurationMinutes dk</small></div>
+                                    <div class="mp-program-body">
+                                        <div class="mp-program-type">@Etiket.Ders(s.ClassType)</div>
+                                        @if (s.Instructor != null) { <div class="mp-program-meta">@s.Instructor.FullName</div> }
+                                    </div>
+                                    <div class="mp-program-action">
+                                        @if (kayitli)
+                                        {
+                                            <span class="mp-program-badge is-booked">Kayıtlısınız</span>
+                                        }
+                                        else if (d.IsFull)
+                                        {
+                                            <span class="mp-program-badge">Dolu</span>
+                                        }
+                                        else if (Model.CanBook && Model.BookableSessionIds.Contains(s.id))
+                                        {
+                                            <form asp-controller="Account" asp-action="Book" asp-route-id="@s.id" method="post">
+                                                <button type="submit" class="mp-btn mp-btn-sm">Ayırt</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="mp-program-badge is-open">@(d.FreeSpots == 1 ? "Son 1 yer" : d.FreeSpots + " yer")</span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

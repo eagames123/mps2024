@@ -174,6 +174,10 @@ namespace Mps2024.Project.WEB.UI.Controllers
             if (c == null) return RedirectToAction(nameof(Login));
             var sonuc = _reservations.Book(id, c.id, byCustomer: true);
             TempData[sonuc.Success ? "uyeMesaj" : "uyeHata"] = sonuc.Message;
+            // Ders programı sayfasından geldiyse oraya döner
+            var geldigi = Request.Headers.Referer.ToString();
+            if (geldigi.Contains("/ders-programi", StringComparison.OrdinalIgnoreCase) && Uri.TryCreate(geldigi, UriKind.Absolute, out var u) && Url.IsLocalUrl(u.PathAndQuery))
+                return LocalRedirect(u.PathAndQuery);
             return RedirectToAction(nameof(Index));
         }
 

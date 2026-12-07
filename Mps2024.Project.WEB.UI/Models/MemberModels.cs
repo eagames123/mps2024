@@ -36,3 +36,20 @@ namespace Mps2024.Project.WEB.UI.Models
         public bool CanCancel { get; init; }
     }
 }
+
+namespace Mps2024.Project.WEB.UI.Models
+{
+    /// <summary>Sitedeki haftalık ders programı.</summary>
+    public class ProgramViewModel
+    {
+        public int WeekIndex { get; init; }
+        public int MaxWeeks { get; init; }
+        public DateTime WeekStart { get; init; }
+        public List<Mps2024.Project.Business.Results.ClassSessionSummary> Sessions { get; init; } = new();
+
+        public bool IsMember { get; set; }
+        public bool CanBook { get; set; }
+        public HashSet<int> BookedSessionIds { get; set; } = new();
+        public HashSet<int> BookableSessionIds { get; set; } = new();
+    }
+}

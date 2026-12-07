@@ -10,6 +10,7 @@ publish/
 ## Canlı ortam ayarları ve sırlar: asla repoya girmez
 appsettings.Production.json
 appsettings.Local.json
+tools/TEST-GIRISLERI.md
 secrets.json
 *.pfx
 

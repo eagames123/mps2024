@@ -67,3 +67,22 @@
 .mp-account-empty { color: var(--mp-muted); margin-bottom: 2.5rem; }
 .mp-btn-sm { padding: 9px 16px; font-size: .92rem; }
 .mp-linkbtn-dark { background: none; border: 0; padding: 0; font: inherit; color: var(--mp-link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ===== Ders programı ===== */
+.mp-program-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.mp-program-info { color: var(--mp-muted); margin-bottom: 28px; }
+.mp-program { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+.mp-program-date { font-size: 1.15rem; font-weight: 500; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--mp-red); display: flex; align-items: center; gap: 10px; }
+.mp-program-today { font-size: .75rem; font-weight: 500; background: var(--mp-red); color: #fff; padding: 2px 8px; border-radius: 2px; }
+.mp-program-list { list-style: none; padding: 0; margin: 0; }
+.mp-program-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--mp-line); }
+.mp-program-item.is-full { opacity: .6; }
+.mp-program-time { font-size: 1.2rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mp-program-time small { display: block; font-size: .78rem; font-weight: 400; color: var(--mp-muted); }
+.mp-program-type { font-weight: 500; }
+.mp-program-meta { color: var(--mp-muted); font-size: .9rem; }
+.mp-program-badge { font-size: .85rem; color: var(--mp-muted); white-space: nowrap; }
+.mp-program-badge.is-open { color: var(--mp-text); }
+.mp-program-badge.is-booked { color: var(--mp-link); font-weight: 500; }
+.mp-program-action form { margin: 0; }
+@media (max-width: 575.98px) { .mp-program-nav strong { order: -1; width: 100%; } .mp-program-nav span:empty { display: none; } }
