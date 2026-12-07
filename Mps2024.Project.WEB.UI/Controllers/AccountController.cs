@@ -142,18 +142,19 @@ namespace Mps2024.Project.WEB.UI.Controllers
                 .OrderBy(r => r.ClassSession!.StartTime).ToList();
             var gecmis = kayitlar.Except(gelecek).OrderByDescending(r => r.ClassSession!.StartTime).Take(30).ToList();
 
-            // Geçerli paketine uyan, boş yeri olan, kayıtlı olmadığı dersler (14 gün)
+            // Geçerli paketine uyan (aynı paket hem türü hem günü kapsar), boş yeri olan, kayıtlı olmadığı dersler (14 gün).
+            // Kural Ders Programı ile ortak: IPackageService.GetBookableSessionIds
             var gecerli = paketler.Where(p => p.IsUsable).ToList();
-            var herTur = gecerli.Any(p => p.Package.ClassType == null);
-            var turler = gecerli.Where(p => p.Package.ClassType != null).Select(p => p.Package.ClassType!.Value).ToHashSet();
             var kayitliDersler = kayitlar.Where(r => r.Status != ReservationStatus.Cancelled).Select(r => r.ClassSessionId).ToHashSet();
-            var bos = gecerli.Count == 0 ? new List<Business.Results.ClassSessionSummary>() :
-                (await _sessions.GetSessionsAsync(now, now.Date.AddDays(15)))
-                .Where(s => !s.Session.IsCancelled && s.Session.StartTime > now && !s.IsFull
-                            && !kayitliDersler.Contains(s.Session.id)
-                            && (herTur || turler.Contains(s.Session.ClassType))
-                            && gecerli.Any(p => s.Session.StartTime.Date >= p.Package.StartDate && s.Session.StartTime.Date <= p.Package.EndDate))
-                .ToList();
+            var bos = new List<Business.Results.ClassSessionSummary>();
+            if (gecerli.Count > 0)
+            {
+                var adaylar = (await _sessions.GetSessionsAsync(now, now.Date.AddDays(15)))
+                    .Where(s => !s.Session.IsCancelled && s.Session.StartTime > now && !kayitliDersler.Contains(s.Session.id))
+                    .ToList();
+                var uygun = _packages.GetBookableSessionIds(gecerli, adaylar);
+                bos = adaylar.Where(s => uygun.Contains(s.Session.id)).ToList();
+            }
 
             return View(new MemberAccountViewModel
             {
