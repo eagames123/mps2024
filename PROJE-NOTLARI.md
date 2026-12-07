@@ -85,7 +85,7 @@ Kırmızı #C8102E, siyah #141414, beyaz #FFFFFF, krem #FAF6F4, gri #6B6460, aç
    - Canlıya geçerken: wwwroot/uploads sunucuda kalmalı (yayınlarken "fazla dosyaları sil" seçeneği KAPALI olmalı, yoksa yüklenen görseller silinir); uploads git dışı (.gitignore). Görseller sunucu tarafında küçültülmüyor (yalnız tarayıcıda)
    - SEO (7 Ara 2026): /sitemap.xml (sabit sayfalar, dersler, eğitmenler, yayındaki blog yazıları; SeoController) ve /robots.txt (panel, giriş, hesabım kapalı). Canlıda Google Search Console'a sitemap verilmeli
    - İleride: blog için schema.org Article, yeni eğitmen ekleme ekranı, SSS sayfası (5b) içerikten yönetilebilir
-7. ~~Bildirimler~~ (7 Ara 2026, migration uygulandı, localde denendi; commitlenmedi)
+7. ~~Bildirimler~~ (7 Ara 2026, migration uygulandı, localde denendi; 729b485 ile main'e commitlendi, push edilmedi)
    - Kararlar (kullanıcı): müşteriye kayıt onayı (siteden ya da panelden kayıt), stüdyo ders iptali, hatırlatma hem önceki akşam 20:00'den sonra hem dersten 2 saat önce, paket bitiyor (1 ders kaldı / ders kalmadı / 7 gün içinde bitiyor; müşterinin başka geçerli paketi varsa gönderilmez); yöneticiye müşteri siteden ders ayırtınca. Kanallar: e-posta + telefon (Web Push, ücretsiz). Müşterinin kendi kaydını iptal etmesi ve yöneticinin tek kayıt iptali bildirim göndermez
    - Kurallar: akşam hatırlatması o akşam 19:00'dan sonra yapılan kayda gitmez (az önce onay aldı); 2 saat hatırlatması ders 2 saatten az kala ayırtıldıysa gitmez; paket uyarıları yalnız 09:00-21:00; her zamanlanmış bildirim NotificationLogs'a anahtarla yazılır, iki kez gitmez (kayıtlar 60 gün sonra silinir)
    - Kod: Business/Concrete/NotificationManager (abonelik, kayıt, sorgular), WEB.UI/Services/Bildirim: Bildirimci (metinler), BildirimKuyrugu + BildirimGonderici (arka planda gönderim; sayfa beklemez), BildirimZamanlayici (5 dk'da bir). Tablolar: PushSubscriptions, NotificationLogs; Customers.EmailNotifications (varsayılan açık)
@@ -103,6 +103,10 @@ Kırmızı #C8102E, siyah #141414, beyaz #FFFFFF, krem #FAF6F4, gri #6B6460, aç
    - /saglik → "ok" (uptime servisi ve kontrol için). Razor runtime compilation yalnız Development'ta
    - Yerelde canlı modda denendi (7 Ara 2026): paket çalışıyor, /saglik, sayfalar, 404, sitemap; HttpsZorunlu → 307 https; AnaAdreseYonlendir → 301 (sorgu korunuyor); SeedAdmin yönetici varken hiçbir şey yapmadı; App_Data/anahtarlar oluştu
    - Kullanıcıda: repo private, DB ve e-posta şifrelerini değiştir, hosting/SSL/DNS, Always On ya da uptime servisi, Search Console
+
+9. Kod kalitesi / refactor (8 Ara 2026 başladı; denetim sırası 1 → 5 → 4 → 8 → 3 → 2 → 6 → 7, her adım ayrı commit, push yok)
+   - 1 ✔ HtmlSanitizer 8.0.865 → 11.0.75 (bilinen yüksek+orta açık kapandı). Temizleyici aynı sonucu veriyor (script/style/onclick/iframe, javascript: adresi, http ve // ve data: görseller silinir; dış bağlantıya rel=noopener). Derleme uyarısı 89 → 80
+   - Bekleyen (ayrı onay): Microsoft paketleri 8.0.0'da (EF Core, Identity vb.); içlerinden gelen SqlClient 5.1.1, Caching.Memory 8.0.0, System.Text.Json 8.0.0 vb. bilinen açıklı. Çözüm: aynı ana sürümde son 8.0.x yamasına yükseltmek
 
 6f. ~~Panel üst çubuğu~~ (7 Ara 2026, tarayıcıda denendi): şablonun sahte mesaj/bildirim/arama düğmeleri kaldırıldı; sağda "Siteyi gör" (yeni sekme), yönetici adı, "Çıkış". Çıkış artık POST + CSRF (`cikis-yap`; GET ile gelen yalnız panele yönlenir), sonra giriş sayfasında "Çıkış yapıldı". Panel sayfası dili tr
 
