@@ -1,0 +1,43 @@
+@model IReadOnlyList<ContentGroup>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Site içeriği";
+    var degisen = ViewBag.Degisen as Dictionary<string, int> ?? new();
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <h1>Site içeriği</h1>
+        <p class="text-muted mb-0">Sitedeki yazıları, görselleri ve arama motoru bilgilerini buradan değiştirin. Bir alanı boş bırakırsanız sitede ilk (varsayılan) metin görünür; site hiçbir zaman boş kalmaz.</p>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Bölüm</th><th class="d-none d-md-table-cell">Açıklama</th><th>Durum</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var g in Model)
+                        {
+                            var n = degisen.TryGetValue(g.Id, out var d) ? d : 0;
+                            <tr>
+                                <td><a asp-action="Edit" asp-route-id="@g.Id"><strong>@g.Name</strong></a></td>
+                                <td class="d-none d-md-table-cell text-muted small">@g.Description</td>
+                                <td class="text-nowrap">
+                                    @if (n > 0) { <span class="badge badge-info">@n alan değişti</span> }
+                                    else { <span class="badge badge-light">İlk hali</span> }
+                                </td>
+                                <td class="text-nowrap text-right">
+                                    <a class="btn btn-xs btn-danger" asp-action="Edit" asp-route-id="@g.Id">Düzenle</a>
+                                    @if (g.PageUrl != null) { <a class="btn btn-xs btn-outline-secondary" href="@g.PageUrl" target="_blank" rel="noopener">Sitede gör</a> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="text-muted small">Galeri fotoğrafları: <a asp-controller="PanelGallery" asp-action="Index">Galeri</a>. Blog yazıları: <a asp-controller="PanelBlog" asp-action="Index">Blog</a>.</p>
+    </div>
+</section>

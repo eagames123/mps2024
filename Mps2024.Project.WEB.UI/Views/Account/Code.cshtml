@@ -29,7 +29,7 @@
             </form>
             <p class="mp-auth-note">
                 Kod gelmedi mi? Gereksiz (spam) klasörüne bakın ya da <a asp-action="Login">yeniden kod isteyin</a>.
-                Telefonunuz kayıtlı ama e-postanız yoksa stüdyoyu arayın: <a href="tel:02163259700">0216 325 97 00</a>
+                Telefonunuz kayıtlı ama e-postanız yoksa stüdyoyu arayın: <a href="@Icerik.TelefonHref()">@Icerik.Metin("iletisim.telefon")</a>
             </p>
         </div>
     </div>

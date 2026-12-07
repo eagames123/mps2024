@@ -1,0 +1,59 @@
+@model BlogListModel
+@{
+    ViewData["Title"] = Model.Selected != null ? $"{Model.Selected.Name} | {Icerik.Metin("blog.seo.baslik")}" : Icerik.Metin("blog.seo.baslik");
+    ViewData["Description"] = Icerik.Metin("blog.seo.aciklama");
+    string? kat = Model.Selected?.Slug;
+}
+
+<section class="mp-page-head">
+    <div class="container">
+        <h1>@Icerik.Metin("blog.baslik")</h1>
+        <p>@Icerik.Metin("blog.yazi")</p>
+    </div>
+</section>
+
+<section class="mp-section pt-4">
+    <div class="container">
+        @if (Model.Categories.Count > 0)
+        {
+            <nav class="mp-chips" aria-label="Kategoriler">
+                <a asp-action="Index" aria-current="@(Model.Selected == null ? "page" : null)">Tümü</a>
+                @foreach (var k in Model.Categories)
+                {
+                    <a asp-action="Index" asp-route-kategori="@k.Slug" aria-current="@(Model.Selected?.id == k.id ? "page" : null)">@k.Name</a>
+                }
+            </nav>
+        }
+
+        @if (Model.Posts.Count == 0)
+        {
+            <p class="text-muted">Henüz yazı yok. Yakında burada pilates ve sağlıklı yaşam üzerine yazılarımızı bulabilirsiniz.</p>
+        }
+        else
+        {
+            <div class="mp-posts">
+                @foreach (var p in Model.Posts)
+                {
+                    <partial name="_Kart" model="p" />
+                }
+            </div>
+        }
+
+        @if (Model.PageCount > 1)
+        {
+            <nav class="mp-pager" aria-label="Sayfalar">
+                @if (Model.Page > 1)
+                {
+                    <a class="mp-btn mp-btn-ghost mp-btn-sm" asp-action="Index" asp-route-kategori="@kat" asp-route-sayfa="@(Model.Page - 1)">&larr; Daha yeni yazılar</a>
+                }
+                else { <span></span> }
+                <span class="text-muted">Sayfa @Model.Page / @Model.PageCount</span>
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a class="mp-btn mp-btn-ghost mp-btn-sm" asp-action="Index" asp-route-kategori="@kat" asp-route-sayfa="@(Model.Page + 1)">Daha eski yazılar &rarr;</a>
+                }
+                else { <span></span> }
+            </nav>
+        }
+    </div>
+</section>

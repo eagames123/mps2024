@@ -1,16 +1,16 @@
 @using Mps2024.Project.WEB.UI.Areas.Admin.Models
 @model ProgramViewModel
 @{
-    ViewData["Title"] = "Ders programı";
-    ViewData["Description"] = "Marvel Pilates Studio haftalık ders programı: aletli pilates, mat pilates, grup pilates, fonksiyonel egzersiz ve kişisel antrenman saatleri.";
+    ViewData["Title"] = Icerik.Metin("program.seo.baslik");
+    ViewData["Description"] = Icerik.Metin("program.seo.aciklama");
     var bugun = Mps2024.Project.Business.StudioClock.Today;
     var bas = Model.WeekStart;
     var gunler = Enumerable.Range(0, 7).Select(i => bas.AddDays(i)).Where(g => g >= bugun).ToList();
 }
 <section class="mp-page-head">
     <div class="container">
-        <h1>Ders programı</h1>
-        <p>Gruplarımız en fazla 3 kişilik. Derse katılmak için üye girişi yapıp yerinizi ayırtabilir ya da bizi arayabilirsiniz.</p>
+        <h1>@Icerik.Metin("program.baslik")</h1>
+        <p>@Icerik.Metin("program.yazi")</p>
     </div>
 </section>
 
@@ -43,12 +43,12 @@
         {
             <p class="mp-program-info">
                 Üyeyseniz <a asp-controller="Account" asp-action="Login">üye girişi</a> yaparak paketinize uygun derslere buradan kayıt olabilirsiniz.
-                Bilgi ve kayıt için: <a href="tel:02163259700">0216 325 97 00</a>
+                Bilgi ve kayıt için: <a href="@Icerik.TelefonHref()">@Icerik.Metin("iletisim.telefon")</a>
             </p>
         }
         else if (!Model.CanBook)
         {
-            <p class="mp-program-info">Ders ayırtmak için geçerli bir paketiniz olmalı. Bilgi için: <a href="tel:02163259700">0216 325 97 00</a></p>
+            <p class="mp-program-info">Ders ayırtmak için geçerli bir paketiniz olmalı. Bilgi için: <a href="@Icerik.TelefonHref()">@Icerik.Metin("iletisim.telefon")</a></p>
         }
 
         @if (Model.Sessions.Count == 0)

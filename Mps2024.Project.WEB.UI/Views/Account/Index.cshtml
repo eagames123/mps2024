@@ -28,7 +28,7 @@
         <h2 class="h3 mb-3">Paketim</h2>
         @if (gecerli.Count == 0)
         {
-            <p class="mp-account-empty">Geçerli paketiniz yok. Yeni paket için stüdyomuzla iletişime geçin: <a href="tel:02163259700">0216 325 97 00</a></p>
+            <p class="mp-account-empty">Geçerli paketiniz yok. Yeni paket için stüdyomuzla iletişime geçin: <a href="@Icerik.TelefonHref()">@Icerik.Metin("iletisim.telefon")</a></p>
         }
         <div class="row g-3 mb-5">
             @foreach (var p in gecerli)
@@ -78,7 +78,7 @@
             </div>
             if (!Model.CanCancel)
             {
-                <p class="mp-auth-note mb-5">Ders iptali için lütfen stüdyoyu arayın: <a href="tel:02163259700">0216 325 97 00</a></p>
+                <p class="mp-auth-note mb-5">Ders iptali için lütfen stüdyoyu arayın: <a href="@Icerik.TelefonHref()">@Icerik.Metin("iletisim.telefon")</a></p>
             }
         }
 

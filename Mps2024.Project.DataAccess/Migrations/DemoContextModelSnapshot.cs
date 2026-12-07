@@ -239,6 +239,104 @@ namespace Mps2024.Project.DataAccess.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.BlogCategory", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("BlogCategories");
+                });
+
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.BlogPost", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<int?>("BlogCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentHtml")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CoverImageAlt")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("CoverImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SeoDescription")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SeoTitle")
+                        .HasMaxLength(70)
+                        .HasColumnType("nvarchar(70)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("BlogCategoryId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("IsPublished", "PublishedAt");
+
+                    b.ToTable("BlogPosts");
+                });
+
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.ClassSession", b =>
                 {
                     b.Property<int>("id")
@@ -473,6 +571,124 @@ namespace Mps2024.Project.DataAccess.Migrations
                     b.ToTable("CustomerPackages");
                 });
 
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.GalleryImage", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<string>("Alt")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsWide")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("SortOrder");
+
+                    b.ToTable("GalleryImages");
+
+                    b.HasData(
+                        new
+                        {
+                            id = 1,
+                            Alt = "Stüdyoda Cadillac pilates aleti",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = true,
+                            SortOrder = 1,
+                            Url = "/assets/images/banner-1.jpg"
+                        },
+                        new
+                        {
+                            id = 2,
+                            Alt = "Fonksiyonel egzersiz",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = false,
+                            SortOrder = 2,
+                            Url = "/assets/images/feature-image.jpg"
+                        },
+                        new
+                        {
+                            id = 3,
+                            Alt = "Aletli pilates",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = false,
+                            SortOrder = 3,
+                            Url = "/assets/images/product_01.jpg"
+                        },
+                        new
+                        {
+                            id = 4,
+                            Alt = "Mat pilates",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = false,
+                            SortOrder = 4,
+                            Url = "/assets/images/product_02.jpg"
+                        },
+                        new
+                        {
+                            id = 5,
+                            Alt = "Fonksiyonel egzersiz",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = false,
+                            SortOrder = 5,
+                            Url = "/assets/images/product_03.jpg"
+                        },
+                        new
+                        {
+                            id = 6,
+                            Alt = "Grup pilates",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = false,
+                            SortOrder = 6,
+                            Url = "/assets/images/product_04.jpg"
+                        },
+                        new
+                        {
+                            id = 7,
+                            Alt = "Stüdyonun Tophanelioğlu Caddesi cephesi",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = true,
+                            SortOrder = 7,
+                            Url = "/assets/images/banner-2.jpg"
+                        },
+                        new
+                        {
+                            id = 8,
+                            Alt = "Kişisel antrenman",
+                            CreatedAt = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            IsWide = false,
+                            SortOrder = 8,
+                            Url = "/assets/images/product_05.jpg"
+                        });
+                });
+
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.Instructor", b =>
                 {
                     b.Property<int>("id")
@@ -641,6 +857,34 @@ namespace Mps2024.Project.DataAccess.Migrations
                     b.ToTable("Reservations");
                 });
 
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.SiteContent", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("SiteContents");
+                });
+
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.StudioSetting", b =>
                 {
                     b.Property<int>("id")
@@ -792,6 +1036,16 @@ namespace Mps2024.Project.DataAccess.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.BlogPost", b =>
+                {
+                    b.HasOne("Mps2024.Project.Entities.Entities.Concrete.BlogCategory", "BlogCategory")
+                        .WithMany()
+                        .HasForeignKey("BlogCategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("BlogCategory");
                 });
 
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.ClassSession", b =>

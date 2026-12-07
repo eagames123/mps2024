@@ -1,0 +1,99 @@
+@model List<GalleryImage>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Galeri";
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>Galeri</h1>
+            <a class="btn btn-sm btn-outline-secondary" href="/galeri" target="_blank" rel="noopener">Sitede gör</a>
+        </div>
+        <p class="text-muted mb-0 mt-2">Fotoğraflar sitede bu sırayla görünür. Büyük fotoğraflar yüklenmeden önce otomatik küçültülür (JPG, PNG, WEBP; en fazla 5 MB).</p>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="card card-outline card-danger">
+            <div class="card-body">
+                <form id="galeri-yukle-form" onsubmit="return false">
+                    @Html.AntiForgeryToken()
+                    <label class="btn btn-danger mb-0">
+                        <i class="fas fa-upload"></i> Fotoğraf ekle
+                        <input type="file" id="galeri-dosyalar" class="d-none" accept="image/jpeg,image/png,image/webp" multiple />
+                    </label>
+                    <span class="ml-2 small" id="galeri-durum">Birden fazla fotoğraf seçebilirsiniz.</span>
+                </form>
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted">Galeride fotoğraf yok.</p>
+        }
+        <div class="row">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var g = Model[i];
+                <div class="col-sm-6 col-lg-4 col-xl-3" id="foto-@g.id">
+                    <div class="card @(g.IsActive ? "" : "border-secondary")" style="@(g.IsActive ? "" : "opacity:.6")">
+                        <img src="@g.Url" alt="@g.Alt" class="card-img-top" style="aspect-ratio:4/3;object-fit:cover" loading="lazy" />
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge badge-light">@(i + 1). sıra</span>
+                                <span>
+                                    @if (!g.IsActive) { <span class="badge badge-secondary">Gizli</span> }
+                                    @if (g.IsWide) { <span class="badge badge-info">Geniş</span> }
+                                </span>
+                                <span class="btn-group">
+                                    <form method="post" asp-action="Tasi" asp-route-id="@g.id" class="d-inline">
+                                        <input type="hidden" name="yon" value="-1" />
+                                        <button class="btn btn-xs btn-outline-secondary" title="Öne al" @(i == 0 ? "disabled" : null)><i class="fas fa-arrow-left"></i></button>
+                                    </form>
+                                    <form method="post" asp-action="Tasi" asp-route-id="@g.id" class="d-inline">
+                                        <input type="hidden" name="yon" value="1" />
+                                        <button class="btn btn-xs btn-outline-secondary" title="Sona doğru al" @(i == Model.Count - 1 ? "disabled" : null)><i class="fas fa-arrow-right"></i></button>
+                                    </form>
+                                </span>
+                            </div>
+                            <form method="post" asp-action="Guncelle" asp-route-id="@g.id">
+                                <input type="text" name="alt" value="@g.Alt" class="form-control form-control-sm mb-1" maxlength="200" placeholder="Kısa açıklama (ör. Reformer dersi)" aria-label="Fotoğraf açıklaması" />
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="small">
+                                        <label class="mb-0 mr-2 font-weight-normal"><input type="checkbox" name="isActive" value="true" @(g.IsActive ? "checked" : null) /> Sitede göster</label>
+                                        <label class="mb-0 font-weight-normal"><input type="checkbox" name="isWide" value="true" @(g.IsWide ? "checked" : null) /> Geniş</label>
+                                    </div>
+                                    <button class="btn btn-xs btn-danger" type="submit">Kaydet</button>
+                                </div>
+                            </form>
+                            <form method="post" asp-action="Sil" asp-route-id="@g.id" class="mt-2 text-right" onsubmit="return confirm('Bu fotoğraf silinsin mi? Geri alınamaz.')">
+                                <button class="btn btn-xs btn-link text-danger p-0" type="submit">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <partial name="_IcerikScript" />
+    <script>
+        (function () {
+            var girdi = document.getElementById('galeri-dosyalar'), durum = document.getElementById('galeri-durum');
+            girdi.addEventListener('change', async function () {
+                var dosyalar = Array.from(girdi.files || []);
+                if (!dosyalar.length) return;
+                var hatalar = [];
+                for (var i = 0; i < dosyalar.length; i++) {
+                    durum.textContent = (i + 1) + ' / ' + dosyalar.length + ' yükleniyor...';
+                    try { await PanelIcerik.yukle(dosyalar[i], '/panel/galeri/yukle'); }
+                    catch (e) { hatalar.push(dosyalar[i].name + ': ' + e.message); }
+                }
+                if (hatalar.length) { alert('Yüklenemeyenler:\n' + hatalar.join('\n')); }
+                location.reload();
+            });
+        })();
+    </script>
+}

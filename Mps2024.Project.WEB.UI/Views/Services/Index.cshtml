@@ -1,52 +1,22 @@
 @{
-    ViewData["Title"] = "Hizmetlerimiz";
+    ViewData["Title"] = Icerik.Metin("hizmetler.seo.baslik");
+    ViewData["Description"] = Icerik.Metin("hizmetler.seo.aciklama");
 }
 
 <section class="mp-page-head">
     <div class="container">
-        <h1>Hizmetlerimiz</h1>
-        <p>Beş farklı ders veriyoruz. Hangisinin size uygun olduğunu bilmiyorsanız bize yazın ya da arayın.</p>
+        <h1>@Icerik.Metin("hizmetler.baslik")</h1>
+        <p>@Icerik.Metin("hizmetler.yazi")</p>
     </div>
 </section>
 
 <section class="mp-section">
     <div class="container">
         <ul class="mp-classes">
-            <li class="mp-class">
-                <a asp-controller="Services" asp-action="AletliPilates">
-                    <img src="~/assets/images/product_01.jpg" alt="" width="370" height="170">
-                    <div><h2 class="h3">Aletli Pilates</h2><p>Reformer, Cadillac, Chair ve Barrel gibi yaylı aletlerle yapılan egzersiz sistemi.</p></div>
-                    <span class="mp-class-more">Ayrıntılar</span>
-                </a>
-            </li>
-            <li class="mp-class">
-                <a asp-controller="Services" asp-action="MatPilates">
-                    <img src="~/assets/images/product_02.jpg" alt="" width="370" height="170" loading="lazy">
-                    <div><h2 class="h3">Mat Pilates</h2><p>Minder üzerinde, genellikle grup halinde yapılan egzersiz bütünü.</p></div>
-                    <span class="mp-class-more">Ayrıntılar</span>
-                </a>
-            </li>
-            <li class="mp-class">
-                <a asp-controller="Services" asp-action="GrupPilates">
-                    <img src="~/assets/images/product_04.jpg" alt="" width="370" height="170" loading="lazy">
-                    <div><h2 class="h3">Grup Pilates</h2><p>Eğitmen eşliğinde, birkaç kişilik gruplarla yapılan pilates dersleri.</p></div>
-                    <span class="mp-class-more">Ayrıntılar</span>
-                </a>
-            </li>
-            <li class="mp-class">
-                <a asp-controller="Services" asp-action="FonksiyonelEgzersiz">
-                    <img src="~/assets/images/product_03.jpg" alt="" width="370" height="170" loading="lazy">
-                    <div><h2 class="h3">Fonksiyonel Egzersiz</h2><p>Günlük hayattaki hareketlerin egzersize uyarlanmış hali.</p></div>
-                    <span class="mp-class-more">Ayrıntılar</span>
-                </a>
-            </li>
-            <li class="mp-class">
-                <a asp-controller="Services" asp-action="KisiselAntrenman">
-                    <img src="~/assets/images/product_05.jpg" alt="" width="370" height="170" loading="lazy">
-                    <div><h2 class="h3">Kişisel Antrenman</h2><p>Hedefinize, sağlık durumunuza ve seviyenize göre hazırlanan bire bir program.</p></div>
-                    <span class="mp-class-more">Ayrıntılar</span>
-                </a>
-            </li>
+            @for (var i = 0; i < SiteSayfalari.Dersler.Length; i++)
+            {
+                <partial name="_DersKarti" model="new DersKartiModel(SiteSayfalari.Dersler[i].Id, true, i > 0)" />
+            }
         </ul>
     </div>
 </section>

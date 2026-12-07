@@ -1,0 +1,20 @@
+@model BlogPost
+@{ var tr = new System.Globalization.CultureInfo("tr-TR"); }
+<article class="mp-post-card">
+    <a asp-controller="Blog" asp-action="Detail" asp-route-adres="@Model.Slug">
+        @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+        {
+            <img src="@Model.CoverImageUrl" alt="@(Model.CoverImageAlt ?? "")" width="400" height="250" loading="lazy">
+        }
+        else
+        {
+            <span class="mp-post-noimg" aria-hidden="true"></span>
+        }
+        <div class="mp-post-meta">
+            <time datetime="@Model.PublishedAt.ToString("yyyy-MM-dd")">@Model.PublishedAt.ToString("d MMMM yyyy", tr)</time>
+            @if (Model.BlogCategory != null) { <span>· @Model.BlogCategory.Name</span> }
+        </div>
+        <h2 class="h4">@Model.Title</h2>
+        @if (!string.IsNullOrEmpty(Model.Summary)) { <p>@Model.Summary</p> }
+    </a>
+</article>

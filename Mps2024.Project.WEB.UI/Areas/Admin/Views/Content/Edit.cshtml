@@ -1,0 +1,72 @@
+@model ContentGroup
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = Model.Name;
+    var kayitli = ViewBag.Kayitli as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
+    var degerler = ViewBag.Degerler as Dictionary<string, string> ?? new();
+    string Deger(string k) => degerler.TryGetValue(k, out var v) ? v : "";
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>@Model.Name</h1>
+            <div>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Index">&larr; Tüm bölümler</a>
+                @if (Model.PageUrl != null) { <a class="btn btn-sm btn-outline-secondary" href="@Model.PageUrl" target="_blank" rel="noopener">Sitede gör</a> }
+            </div>
+        </div>
+        @if (Model.Description != null) { <p class="text-muted mb-0 mt-2">@Model.Description</p> }
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <form method="post" asp-action="Save" asp-route-id="@Model.Id" class="js-icerik-form">
+            <div class="card card-outline card-danger">
+                <div class="card-body">
+                    @foreach (var f in Model.Fields)
+                    {
+                        var id = "f_" + f.Key.Replace(".", "_");
+                        var degisti = kayitli.ContainsKey(f.Key);
+                        var rozet = degisti ? "<span class=\"badge badge-info ml-1\">değişti</span>" : "";
+                        switch (f.Kind)
+                        {
+                            case ContentKind.Image:
+                                <partial name="_GorselAlani" model="new GorselAlaniModel(f.Key, Deger(f.Key), f.Label, f.Hint, id)" />
+                                break;
+                            case ContentKind.Html:
+                                <div class="form-group">
+                                    <label for="@id">@f.Label @Html.Raw(rozet)</label>
+                                    <textarea id="@id" name="@f.Key" class="form-control js-editor" rows="10">@Deger(f.Key)</textarea>
+                                    @if (f.Hint != null) { <small class="form-text text-muted">@f.Hint</small> }
+                                </div>
+                                break;
+                            case ContentKind.TextArea:
+                                <div class="form-group">
+                                    <label for="@id">@f.Label @Html.Raw(rozet)</label>
+                                    <textarea id="@id" name="@f.Key" class="form-control" rows="3" maxlength="@f.MaxLength" data-sayac>@Deger(f.Key)</textarea>
+                                    @if (f.Hint != null) { <small class="form-text text-muted">@f.Hint</small> }
+                                </div>
+                                break;
+                            default:
+                                <div class="form-group">
+                                    <label for="@id">@f.Label @Html.Raw(rozet)</label>
+                                    <input id="@id" name="@f.Key" type="@(f.Kind == ContentKind.Url ? "url" : "text")" class="form-control" value="@Deger(f.Key)" maxlength="@f.MaxLength" data-sayac />
+                                    @if (f.Hint != null) { <small class="form-text text-muted">@f.Hint</small> }
+                                </div>
+                                break;
+                        }
+                    }
+                    <p class="text-muted small mb-0">Boş bırakılan alan ilk (varsayılan) haline döner.</p>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-danger">Kaydet</button>
+                    <a class="btn btn-link" asp-action="Index">Vazgeç</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+@section Scripts {
+    <partial name="_IcerikScript" />
+}

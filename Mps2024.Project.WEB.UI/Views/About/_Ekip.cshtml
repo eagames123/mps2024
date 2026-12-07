@@ -1,12 +1,12 @@
+@* Eğitmen kartları (anasayfa ve Hakkımızda). Metin ve fotoğraflar panelden: İçerik > Eğitmen: ... *@
 <div class="mp-team">
-    <a asp-controller="About" asp-action="SerkanSalihoglu">
-        <img src="~/assets/images/team_01.jpg" alt="Serkan Salihoğlu" width="370" height="260" loading="lazy">
-        <h3>Serkan Salihoğlu</h3>
-        <span>Kurucu, pilates eğitmeni</span>
-    </a>
-    <a asp-controller="About" asp-action="Elifsalihoglu">
-        <img src="~/assets/images/team_02.jpg" alt="Elif Salihoğlu" width="370" height="260" loading="lazy">
-        <h3>Elif Salihoğlu</h3>
-        <span>Pilates ve fitness eğitmeni</span>
-    </a>
+    @foreach (var e in SiteSayfalari.Egitmenler)
+    {
+        var k = "egitmen." + e.Id;
+        <a asp-controller="About" asp-action="@e.Action">
+            <img src="@Icerik.Metin(k + ".foto")" alt="@Icerik.Metin(k + ".ad")" width="370" height="260" loading="lazy">
+            <h3>@Icerik.Metin(k + ".ad")</h3>
+            <span>@Icerik.Metin(k + ".unvan")</span>
+        </a>
+    }
 </div>

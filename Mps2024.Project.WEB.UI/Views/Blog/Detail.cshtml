@@ -1,0 +1,66 @@
+@model BlogDetailModel
+@{
+    var p = Model.Post;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    ViewData["Title"] = string.IsNullOrWhiteSpace(p.SeoTitle) ? p.Title : p.SeoTitle;
+    ViewData["Description"] = !string.IsNullOrWhiteSpace(p.SeoDescription) ? p.SeoDescription : (p.Summary ?? Icerik.Metin("blog.seo.aciklama"));
+    var adres = $"{Context.Request.Scheme}://{Context.Request.Host}/blog/{p.Slug}";
+}
+@section Head {
+    <link rel="canonical" href="@adres">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="@p.Title">
+    <meta property="og:url" content="@adres">
+    @if (!string.IsNullOrEmpty(p.CoverImageUrl))
+    {
+        <meta property="og:image" content="@(p.CoverImageUrl.StartsWith("/") ? $"{Context.Request.Scheme}://{Context.Request.Host}{p.CoverImageUrl}" : p.CoverImageUrl)">
+    }
+    @if (Model.IsPreview) { <meta name="robots" content="noindex"> }
+}
+
+<section class="mp-page-head">
+    <div class="container">
+        <nav class="mp-crumb" aria-label="Konum">
+            <a asp-action="Index">@Icerik.Metin("blog.baslik")</a>
+            @if (p.BlogCategory != null)
+            {
+                <span>/</span> <a asp-action="Index" asp-route-kategori="@p.BlogCategory.Slug">@p.BlogCategory.Name</a>
+            }
+        </nav>
+        <h1>@p.Title</h1>
+        <p><time datetime="@p.PublishedAt.ToString("yyyy-MM-dd")">@p.PublishedAt.ToString("d MMMM yyyy", tr)</time></p>
+    </div>
+</section>
+
+<section class="mp-section pt-5">
+    <div class="container">
+        @if (Model.IsPreview)
+        {
+            <p class="mp-notice" role="status">Önizleme: bu yazı @(p.IsPublished ? $"{p.PublishedAt:dd.MM.yyyy HH:mm} itibarıyla yayınlanacak" : "taslak") ve ziyaretçilere görünmüyor.</p>
+        }
+        <article class="mp-prose mp-post">
+            @if (!string.IsNullOrEmpty(p.CoverImageUrl))
+            {
+                <img class="mp-article-img" src="@p.CoverImageUrl" alt="@(p.CoverImageAlt ?? "")">
+            }
+            @if (!string.IsNullOrEmpty(p.Summary)) { <p class="mp-lead">@p.Summary</p> }
+            @Html.Raw(p.ContentHtml)
+        </article>
+
+        <div class="mp-post-cta">
+            <p class="mb-0">Hangi dersin size uygun olduğunu birlikte bulalım.</p>
+            <a class="mp-btn" asp-controller="Contact" asp-action="Index">Bize yazın</a>
+        </div>
+
+        @if (Model.Related.Count > 0)
+        {
+            <h2 class="h3 mt-5 mb-4">Diğer yazılar</h2>
+            <div class="mp-posts">
+                @foreach (var r in Model.Related)
+                {
+                    <partial name="_Kart" model="r" />
+                }
+            </div>
+        }
+    </div>
+</section>

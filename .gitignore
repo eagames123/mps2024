@@ -19,3 +19,6 @@ tools/*.log
 
 ## Claude yerel ayarları
 .claude/settings.local.json
+
+## Panelden yüklenen görseller (canlıda sunucuda kalır; repoya girmez)
+Mps2024.Project.WEB.UI/wwwroot/uploads/

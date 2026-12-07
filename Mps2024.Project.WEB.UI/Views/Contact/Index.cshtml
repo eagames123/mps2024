@@ -1,14 +1,20 @@
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @model Mps2024.Project.WEB.UI.Models.ContactFormViewModel
 @{
-    ViewData["Title"] = "İletişim";
+    ViewData["Title"] = Icerik.Metin("iletisim.seo.baslik");
+    ViewData["Description"] = Icerik.Metin("iletisim.seo.aciklama");
+    var telefon = Icerik.Metin("iletisim.telefon");
+    var eposta = Icerik.Metin("iletisim.eposta");
+    var instagram = Icerik.Metin("iletisim.instagram");
+    // Instagram adresinden kullanıcı adı: https://www.instagram.com/marvelpilatesstudio/ → marvelpilatesstudio
+    var instagramAd = instagram.TrimEnd('/').Split('/').LastOrDefault() ?? instagram;
     ViewData["HideVisit"] = true;
 }
 
 <section class="mp-page-head">
     <div class="container">
-        <h1>İletişim</h1>
-        <p>Ders bilgisi ve randevu için formu doldurun ya da bizi arayın. Mesajınıza en kısa sürede dönüş yaparız.</p>
+        <h1>@Icerik.Metin("iletisim.baslik")</h1>
+        <p>@Icerik.Metin("iletisim.yazi")</p>
     </div>
 </section>
 
@@ -79,20 +85,20 @@
                 <ul class="mp-contact-list">
                     <li>
                         <h3>Telefon</h3>
-                        <p><a href="tel:02163259700">0216 325 97 00</a></p>
+                        <p><a href="@Icerik.TelefonHref()">@telefon</a></p>
                     </li>
                     <li>
                         <h3>E-posta</h3>
-                        <p><a href="mailto:info@marvelpilatesstudio.com">info@marvelpilatesstudio.com</a></p>
+                        <p><a href="mailto:@eposta">@eposta</a></p>
                     </li>
                     <li>
                         <h3>Adres</h3>
-                        <p>Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul</p>
+                        <p class="mp-metin">@Icerik.Metin("iletisim.adres")</p>
                         <p class="mt-2"><a href="https://www.google.com/maps/dir/?api=1&destination=Marvel+Pilates+Studio+Altunizade" target="_blank" rel="noopener">Yol tarifi al</a></p>
                     </li>
                     <li>
                         <h3>Instagram</h3>
-                        <p><a href="https://www.instagram.com/marvelpilatesstudio/" target="_blank" rel="noopener">marvelpilatesstudio</a></p>
+                        <p><a href="@instagram" target="_blank" rel="noopener">@instagramAd</a></p>
                     </li>
                 </ul>
             </div>

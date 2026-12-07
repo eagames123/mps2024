@@ -1,0 +1,124 @@
+@model BlogFormModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni yazı" : "Yazıyı düzenle";
+    var kategoriler = ViewBag.Kategoriler as List<BlogCategory> ?? new();
+    var gorunur = ViewBag.Gorunur as bool? ?? false;
+    var tarih = (Model.PublishedAt ?? Mps2024.Project.Business.StudioClock.Now).ToString("yyyy-MM-ddTHH:mm");
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>@ViewData["Title"]</h1>
+            <div>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Index">&larr; Tüm yazılar</a>
+                @if (Model.SavedSlug != null)
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="/blog/@Model.SavedSlug?onizleme=1" target="_blank" rel="noopener">@(gorunur ? "Sitede gör" : "Önizle")</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <form method="post" asp-action="Save" class="js-icerik-form">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="SavedSlug" />
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card card-outline card-danger">
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label asp-for="Title">Başlık</label>
+                                <input asp-for="Title" class="form-control form-control-lg" maxlength="200" required data-sayac />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Summary">Özet</label>
+                                <textarea asp-for="Summary" class="form-control" rows="2" maxlength="500" data-sayac></textarea>
+                                <small class="form-text text-muted">Blog listesinde başlığın altında görünür (1-2 cümle).</small>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="ContentHtml">İçerik</label>
+                                <textarea asp-for="ContentHtml" class="form-control js-editor" rows="16"></textarea>
+                                <small class="form-text text-muted">Görsel eklemek için editördeki resim düğmesini kullanın; görsel sitenin klasörüne yüklenir.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Arama motoru (isteğe bağlı)</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label asp-for="SeoTitle">Arama motoru başlığı</label>
+                                <input asp-for="SeoTitle" class="form-control" maxlength="@SiteContentCatalog.SeoTitleMax" data-sayac placeholder="Boşsa yazı başlığı kullanılır" />
+                            </div>
+                            <div class="form-group mb-0">
+                                <label asp-for="SeoDescription">Arama motoru açıklaması</label>
+                                <textarea asp-for="SeoDescription" class="form-control" rows="2" maxlength="@SiteContentCatalog.SeoDescriptionMax" data-sayac placeholder="Boşsa özet kullanılır"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card card-outline card-danger">
+                        <div class="card-header"><h3 class="card-title">Yayın</h3></div>
+                        <div class="card-body">
+                            <div class="custom-control custom-switch mb-3">
+                                <input asp-for="IsPublished" type="checkbox" class="custom-control-input" />
+                                <label class="custom-control-label" asp-for="IsPublished">Yayında</label>
+                                <small class="form-text text-muted">İşaretli değilse taslaktır, sitede görünmez.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="PublishedAt">Yayın tarihi</label>
+                                <input type="datetime-local" id="PublishedAt" name="PublishedAt" value="@tarih" class="form-control" />
+                                <small class="form-text text-muted">İleri bir tarih seçerseniz yazı o saatte görünür.</small>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="BlogCategoryId">Kategori</label>
+                                <select asp-for="BlogCategoryId" class="form-control">
+                                    <option value="">Kategorisiz</option>
+                                    @foreach (var k in kategoriler)
+                                    {
+                                        <option value="@k.id" selected="@(Model.BlogCategoryId == k.id)">@k.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label asp-for="Slug">Adres</label>
+                                <div class="input-group input-group-sm">
+                                    <div class="input-group-prepend"><span class="input-group-text">/blog/</span></div>
+                                    <input asp-for="Slug" class="form-control" maxlength="80" placeholder="başlıktan otomatik" />
+                                </div>
+                                <small class="form-text text-muted">Boş bırakırsanız başlıktan oluşur. Yayındaki yazının adresini değiştirmeyin (eski bağlantılar çalışmaz).</small>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-danger">Kaydet</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Kapak görseli</h3></div>
+                        <div class="card-body">
+                            <partial name="_GorselAlani" model='new GorselAlaniModel(nameof(Model.CoverImageUrl), Model.CoverImageUrl, "Görsel", "Listede ve yazının üstünde görünür. Yatay fotoğraf uygun.", "CoverImageUrl")' />
+                            <div class="form-group mb-0">
+                                <label asp-for="CoverImageAlt">Görsel açıklaması</label>
+                                <input asp-for="CoverImageAlt" class="form-control form-control-sm" maxlength="200" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        @if (!yeni)
+        {
+            <form method="post" asp-action="Delete" asp-route-id="@Model.Id" onsubmit="return confirm('Bu yazı silinsin mi? Geri alınamaz.')" class="mb-4">
+                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fas fa-trash"></i> Yazıyı sil</button>
+            </form>
+        }
+    </div>
+</section>
+@section Scripts {
+    <partial name="_IcerikScript" />
+}

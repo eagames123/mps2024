@@ -1,0 +1,32 @@
+@model string
+@* Eğitmen sayfalarının ortak görünümü. Model: eğitmen anahtarı (serkan, elif). Metinler panelden: İçerik > Eğitmen: ... *@
+@{
+    var k = "egitmen." + Model;
+    var ad = Icerik.Metin(k + ".ad");
+    var instagram = Icerik.Metin(k + ".instagram");
+    ViewData["Title"] = ad;
+    ViewData["Description"] = Icerik.Metin(k + ".seo.aciklama");
+}
+
+<section class="mp-page-head">
+    <div class="container">
+        <nav class="mp-crumb" aria-label="Konum"><a asp-controller="About" asp-action="Index">@Icerik.Metin("hakkimizda.ekipBaslik")</a></nav>
+        <h1>@ad</h1>
+        <p>@Icerik.Metin(k + ".unvan")</p>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="mp-person">
+            <img src="@Icerik.Metin(k + ".foto")" alt="@ad" width="370" height="260">
+            <div class="mp-prose">
+                @Html.Raw(Icerik.Html(k + ".bio"))
+                @if (!string.IsNullOrEmpty(instagram))
+                {
+                    <p><a class="mp-link" href="@instagram" target="_blank" rel="noopener">Instagram'da @ad</a></p>
+                }
+            </div>
+        </div>
+    </div>
+</section>

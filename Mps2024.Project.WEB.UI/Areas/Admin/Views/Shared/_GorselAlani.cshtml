@@ -1,0 +1,21 @@
+@model GorselAlaniModel
+@* Görsel alanı: adres kutusu + önizleme + dosya seç. Yükleme: wwwroot/js/panel-icerik.js *@
+@{ var id = Model.Id ?? ("g_" + Model.Name.Replace(".", "_")); }
+<div class="form-group js-gorsel">
+    <label for="@id">@Model.Label</label>
+    <div class="d-flex align-items-start flex-wrap">
+        <img class="js-gorsel-onizleme img-thumbnail mr-3 mb-2" src="@Model.Value" alt="" style="max-width:180px;max-height:120px;object-fit:cover" @(string.IsNullOrEmpty(Model.Value) ? "hidden" : null) />
+        <div class="flex-grow-1" style="min-width:220px">
+            <input type="text" id="@id" class="form-control form-control-sm js-gorsel-url" name="@Model.Name" value="@Model.Value" maxlength="300" placeholder="Görsel seçin ya da /uploads/... veya https://... adresi yazın" />
+            <div class="mt-2">
+                <label class="btn btn-sm btn-outline-secondary mb-0">
+                    <i class="fas fa-upload"></i> Görsel seç
+                    <input type="file" class="d-none js-gorsel-dosya" accept="image/jpeg,image/png,image/webp" />
+                </label>
+                <button type="button" class="btn btn-sm btn-link text-danger js-gorsel-temizle">Kaldır</button>
+                <span class="small ml-1 js-gorsel-durum"></span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Hint)) { <small class="form-text text-muted">@Model.Hint</small> }
+        </div>
+    </div>
+</div>

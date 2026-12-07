@@ -23,6 +23,12 @@ namespace Mps2024.Project.DataAccess.Concrete
         public DbSet<StudioSetting> StudioSettings { get; set; }
         public DbSet<LoginCode> LoginCodes { get; set; }
 
+        // --- İçerik yönetimi + blog (6e. adım) ---
+        public DbSet<SiteContent> SiteContents { get; set; }
+        public DbSet<GalleryImage> GalleryImages { get; set; }
+        public DbSet<BlogCategory> BlogCategories { get; set; }
+        public DbSet<BlogPost> BlogPosts { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             // Identity tabloları için gerekli; silinmemeli
@@ -101,6 +107,55 @@ namespace Mps2024.Project.DataAccess.Concrete
                 b.HasIndex(x => x.Token).IsUnique();
                 b.HasIndex(x => new { x.CustomerId, x.CreatedAt });
                 b.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<SiteContent>(b =>
+            {
+                b.Property(x => x.Key).HasMaxLength(100).IsRequired();
+                b.Property(x => x.Value).IsRequired();
+                b.HasIndex(x => x.Key).IsUnique();
+            });
+
+            builder.Entity<GalleryImage>(b =>
+            {
+                b.Property(x => x.Url).HasMaxLength(300).IsRequired();
+                b.Property(x => x.Alt).HasMaxLength(200);
+                b.HasIndex(x => x.SortOrder);
+                // Eski galerideki fotoğraflar (panelden sıralanabilir, gizlenebilir, silinebilir)
+                var t = new DateTime(2026, 12, 7);
+                b.HasData(
+                    new GalleryImage { id = 1, Url = "/assets/images/banner-1.jpg", Alt = "Stüdyoda Cadillac pilates aleti", SortOrder = 1, IsWide = true, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 2, Url = "/assets/images/feature-image.jpg", Alt = "Fonksiyonel egzersiz", SortOrder = 2, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 3, Url = "/assets/images/product_01.jpg", Alt = "Aletli pilates", SortOrder = 3, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 4, Url = "/assets/images/product_02.jpg", Alt = "Mat pilates", SortOrder = 4, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 5, Url = "/assets/images/product_03.jpg", Alt = "Fonksiyonel egzersiz", SortOrder = 5, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 6, Url = "/assets/images/product_04.jpg", Alt = "Grup pilates", SortOrder = 6, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 7, Url = "/assets/images/banner-2.jpg", Alt = "Stüdyonun Tophanelioğlu Caddesi cephesi", SortOrder = 7, IsWide = true, IsActive = true, CreatedAt = t },
+                    new GalleryImage { id = 8, Url = "/assets/images/product_05.jpg", Alt = "Kişisel antrenman", SortOrder = 8, IsActive = true, CreatedAt = t }
+                );
+            });
+
+            builder.Entity<BlogCategory>(b =>
+            {
+                b.Property(x => x.Name).HasMaxLength(80).IsRequired();
+                b.Property(x => x.Slug).HasMaxLength(100).IsRequired();
+                b.HasIndex(x => x.Slug).IsUnique();
+            });
+
+            builder.Entity<BlogPost>(b =>
+            {
+                b.Property(x => x.Title).HasMaxLength(200).IsRequired();
+                b.Property(x => x.Slug).HasMaxLength(200).IsRequired();
+                b.Property(x => x.Summary).HasMaxLength(500);
+                b.Property(x => x.ContentHtml).IsRequired();
+                b.Property(x => x.CoverImageUrl).HasMaxLength(300);
+                b.Property(x => x.CoverImageAlt).HasMaxLength(200);
+                b.Property(x => x.SeoTitle).HasMaxLength(70);
+                b.Property(x => x.SeoDescription).HasMaxLength(200);
+                b.HasIndex(x => x.Slug).IsUnique();
+                b.HasIndex(x => new { x.IsPublished, x.PublishedAt });
+                // Kategori silinirse yazılar kategorisiz kalır
+                b.HasOne(x => x.BlogCategory).WithMany().HasForeignKey(x => x.BlogCategoryId).OnDelete(DeleteBehavior.SetNull);
             });
 
             builder.Entity<StudioSetting>(b =>

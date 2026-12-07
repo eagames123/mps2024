@@ -1,25 +1,31 @@
+@model List<GalleryImage>
 @{
-    ViewData["Title"] = "Galeri";
+    ViewData["Title"] = Icerik.Metin("galeri.seo.baslik");
+    ViewData["Description"] = Icerik.Metin("galeri.seo.aciklama");
 }
 
 <section class="mp-page-head">
     <div class="container">
-        <h1>Galeri</h1>
-        <p>Stüdyomuzdan ve derslerimizden kareler.</p>
+        <h1>@Icerik.Metin("galeri.baslik")</h1>
+        <p>@Icerik.Metin("galeri.yazi")</p>
     </div>
 </section>
 
 <section class="mp-section">
     <div class="container">
-        <div class="mp-gallery">
-            <figure class="mp-wide"><img src="~/assets/images/banner-1.jpg" alt="Stüdyoda Cadillac pilates aleti" loading="lazy"></figure>
-            <figure><img src="~/assets/images/feature-image.jpg" alt="Fonksiyonel egzersiz" loading="lazy"></figure>
-            <figure><img src="~/assets/images/product_01.jpg" alt="Aletli pilates" loading="lazy"></figure>
-            <figure><img src="~/assets/images/product_02.jpg" alt="Mat pilates" loading="lazy"></figure>
-            <figure><img src="~/assets/images/product_03.jpg" alt="Fonksiyonel egzersiz" loading="lazy"></figure>
-            <figure><img src="~/assets/images/product_04.jpg" alt="Grup pilates" loading="lazy"></figure>
-            <figure class="mp-wide"><img src="~/assets/images/banner-2.jpg" alt="Stüdyonun Tophanelioğlu Caddesi cephesi" loading="lazy"></figure>
-            <figure><img src="~/assets/images/product_05.jpg" alt="Kişisel antrenman" loading="lazy"></figure>
-        </div>
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted">Fotoğraflar yakında eklenecek.</p>
+        }
+        else
+        {
+            @* Fotoğraflar panelden: Galeri *@
+            <div class="mp-gallery">
+                @foreach (var g in Model)
+                {
+                    <figure class="@(g.IsWide ? "mp-wide" : null)"><img src="@g.Url" alt="@g.Alt" loading="lazy"></figure>
+                }
+            </div>
+        }
     </div>
 </section>

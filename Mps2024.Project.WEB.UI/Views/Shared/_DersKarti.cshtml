@@ -1,0 +1,12 @@
+@model DersKartiModel
+@{ var k = "ders." + Model.Id; }
+<li class="mp-class">
+    <a asp-controller="Services" asp-action="@SiteSayfalari.DersAction(Model.Id)">
+        <img src="@Icerik.Metin(k + ".kartGorsel")" alt="" width="370" height="170" loading="@(Model.Lazy ? "lazy" : "eager")">
+        <div>
+            @if (Model.BaslikH2) { <h2 class="h3">@Icerik.Metin(k + ".ad")</h2> } else { <h3>@Icerik.Metin(k + ".ad")</h3> }
+            <p>@Icerik.Metin(k + ".ozet")</p>
+        </div>
+        <span class="mp-class-more">Ayrıntılar</span>
+    </a>
+</li>

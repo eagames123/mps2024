@@ -1,17 +1,18 @@
 @{
-    ViewData["Title"] = "Hakkımızda";
+    ViewData["Title"] = Icerik.Metin("hakkimizda.seo.baslik");
+    ViewData["Description"] = Icerik.Metin("hakkimizda.seo.aciklama");
 }
 
 <section class="mp-page-head">
     <div class="container">
-        <h1>Hakkımızda</h1>
-        <p>Marvel Pilates Studio, Serkan Salihoğlu'nun 2016'da Altunizade'de kurduğu bir pilates stüdyosu. Derslerimizi Türkiye Cimnastik Federasyonu ve uluslararası pilates okullarından belgeli eğitmenlerimiz veriyor.</p>
+        <h1>@Icerik.Metin("hakkimizda.baslik")</h1>
+        <p class="mp-metin">@Icerik.Metin("hakkimizda.yazi")</p>
     </div>
 </section>
 
 <section class="mp-section" aria-labelledby="ekip">
     <div class="container">
-        <h2 id="ekip" class="mb-5">Ekibimiz</h2>
+        <h2 id="ekip" class="mb-5">@Icerik.Metin("hakkimizda.ekipBaslik")</h2>
         <partial name="~/Views/About/_Ekip.cshtml" />
     </div>
 </section>

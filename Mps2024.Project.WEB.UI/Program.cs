@@ -59,6 +59,16 @@ builder.Services.AddScoped<IPackageService, PackageManager>();
 builder.Services.AddScoped<IClassSessionService, ClassSessionManager>();
 builder.Services.AddScoped<IReservationService, ReservationManager>();
 
+// İçerik yönetimi + blog (6e. adım)
+builder.Services.AddScoped<ISiteContentDal, EfSiteContentDal>();
+builder.Services.AddScoped<IGalleryImageDal, EfGalleryImageDal>();
+builder.Services.AddScoped<IBlogCategoryDal, EfBlogCategoryDal>();
+builder.Services.AddScoped<IBlogPostDal, EfBlogPostDal>();
+builder.Services.AddScoped<ISiteContentService, SiteContentManager>();
+builder.Services.AddScoped<IGalleryService, GalleryManager>();
+builder.Services.AddScoped<IBlogService, BlogManager>();
+builder.Services.AddScoped<GorselYukleyici>();
+
 // Üye girişi (şifresiz, e-postaya kod)
 builder.Services.AddScoped<ILoginCodeDal, EfLoginCodeDal>();
 builder.Services.AddScoped<ICustomerLoginService, CustomerLoginManager>();

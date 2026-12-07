@@ -1,0 +1,82 @@
+@model List<BlogPost>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Blog";
+    var kategoriler = ViewBag.Kategoriler as List<BlogCategory> ?? new();
+    var simdi = Mps2024.Project.Business.StudioClock.Now;
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>Blog</h1>
+            <div>
+                <a class="btn btn-sm btn-outline-secondary" href="/blog" target="_blank" rel="noopener">Sitede gör</a>
+                <a class="btn btn-sm btn-danger" asp-action="New"><i class="fas fa-plus"></i> Yeni yazı</a>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Başlık</th><th>Kategori</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+                            <tbody>
+                                @if (Model.Count == 0)
+                                {
+                                    <tr><td colspan="5" class="text-muted p-3">Henüz yazı yok. <a asp-action="New">İlk yazıyı ekleyin</a>.</td></tr>
+                                }
+                                @foreach (var p in Model)
+                                {
+                                    <tr>
+                                        <td><a asp-action="Edit" asp-route-id="@p.id">@p.Title</a><div class="small text-muted">/blog/@p.Slug</div></td>
+                                        <td class="small">@(p.BlogCategory?.Name ?? "-")</td>
+                                        <td class="small text-nowrap">@Etiket.TarihSaat(p.PublishedAt)</td>
+                                        <td>
+                                            @if (!p.IsPublished) { <span class="badge badge-secondary">Taslak</span> }
+                                            else if (p.PublishedAt > simdi) { <span class="badge badge-warning">Zamanlandı</span> }
+                                            else { <span class="badge badge-success">Yayında</span> }
+                                        </td>
+                                        <td class="text-nowrap text-right">
+                                            <a class="btn btn-xs btn-outline-secondary" asp-action="Edit" asp-route-id="@p.id">Düzenle</a>
+                                            <a class="btn btn-xs btn-outline-secondary" href="/blog/@p.Slug?onizleme=1" target="_blank" rel="noopener">Gör</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card card-outline card-danger">
+                    <div class="card-header"><h3 class="card-title">Kategoriler</h3></div>
+                    <div class="card-body">
+                        @foreach (var k in kategoriler)
+                        {
+                            <div class="d-flex align-items-center mb-2">
+                                <form method="post" asp-action="SaveCategory" class="d-flex flex-grow-1 mr-1">
+                                    <input type="hidden" name="id" value="@k.id" />
+                                    <input type="text" name="name" value="@k.Name" class="form-control form-control-sm mr-1" maxlength="80" aria-label="Kategori adı" />
+                                    <button class="btn btn-xs btn-outline-secondary" type="submit">Kaydet</button>
+                                </form>
+                                <form method="post" asp-action="DeleteCategory" asp-route-id="@k.id" onsubmit="return confirm('Kategori silinsin mi? Yazıları kategorisiz kalır.')">
+                                    <button class="btn btn-xs btn-link text-danger" type="submit" title="Sil"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        }
+                        <form method="post" asp-action="SaveCategory" class="d-flex mt-3">
+                            <input type="hidden" name="id" value="0" />
+                            <input type="text" name="name" class="form-control form-control-sm mr-1" maxlength="80" placeholder="Yeni kategori (ör. Pilates rehberi)" aria-label="Yeni kategori adı" />
+                            <button class="btn btn-sm btn-danger" type="submit">Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

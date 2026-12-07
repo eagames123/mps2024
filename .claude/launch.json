@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "marvel",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Mps2024.Project.WEB.UI", "--launch-profile", "http", "--no-build"],
+      "port": 5165
+    }
+  ]
+}

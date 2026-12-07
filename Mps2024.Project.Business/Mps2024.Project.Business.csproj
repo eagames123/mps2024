@@ -7,6 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Panelde yazılan HTML'i zararlı koda (XSS) karşı temizler -->
+    <PackageReference Include="HtmlSanitizer" Version="8.0.865" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Site metinlerinin varsayılanları (SiteContentCatalog) -->
+    <EmbeddedResource Include="Content\Varsayilan\*.html" LogicalName="varsayilan/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Mps2024.Project.DataAccess\Mps2024.Project.DataAccess.csproj" />
     <ProjectReference Include="..\Mps2024.Project.Entities\Mps2024.Project.Entities.csproj" />
   </ItemGroup>

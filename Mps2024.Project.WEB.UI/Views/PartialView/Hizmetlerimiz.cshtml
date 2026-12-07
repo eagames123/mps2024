@@ -1,21 +1,13 @@
 @{
-    // Ders sayfalarında ve eğitmen sayfalarında yan menü
+    // Ders sayfalarında yan menü (ders adları panelden: İçerik > Ders: ...)
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
-    var dersler = new (string Action, string Ad)[]
-    {
-        ("AletliPilates", "Aletli Pilates"),
-        ("MatPilates", "Mat Pilates"),
-        ("GrupPilates", "Grup Pilates"),
-        ("FonksiyonelEgzersiz", "Fonksiyonel Egzersiz"),
-        ("KisiselAntrenman", "Kişisel Antrenman")
-    };
 }
 <aside class="mp-aside" aria-labelledby="dersler-baslik">
     <h2 id="dersler-baslik">Derslerimiz</h2>
     <ul>
-        @foreach (var d in dersler)
+        @foreach (var d in SiteSayfalari.Dersler)
         {
-            <li><a asp-controller="Services" asp-action="@d.Action" aria-current="@(d.Action == action ? "page" : null)">@d.Ad</a></li>
+            <li><a asp-controller="Services" asp-action="@d.Action" aria-current="@(d.Action == action ? "page" : null)">@Icerik.Metin("ders." + d.Id + ".ad")</a></li>
         }
     </ul>
     <a class="mp-btn" asp-controller="Contact" asp-action="Index">Ders için bize yazın</a>

@@ -1,0 +1,32 @@
+@model string
+@* Beş ders sayfasının ortak görünümü. Model: ders anahtarı (aletli, mat, grup, fonksiyonel, kisisel). Metinler panelden: İçerik > Ders: ... *@
+@{
+    var k = "ders." + Model;
+    ViewData["Title"] = Icerik.Metin(k + ".seo.baslik");
+    ViewData["Description"] = Icerik.Metin(k + ".seo.aciklama");
+    var sayfaGorsel = Icerik.Metin(k + ".sayfaGorsel");
+}
+
+<section class="mp-page-head">
+    <div class="container">
+        <nav class="mp-crumb" aria-label="Konum"><a asp-controller="Services" asp-action="Index">@Icerik.Metin("hizmetler.baslik")</a></nav>
+        <h1>@Icerik.Metin(k + ".ad")</h1>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="row g-5">
+            <article class="col-lg-8 mp-prose">
+                @if (!string.IsNullOrEmpty(sayfaGorsel))
+                {
+                    <img class="mp-article-img" src="@sayfaGorsel" alt="@Icerik.Metin(k + ".gorselAlt")">
+                }
+                @Html.Raw(Icerik.Html(k + ".icerik"))
+            </article>
+            <div class="col-lg-4">
+                <partial name="~/Views/PartialView/Hizmetlerimiz.cshtml" />
+            </div>
+        </div>
+    </div>
+</section>

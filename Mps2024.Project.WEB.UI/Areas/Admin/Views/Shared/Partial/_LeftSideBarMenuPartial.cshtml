@@ -42,6 +42,21 @@
                 </li>
                 <li class="nav-header">SİTE</li>
                 <li class="nav-item">
+                    <a asp-area="Admin" asp-controller="Content" asp-action="Index" class="nav-link @Aktif("Content")">
+                        <i class="nav-icon fas fa-pen"></i><p>İçerik</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a asp-area="Admin" asp-controller="PanelGallery" asp-action="Index" class="nav-link @Aktif("PanelGallery")">
+                        <i class="nav-icon far fa-images"></i><p>Galeri</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a asp-area="Admin" asp-controller="PanelBlog" asp-action="Index" class="nav-link @Aktif("PanelBlog")">
+                        <i class="nav-icon fas fa-newspaper"></i><p>Blog</p>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a asp-area="Admin" asp-controller="ContactForm" asp-action="Index" class="nav-link @Aktif("ContactForm")">
                         <i class="nav-icon fas fa-envelope"></i><p>İletişim formları</p>
                     </a>
