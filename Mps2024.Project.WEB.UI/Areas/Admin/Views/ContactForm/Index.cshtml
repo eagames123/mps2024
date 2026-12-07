@@ -48,6 +48,7 @@
                                     <th>Ip Adresi</th>
                                     <th>Tarih</th>
                                     <th>Güvenlik Kodu</th>
+                                    <th>KVKK</th>
                                     <th>İşlemler</th>
                                 </tr>
                             </thead>
@@ -63,6 +64,7 @@
                                         <td>@item.IpAddress</td>
                                         <td>@item.CreateDate</td>
                                         <td>@item.CaptchaCode</td>
+                                        <td class="small">Aydınlatma: @(item.KvkkAydinlatmaOkundu ? "Okundu" : "-")</td>
                                         <td>
                                             <a asp-area="Admin" asp-controller="ContactForm" asp-action="AnswerMailPage" asp-route-id="@item.id" class="btn btn-block btn-warning btn-flat">Yanıtla</a>
 
@@ -87,6 +89,7 @@
                                     <th>Ip Adresi</th>
                                     <th>Tarih</th>
                                     <th>Güvenlik Kodu</th>
+                                    <th>KVKK</th>
                                     <th>İşlemler</th>
                                 </tr>
                             </tfoot>

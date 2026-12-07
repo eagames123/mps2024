@@ -1,0 +1,15 @@
+@* İşlem sonucu bildirimi (TempData "mesaj" / "hata") *@
+@if (TempData["mesaj"] is string mesaj)
+{
+    <div class="alert alert-success alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Kapat">&times;</button>
+        @mesaj
+    </div>
+}
+@if (TempData["hata"] is string hata)
+{
+    <div class="alert alert-danger alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Kapat">&times;</button>
+        @hata
+    </div>
+}

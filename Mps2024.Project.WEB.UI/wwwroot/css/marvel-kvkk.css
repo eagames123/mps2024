@@ -52,3 +52,18 @@
 .mp-map-bekle { min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--mp-muted); }
 .mp-map-bekle p { margin: 0; max-width: 44ch; font-size: .95rem; }
 .mp-map-bekle .mp-btn { color: #fff; }
+
+/* ===== Üye girişi ve Hesabım ===== */
+.mp-auth { max-width: 440px; }
+.mp-auth-note { color: var(--mp-muted); font-size: .92rem; margin-top: 14px; }
+.mp-code-input { font-size: 1.6rem; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; }
+.mp-notice-error { background: var(--mp-soft); border-left-color: var(--mp-red); }
+.mp-account-card { border: 1px solid var(--mp-line); background: var(--mp-surface); padding: 22px 24px; height: 100%; }
+.mp-account-big { font-size: 3rem; font-weight: 300; line-height: 1; color: var(--mp-red); }
+:root[data-theme="dark"] .mp-account-big { color: var(--mp-link); }
+.mp-account-label { color: var(--mp-muted); margin-bottom: 12px; }
+.mp-account-name { font-weight: 500; }
+.mp-account-meta { color: var(--mp-muted); font-size: .95rem; }
+.mp-account-empty { color: var(--mp-muted); margin-bottom: 2.5rem; }
+.mp-btn-sm { padding: 9px 16px; font-size: .92rem; }
+.mp-linkbtn-dark { background: none; border: 0; padding: 0; font: inherit; color: var(--mp-link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

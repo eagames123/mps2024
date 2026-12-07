@@ -1,0 +1,218 @@
+@model CustomerDetailViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var c = Model.Customer;
+    ViewData["Title"] = c.FullName;
+    ViewData["donus"] = Context.Request.Path.Value;
+    var bugun = Mps2024.Project.Business.StudioClock.Today;
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>
+                @c.FullName
+                @if (!c.IsActive) { <span class="badge badge-secondary align-middle">Pasif</span> }
+            </h1>
+            <div>
+                <a class="btn btn-outline-secondary" asp-action="Index">Müşteriler</a>
+                <a class="btn btn-danger" asp-action="Edit" asp-route-id="@c.id"><i class="fas fa-edit"></i> Düzenle</a>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Bilgiler</h3></div>
+                    <div class="card-body">
+                        <dl class="mb-0">
+                            <dt>Telefon</dt><dd><a href="tel:@c.Phone">@Mps2024.Project.Business.PhoneNumber.Format(c.Phone)</a></dd>
+                            <dt>E-posta</dt><dd>@(c.Email ?? "-")</dd>
+                            <dt>Adres</dt><dd>@(c.Address ?? "-")</dd>
+                            <dt>Yönetici notu</dt><dd>@(c.AdminNote ?? "-")</dd>
+                            <dt>Kayıt</dt><dd>@Etiket.Tarih(c.CreatedAt)</dd>
+                            <dt>Üye girişi</dt><dd>@(c.AppUserId.HasValue ? "Siteye en az bir kez giriş yaptı" : "Henüz giriş yapmadı")<small class="d-block text-muted">Sitede "Üye girişi"nden telefon veya e-postasıyla girer; kod e-postasına gelir.</small></dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <form method="post" asp-action="SetActive" asp-route-id="@c.id" class="d-inline">
+                            <input type="hidden" name="aktif" value="@(c.IsActive ? "false" : "true")" />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">@(c.IsActive ? "Pasife al" : "Aktif yap")</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">KVKK</h3></div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Aydınlatma:</strong> @(c.KvkkInformedAt.HasValue ? Etiket.Tarih(c.KvkkInformedAt.Value) + " tarihinde bildirildi" : "Bildirilmedi")</p>
+                        <p class="mb-2">
+                            <strong>Sağlık verisi rızası:</strong>
+                            @if (c.HealthConsentGiven)
+                            {
+                                <span class="badge badge-success">Var</span>
+                                <small class="text-muted d-block">@Etiket.Tarih(c.HealthConsentAt ?? c.CreatedAt), @c.HealthConsentMethod, metin sürümü @c.HealthConsentVersion</small>
+                                if (c.HealthConsentVersion != Model.CurrentConsentVersion)
+                                {
+                                    <small class="text-warning d-block">Metin güncellendi (sürüm @Model.CurrentConsentVersion); yeniden onay alınması önerilir.</small>
+                                }
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Yok</span>
+                                if (c.HealthConsentRevokedAt.HasValue) { <small class="text-muted d-block">@Etiket.Tarih(c.HealthConsentRevokedAt.Value) tarihinde geri alındı</small> }
+                            }
+                        </p>
+                        @if (c.HealthConsentGiven)
+                        {
+                            <form method="post" asp-action="RevokeConsent" asp-route-id="@c.id" onsubmit="return confirm('Rıza geri alınacak ve boy, kilo, sağlık notu silinecek. Emin misiniz?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Rızayı geri al (sağlık bilgilerini sil)</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="GiveConsent" asp-route-id="@c.id" class="form-inline">
+                                <select name="method" class="form-control form-control-sm mr-2 mb-1" asp-items="@(new SelectList(Etiket.RizaYontemleri))"></select>
+                                <button class="btn btn-sm btn-success mb-1" type="submit">Rıza alındı olarak kaydet</button>
+                            </form>
+                        }
+                        <a class="d-inline-block mt-2" href="/acik-riza-metni" target="_blank"><i class="fas fa-print"></i> Açık rıza formunu yazdır</a>
+                    </div>
+                </div>
+
+                @if (c.HealthConsentGiven)
+                {
+                    <div class="card card-outline card-danger">
+                        <div class="card-header"><h3 class="card-title">Sağlık bilgileri</h3></div>
+                        <div class="card-body">
+                            <p class="mb-1"><strong>Boy:</strong> @(c.HeightCm.HasValue ? c.HeightCm + " cm" : "-") &nbsp; <strong>Kilo:</strong> @(c.WeightKg.HasValue ? FormParse.Yaz(c.WeightKg) + " kg" : "-")</p>
+                            <p class="mb-0" style="white-space:pre-line">@(c.HealthNote ?? "Not yok.")</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Paketler</h3></div>
+                    <div class="card-body p-0 table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Paket</th><th>Tarih</th><th>Ders</th><th>Kalan</th><th>Durum</th><th>Ödenen</th><th></th></tr></thead>
+                            <tbody>
+                                @if (Model.Packages.Count == 0)
+                                {
+                                    <tr><td colspan="7" class="text-muted">Henüz paket yok.</td></tr>
+                                }
+                                @foreach (var p in Model.Packages)
+                                {
+                                    <tr class="@(p.IsUsable ? "" : "text-muted")">
+                                        <td>@p.Package.Name<small class="d-block">@Etiket.Ders(p.Package.ClassType)</small></td>
+                                        <td>@Etiket.Tarih(p.Package.StartDate) - @Etiket.Tarih(p.Package.EndDate)</td>
+                                        <td>@p.UsedLessons / @p.Package.TotalLessons</td>
+                                        <td><strong>@p.RemainingLessons</strong></td>
+                                        <td>
+                                            @if (p.Package.IsCancelled) { <span class="badge badge-secondary">İptal</span> }
+                                            else if (p.IsExpired) { <span class="badge badge-secondary">Süresi doldu</span> }
+                                            else if (p.RemainingLessons == 0) { <span class="badge badge-warning">Ders bitti</span> }
+                                            else { <span class="badge badge-success">Geçerli</span> }
+                                        </td>
+                                        <td>@Etiket.Para(p.Package.PaidAmount)</td>
+                                        <td class="text-nowrap">
+                                            @if (!p.Package.IsCancelled)
+                                            {
+                                                <form method="post" asp-action="ChangeEndDate" asp-route-packageId="@p.Package.id" class="form-inline d-inline-flex">
+                                                    <input type="hidden" name="customerId" value="@c.id" />
+                                                    <input type="date" name="endDate" value="@p.Package.EndDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width:150px" title="Son geçerli gün" />
+                                                    <button class="btn btn-xs btn-outline-secondary ml-1" type="submit">Uzat/Değiştir</button>
+                                                </form>
+                                                <form method="post" asp-action="CancelPackage" asp-route-packageId="@p.Package.id" class="d-inline" onsubmit="return confirm('Paket iptal edilsin mi?');">
+                                                    <input type="hidden" name="customerId" value="@c.id" />
+                                                    <button class="btn btn-xs btn-outline-danger" type="submit">İptal</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                    if (!string.IsNullOrEmpty(p.Package.Note))
+                                    {
+                                        <tr class="text-muted"><td colspan="7"><small>Not: @p.Package.Note</small></td></tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        @if (!c.IsActive)
+                        {
+                            <span class="text-muted">Pasif müşteriye paket tanımlanamaz.</span>
+                        }
+                        else if (Model.Definitions.Count == 0)
+                        {
+                            <span class="text-muted">Önce <a asp-controller="Package" asp-action="Index">Paketler</a> sayfasından paket türü ekleyin.</span>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="SellPackage" asp-route-id="@c.id" class="form-row align-items-end">
+                                <div class="col-md-4 mb-2">
+                                    <label class="mb-0 small">Paket</label>
+                                    <select name="definitionId" class="form-control form-control-sm">
+                                        @foreach (var d in Model.Definitions)
+                                        {
+                                            <option value="@d.id">@d.Name (@d.LessonCount ders, @d.ValidityDays gün)</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="mb-0 small">Başlangıç</label>
+                                    <input type="date" name="startDate" value="@bugun.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="mb-0 small">Ödenen (₺)</label>
+                                    <input type="text" name="paidAmount" inputmode="decimal" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <label class="mb-0 small">Not</label>
+                                    <input type="text" name="note" maxlength="500" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <button class="btn btn-sm btn-danger btn-block" type="submit">Paket tanımla</button>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Dersler</h3></div>
+                    <div class="card-body p-0 table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Tarih</th><th>Ders</th><th>Durum</th><th>Paket</th><th>İşlem</th></tr></thead>
+                            <tbody>
+                                @if (Model.Reservations.Count == 0)
+                                {
+                                    <tr><td colspan="5" class="text-muted">Henüz ders kaydı yok. Kayıt <a asp-controller="Schedule" asp-action="Index">Ders takvimi</a>nden yapılır.</td></tr>
+                                }
+                                @foreach (var r in Model.Reservations)
+                                {
+                                    var s = r.ClassSession!;
+                                    <tr class="@(r.Status == ReservationStatus.Cancelled ? "text-muted" : "")">
+                                        <td class="text-nowrap">@Etiket.TarihSaat(s.StartTime)@if (s.IsCancelled) { <small class="d-block text-danger">Ders iptal</small> }</td>
+                                        <td>@Etiket.Ders(s.ClassType)<small class="d-block">@(s.Instructor?.FullName)</small></td>
+                                        <td><span class="badge badge-@Etiket.DurumRenk(r.Status)">@Etiket.Durum(r.Status)</span>@if (r.CancelledBy != null) { <small class="d-block">@r.CancelledBy</small> }</td>
+                                        <td>
+                                            @(r.CustomerPackage?.Name ?? "Paketsiz")
+                                            <small class="d-block">@(r.DeductsLesson ? "Paketten düşüyor" : "Düşmüyor")</small>
+                                        </td>
+                                        <td><partial name="_RezervasyonIslem" model="r" view-data="ViewData" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

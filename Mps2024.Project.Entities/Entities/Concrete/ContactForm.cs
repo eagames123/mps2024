@@ -18,5 +18,8 @@ namespace Mps2024.Project.Entities.Entities.Concrete
         [StringLength(3)]
         public string CaptchaCode { get; set; }
 
+        // KVKK (7 Ara 2026): ziyaretçi aydınlatma metnini okuduğunu işaretledi mi
+        public bool KvkkAydinlatmaOkundu { get; set; }
+
     }
 }

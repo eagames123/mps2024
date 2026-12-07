@@ -1,3 +1,15 @@
+@using Mps2024.Project.Business.Abstract
+@using Mps2024.Project.Entities.Entities.Concrete
+@inject IStudioSettingService Ayarlar
+@{
+    // Veri sorumlusu bilgileri panelden (Ayarlar) düzenlenir
+    var unvan = Ayarlar.Get(StudioSettingKeys.LegalTitle, "Marvel Pilates Studio");
+    var vergi = Ayarlar.Get(StudioSettingKeys.LegalTaxInfo, "");
+    var adres = Ayarlar.Get(StudioSettingKeys.LegalAddress, "");
+    var telefon = Ayarlar.Get(StudioSettingKeys.LegalPhone, "0216 325 97 00");
+    var eposta = Ayarlar.Get(StudioSettingKeys.LegalEmail, "info@marvelpilatesstudio.com");
+    var telLink = "tel:" + new string(telefon.Where(char.IsDigit).ToArray());
+}
 @{
     ViewData["Title"] = "Açık Rıza Metni";
     ViewData["Description"] = "Marvel Pilates Studio sağlık verilerinin işlenmesine ilişkin açık rıza metni.";
@@ -20,10 +32,10 @@
                 <button type="button" class="mp-btn mp-btn-ghost" onclick="window.print()">Yazdır / imza formu</button>
             </p>
 
-            <h2 class="mp-print-only">Marvel Pilates Studio &ndash; Sağlık Verileri Açık Rıza Formu</h2>
+            <h2 class="mp-print-only">@unvan &ndash; Sağlık Verileri Açık Rıza Formu</h2>
 
             <p>
-                Marvel Pilates Studio (&quot;Stüdyo&quot;), pilates ve egzersiz derslerinizi güvenli ve size uygun biçimde planlayabilmek için
+                @unvan (&quot;Stüdyo&quot;), pilates ve egzersiz derslerinizi güvenli ve size uygun biçimde planlayabilmek için
                 aşağıdaki sağlık bilgilerinizi işlemek istemektedir. Sağlık verileri, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 6. maddesi
                 uyarınca <strong>özel nitelikli kişisel veridir</strong> ve yalnızca açık rızanızla işlenir.
             </p>
@@ -46,7 +58,7 @@
             <h2>Kimler görebilir, nerede saklanır?</h2>
             <ul>
                 <li>Yalnızca stüdyo yöneticisi ve dersinizi veren eğitmen görebilir. Üçüncü kişilerle paylaşılmaz.</li>
-                <li>Bilgiler, stüdyonun müşteri yönetim sisteminde, ABD'de bulunan barındırma (hosting) firmasının sunucularında, yetkisiz erişime karşı korunarak saklanır.</li>
+                <li>Bilgiler, stüdyonun müşteri yönetim sisteminde yetkisiz erişime karşı korunarak saklanır.</li>
                 <li>Üyeliğiniz sona erdiğinde veya rızanızı geri aldığınızda silinir.</li>
             </ul>
 
@@ -58,7 +70,7 @@
 
             <h2>Rızanızı geri alma</h2>
             <p>
-                Rızanızı istediğiniz zaman, gerekçe göstermeden <a href="mailto:info@marvelpilatesstudio.com">info@marvelpilatesstudio.com</a>
+                Rızanızı istediğiniz zaman, gerekçe göstermeden <a href="mailto:@eposta">@eposta</a>
                 adresine yazarak veya stüdyoda bildirerek geri alabilirsiniz. Geri alma, o tarihe kadar yapılan işlemleri etkilemez.
                 Haklarınızın tamamı için <a asp-controller="Home" asp-action="Aydinlatma">KVKK Aydınlatma Metni</a>'ne bakabilirsiniz.
             </p>
@@ -66,7 +78,7 @@
             <h2>Onay</h2>
             <p>
                 KVKK Aydınlatma Metni'ni okudum. Yukarıda belirtilen sağlık bilgilerimin, belirtilen amaçla ve belirtilen kişilerce
-                işlenmesine ve ABD'deki sunucularda saklanmasına özgür irademle <strong>açık rıza veriyorum</strong>.
+                işlenmesine özgür irademle <strong>açık rıza veriyorum</strong>.
             </p>
 
             <div class="mp-sign">

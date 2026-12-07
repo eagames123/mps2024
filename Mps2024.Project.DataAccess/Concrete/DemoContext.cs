@@ -21,6 +21,7 @@ namespace Mps2024.Project.DataAccess.Concrete
         public DbSet<ClassSession> ClassSessions { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<StudioSetting> StudioSettings { get; set; }
+        public DbSet<LoginCode> LoginCodes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -38,7 +39,9 @@ namespace Mps2024.Project.DataAccess.Concrete
                 b.Property(x => x.HealthConsentVersion).HasMaxLength(10);
                 b.Property(x => x.HealthConsentMethod).HasMaxLength(50);
                 b.Property(x => x.AdminNote).HasMaxLength(1000);
-                b.HasIndex(x => x.Phone);
+                // Aynı telefon / e-posta ile ikinci müşteri olamaz (üye girişi bunlarla yapılır)
+                b.HasIndex(x => x.Phone).IsUnique();
+                b.HasIndex(x => x.Email).IsUnique().HasFilter("[Email] IS NOT NULL");
                 // Bir giriş hesabı en fazla bir müşteriye bağlı olabilir
                 b.HasIndex(x => x.AppUserId).IsUnique().HasFilter("[AppUserId] IS NOT NULL");
                 b.HasOne(x => x.AppUser).WithMany().HasForeignKey(x => x.AppUserId).OnDelete(DeleteBehavior.SetNull);
@@ -90,6 +93,16 @@ namespace Mps2024.Project.DataAccess.Concrete
                 b.HasOne(x => x.CustomerPackage).WithMany(p => p.Reservations).HasForeignKey(x => x.CustomerPackageId).OnDelete(DeleteBehavior.Restrict);
             });
 
+            builder.Entity<LoginCode>(b =>
+            {
+                b.Property(x => x.Token).HasMaxLength(64).IsRequired();
+                b.Property(x => x.CodeHash).HasMaxLength(64).IsRequired();
+                b.Property(x => x.RequestIp).HasMaxLength(45);
+                b.HasIndex(x => x.Token).IsUnique();
+                b.HasIndex(x => new { x.CustomerId, x.CreatedAt });
+                b.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Cascade);
+            });
+
             builder.Entity<StudioSetting>(b =>
             {
                 b.Property(x => x.Key).HasMaxLength(100).IsRequired();
@@ -102,7 +115,12 @@ namespace Mps2024.Project.DataAccess.Concrete
                     new StudioSetting { id = 2, Key = StudioSettingKeys.DefaultDurationMinutes, Value = "50", Description = "Yeni ders için varsayılan süre (dakika)" },
                     new StudioSetting { id = 3, Key = StudioSettingKeys.CustomerSelfBooking, Value = "true", Description = "Müşteri panelden kendisi ders ayırtabilir" },
                     new StudioSetting { id = 4, Key = StudioSettingKeys.CustomerSelfCancel, Value = "false", Description = "Müşteri panelden kendisi iptal edebilir (paketten düşüp düşmeyeceğine yönetici karar verir)" },
-                    new StudioSetting { id = 5, Key = StudioSettingKeys.HealthConsentVersion, Value = "1", Description = "Geçerli açık rıza metni sürümü" }
+                    new StudioSetting { id = 5, Key = StudioSettingKeys.HealthConsentVersion, Value = "1", Description = "Geçerli açık rıza metni sürümü" },
+                    new StudioSetting { id = 6, Key = StudioSettingKeys.LegalTitle, Value = "Marvel Pilates Studio", Description = "Veri sorumlusu unvanı (şahıs adı veya şirket unvanı)" },
+                    new StudioSetting { id = 7, Key = StudioSettingKeys.LegalTaxInfo, Value = "", Description = "Vergi dairesi ve numarası (boşsa gösterilmez)" },
+                    new StudioSetting { id = 8, Key = StudioSettingKeys.LegalAddress, Value = "Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul", Description = "Resmi adres" },
+                    new StudioSetting { id = 9, Key = StudioSettingKeys.LegalPhone, Value = "0216 325 97 00", Description = "Telefon" },
+                    new StudioSetting { id = 10, Key = StudioSettingKeys.LegalEmail, Value = "info@marvelpilatesstudio.com", Description = "KVKK başvuruları için e-posta" }
                 );
             });
         }

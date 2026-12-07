@@ -1,0 +1,65 @@
+@model SessionFormModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Dersi düzenle";
+    var egitmenler = ViewBag.Instructors as List<Instructor> ?? new List<Instructor>();
+}
+<section class="content-header">
+    <div class="container-fluid"><h1>Dersi düzenle</h1></div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="card" style="max-width:640px">
+            <div class="card-body">
+                <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label>Tarih</label>
+                            <input type="date" name="Date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" class="form-control" required />
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Saat</label>
+                            <input type="time" name="Time" value="@(Model.Time?.ToString(@"hh\:mm"))" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Ders</label>
+                        <select name="ClassType" class="form-control">
+                            @foreach (var t in Etiket.DersTurleri)
+                            {
+                                <option value="@t" selected="@(t == Model.ClassType)">@Etiket.Ders(t)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Eğitmen</label>
+                        <select name="InstructorId" class="form-control">
+                            <option value="">-</option>
+                            @foreach (var i in egitmenler)
+                            {
+                                <option value="@i.id" selected="@(i.id == Model.InstructorId)">@i.FullName@(i.IsActive ? "" : " (pasif)")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label>Kişi sayısı</label>
+                            <input type="number" name="Capacity" value="@Model.Capacity" min="1" max="50" class="form-control" />
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Süre (dakika)</label>
+                            <input type="number" name="DurationMinutes" value="@Model.DurationMinutes" min="10" max="240" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Not</label>
+                        <input type="text" name="Note" value="@Model.Note" maxlength="500" class="form-control" />
+                    </div>
+                    <button class="btn btn-danger" type="submit">Kaydet</button>
+                    <a class="btn btn-link" asp-action="Index" asp-route-tarih="@(Model.Date?.ToString("yyyy-MM-dd"))">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

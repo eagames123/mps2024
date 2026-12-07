@@ -1,0 +1,142 @@
+@using Mps2024.Project.WEB.UI.Areas.Admin.Models
+@model MemberAccountViewModel
+@{
+    ViewData["Title"] = "Hesabım";
+    ViewData["HideVisit"] = true;
+    var c = Model.Customer;
+    var gecerli = Model.Packages.Where(p => p.IsUsable).ToList();
+}
+<section class="mp-page-head">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h1>Merhaba, @(c.FullName.Split(' ')[0])</h1>
+                <p>Paketiniz, kalan dersleriniz ve ders programınız.</p>
+            </div>
+            <form asp-action="Logout" method="post">
+                <button type="submit" class="mp-btn mp-btn-ghost">Çıkış</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="mp-section pt-4">
+    <div class="container">
+        @if (TempData["uyeMesaj"] is string mesaj) { <p class="mp-notice" role="status">@mesaj</p> }
+        @if (TempData["uyeHata"] is string hata) { <p class="mp-notice mp-notice-error" role="alert">@hata</p> }
+
+        <h2 class="h3 mb-3">Paketim</h2>
+        @if (gecerli.Count == 0)
+        {
+            <p class="mp-account-empty">Geçerli paketiniz yok. Yeni paket için stüdyomuzla iletişime geçin: <a href="tel:02163259700">0216 325 97 00</a></p>
+        }
+        <div class="row g-3 mb-5">
+            @foreach (var p in gecerli)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="mp-account-card">
+                        <div class="mp-account-big">@p.RemainingLessons</div>
+                        <div class="mp-account-label">kalan ders</div>
+                        <div class="mp-account-name">@p.Package.Name</div>
+                        <div class="mp-account-meta">@p.UsedLessons / @p.Package.TotalLessons ders kullanıldı</div>
+                        <div class="mp-account-meta">Son gün: <strong>@Etiket.Tarih(p.Package.EndDate)</strong></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <h2 class="h3 mb-3">Yaklaşan derslerim</h2>
+        @if (Model.Upcoming.Count == 0)
+        {
+            <p class="mp-account-empty">Yaklaşan dersiniz yok.</p>
+        }
+        else
+        {
+            <div class="table-responsive mb-5">
+                <table class="mp-table">
+                    <thead><tr><th>Tarih</th><th>Ders</th><th>Eğitmen</th>@if (Model.CanCancel) { <th></th> }</tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.Upcoming)
+                        {
+                            var s = r.ClassSession!;
+                            <tr>
+                                <td>@Etiket.Gun(s.StartTime) <strong>@s.StartTime.ToString("HH:mm")</strong></td>
+                                <td>@Etiket.Ders(s.ClassType)</td>
+                                <td>@(s.Instructor?.FullName ?? "-")</td>
+                                @if (Model.CanCancel)
+                                {
+                                    <td>
+                                        <form asp-action="Cancel" asp-route-id="@r.id" method="post" onsubmit="return confirm('Bu ders kaydınız iptal edilsin mi?');">
+                                            <button type="submit" class="mp-linkbtn-dark">İptal et</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            if (!Model.CanCancel)
+            {
+                <p class="mp-auth-note mb-5">Ders iptali için lütfen stüdyoyu arayın: <a href="tel:02163259700">0216 325 97 00</a></p>
+            }
+        }
+
+        @if (Model.CanBook && gecerli.Count > 0)
+        {
+            <h2 class="h3 mb-3">Ders ayırt <small class="text-muted fs-6">önümüzdeki 2 hafta</small></h2>
+            if (Model.Available.Count == 0)
+            {
+                <p class="mp-account-empty">Şu an paketinize uygun boş ders yok.</p>
+            }
+            else
+            {
+                <div class="table-responsive mb-5">
+                    <table class="mp-table">
+                        <thead><tr><th>Tarih</th><th>Ders</th><th>Boş yer</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var d in Model.Available)
+                            {
+                                <tr>
+                                    <td>@Etiket.Gun(d.Session.StartTime) <strong>@d.Session.StartTime.ToString("HH:mm")</strong></td>
+                                    <td>@Etiket.Ders(d.Session.ClassType)<small class="d-block text-muted">@(d.Session.Instructor?.FullName)</small></td>
+                                    <td>@d.FreeSpots</td>
+                                    <td>
+                                        <form asp-action="Book" asp-route-id="@d.Session.id" method="post">
+                                            <button type="submit" class="mp-btn mp-btn-sm">Ayırt</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+
+        <h2 class="h3 mb-3">Geçmiş derslerim</h2>
+        @if (Model.Past.Count == 0)
+        {
+            <p class="mp-account-empty">Henüz geçmiş dersiniz yok.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="mp-table">
+                    <thead><tr><th>Tarih</th><th>Ders</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model.Past)
+                        {
+                            var s = r.ClassSession!;
+                            <tr>
+                                <td>@Etiket.TarihSaat(s.StartTime)</td>
+                                <td>@Etiket.Ders(s.ClassType)</td>
+                                <td>@(s.IsCancelled ? "Ders iptal" : Etiket.Durum(r.Status))@if (r.Status == ReservationStatus.Cancelled) { <small class="d-block text-muted">@(r.DeductsLesson ? "paketten düştü" : "paketten düşmedi")</small> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

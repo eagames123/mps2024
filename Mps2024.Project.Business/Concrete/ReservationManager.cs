@@ -150,7 +150,7 @@ namespace Mps2024.Project.Business.Concrete
             {
                 ReservationStatus.Attended => "Geldi olarak işaretlendi.",
                 ReservationStatus.NoShow => "Gelmedi olarak işaretlendi.",
-                _ => "Kayıt güncellendi."
+                _ => "Yoklama geri alındı."
             }, r.id);
         }
 

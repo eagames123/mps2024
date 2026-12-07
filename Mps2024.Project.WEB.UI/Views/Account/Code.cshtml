@@ -1,0 +1,36 @@
+@model MemberCodeModel
+@{
+    ViewData["Title"] = "Giriş kodu";
+    ViewData["HideVisit"] = true;
+    var gelistirmeKodu = ViewBag.GelistirmeKodu as string;
+}
+<section class="mp-page-head">
+    <div class="container">
+        <h1>Giriş kodu</h1>
+        <p>Bilgileriniz kayıtlıysa e-posta adresinize 6 haneli bir kod gönderdik. Kod 10 dakika geçerlidir.</p>
+    </div>
+</section>
+<section class="mp-section">
+    <div class="container">
+        <div class="mp-auth">
+            @if (!string.IsNullOrEmpty(gelistirmeKodu))
+            {
+                <p class="mp-notice">Geliştirme modu (e-posta ayarı yok): kod <strong>@gelistirmeKodu</strong></p>
+            }
+            <form class="mp-form" asp-action="Code" method="post" novalidate>
+                <input type="hidden" asp-for="Token" />
+                <div asp-validation-summary="ModelOnly" class="field-validation-error mb-3"></div>
+                <div class="mp-field">
+                    <label for="Code">E-postanıza gelen kod</label>
+                    <input asp-for="Code" class="form-control mp-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="______" autofocus required />
+                    <span asp-validation-for="Code"></span>
+                </div>
+                <button type="submit" class="mp-btn w-100">Giriş yap</button>
+            </form>
+            <p class="mp-auth-note">
+                Kod gelmedi mi? Gereksiz (spam) klasörüne bakın ya da <a asp-action="Login">yeniden kod isteyin</a>.
+                Telefonunuz kayıtlı ama e-postanız yoksa stüdyoyu arayın: <a href="tel:02163259700">0216 325 97 00</a>
+            </p>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,166 @@
+@model ScheduleViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Ders takvimi";
+    ViewData["donus"] = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    var hafta = Model.WeekStart;
+    var yeni = Model.NewSession;
+    var bugun = Mps2024.Project.Business.StudioClock.Today;
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>Ders takvimi <small class="text-muted">@Etiket.Tarih(hafta) - @Etiket.Tarih(hafta.AddDays(6))</small></h1>
+            <div class="btn-group">
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-tarih="@hafta.AddDays(-7).ToString("yyyy-MM-dd")">&laquo; Önceki hafta</a>
+                <a class="btn btn-outline-secondary" asp-action="Index">Bu hafta</a>
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-tarih="@hafta.AddDays(7).ToString("yyyy-MM-dd")">Sonraki hafta &raquo;</a>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+
+        <div class="card card-outline card-danger collapsed-card">
+            <div class="card-header">
+                <h3 class="card-title">Ders ekle</h3>
+                <div class="card-tools"><button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-plus"></i></button></div>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="Add" class="form-row align-items-end">
+                    <div class="col-md-2 mb-2">
+                        <label class="small mb-0">Tarih</label>
+                        <input type="date" name="Date" value="@(yeni.Date?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label class="small mb-0">Saat</label>
+                        <input type="time" name="Time" value="@(yeni.Time?.ToString(@"hh\:mm"))" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="small mb-0">Ders</label>
+                        <select name="ClassType" class="form-control form-control-sm">
+                            @foreach (var t in Etiket.DersTurleri)
+                            {
+                                <option value="@t">@Etiket.Ders(t)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="small mb-0">Eğitmen</label>
+                        <select name="InstructorId" class="form-control form-control-sm">
+                            <option value="">-</option>
+                            @foreach (var i in Model.Instructors)
+                            {
+                                <option value="@i.id">@i.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label class="small mb-0">Kişi</label>
+                        <input type="number" name="Capacity" value="@yeni.Capacity" min="1" max="50" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label class="small mb-0">Dakika</label>
+                        <input type="number" name="DurationMinutes" value="@yeni.DurationMinutes" min="10" max="240" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label class="small mb-0" title="Her hafta aynı gün ve saatte tekrarlansın">Kaç hafta</label>
+                        <input type="number" name="Weeks" value="1" min="1" max="52" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <button class="btn btn-sm btn-danger btn-block" type="submit">Ekle</button>
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="Note" maxlength="500" class="form-control form-control-sm" placeholder="Not (isteğe bağlı)" />
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @for (var g = 0; g < 7; g++)
+        {
+            var gun = hafta.AddDays(g);
+            var dersler = Model.Sessions.Where(x => x.Session.StartTime.Date == gun).ToList();
+            <div class="card @(gun == bugun ? "card-outline card-danger" : "")">
+                <div class="card-header py-2">
+                    <h3 class="card-title">@Etiket.Gun(gun) @if (gun == bugun) { <span class="badge badge-danger ml-1">Bugün</span> }</h3>
+                    <span class="float-right text-muted small">@dersler.Count(x => !x.Session.IsCancelled) ders</span>
+                </div>
+                @if (dersler.Count > 0)
+                {
+                    <div class="card-body p-2">
+                        <div class="row">
+                            @foreach (var d in dersler)
+                            {
+                                var s = d.Session;
+                                <div class="col-xl-4 col-md-6 mb-2">
+                                    <div class="border rounded p-2 h-100 @(s.IsCancelled ? "bg-light text-muted" : "")">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <strong>@s.StartTime.ToString("HH:mm")</strong> <small>(@s.DurationMinutes dk)</small>
+                                                <div>@Etiket.Ders(s.ClassType)@if (s.Instructor != null) { <small> &middot; @s.Instructor.FullName</small> }</div>
+                                            </div>
+                                            <div class="text-right">
+                                                @if (s.IsCancelled)
+                                                {
+                                                    <span class="badge badge-secondary">İptal</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge @(d.IsFull ? "badge-danger" : "badge-success")">@d.ActiveReservations.Count / @s.Capacity</span>
+                                                }
+                                            </div>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(s.Note)) { <small class="d-block text-muted">@s.Note</small> }
+
+                                        @if (!s.IsCancelled)
+                                        {
+                                            <ul class="list-unstyled mt-2 mb-2">
+                                                @foreach (var r in d.ActiveReservations)
+                                                {
+                                                    <li class="border-top pt-1 mt-1">
+                                                        <a asp-controller="Customer" asp-action="Detail" asp-route-id="@r.CustomerId">@(r.Customer?.FullName)</a>
+                                                        <span class="badge badge-@Etiket.DurumRenk(r.Status)">@Etiket.Durum(r.Status)</span>
+                                                        @if (r.CustomerPackageId == null) { <small class="text-muted">paketsiz</small> }
+                                                        <partial name="_RezervasyonIslem" model="r" view-data="ViewData" />
+                                                    </li>
+                                                }
+                                            </ul>
+                                            if (!d.IsFull && Model.Customers.Any(m => d.ActiveReservations.All(r => r.CustomerId != m.id)))
+                                            {
+                                                <form method="post" asp-action="Book" asp-route-id="@s.id" class="form-inline">
+                                                    <input type="hidden" name="returnUrl" value="@ViewData["donus"]" />
+                                                    <select name="customerId" class="form-control form-control-sm mr-1 mb-1" style="max-width:180px">
+                                                        <option value="0">Müşteri seç...</option>
+                                                        @foreach (var c in Model.Customers.Where(m => d.ActiveReservations.All(r => r.CustomerId != m.id)))
+                                                        {
+                                                            <option value="@c.id">@c.FullName</option>
+                                                        }
+                                                    </select>
+                                                    <div class="form-check mr-1 mb-1" title="Paketten düşmeyen kayıt (örn. tanışma dersi)">
+                                                        <input class="form-check-input" type="checkbox" name="paketsiz" value="true" id="pk-@s.id" />
+                                                        <label class="form-check-label small" for="pk-@s.id">paketsiz</label>
+                                                    </div>
+                                                    <button class="btn btn-xs btn-danger mb-1" type="submit">Kaydet</button>
+                                                </form>
+                                            }
+                                            <div class="mt-1">
+                                                <a class="btn btn-xs btn-outline-secondary" asp-action="Edit" asp-route-id="@s.id">Düzenle</a>
+                                                <form method="post" asp-action="CancelSession" asp-route-id="@s.id" class="d-inline" onsubmit="return confirm('Ders iptal edilsin mi? Kayıtlı kişilerin paketinden ders düşmez.');">
+                                                    <input type="hidden" name="returnUrl" value="@ViewData["donus"]" />
+                                                    <button class="btn btn-xs btn-outline-danger" type="submit">Dersi iptal et</button>
+                                                </form>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

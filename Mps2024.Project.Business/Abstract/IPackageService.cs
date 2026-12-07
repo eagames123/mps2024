@@ -27,5 +27,8 @@ namespace Mps2024.Project.Business.Abstract
         /// <summary>Bu ders türü ve tarih için kullanılabilecek, bitişi en yakın paketi bulur (yoksa null).</summary>
         CustomerPackageSummary? FindUsablePackage(int customerId, ClassType classType, DateTime lessonDate);
         int GetUsedLessons(int customerPackageId);
+
+        /// <summary>Takip listesi: geçerli paketlerden süresi `days` gün içinde bitecek ya da kalan dersi `maxRemaining` veya daha az olanlar.</summary>
+        List<CustomerPackageSummary> GetEndingSoon(int days, int maxRemaining);
     }
 }

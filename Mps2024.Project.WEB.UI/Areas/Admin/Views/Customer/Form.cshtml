@@ -1,0 +1,119 @@
+@model CustomerFormModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni müşteri" : "Müşteriyi düzenle";
+    var saglikAcik = yeni || Model.HasHealthConsent;
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <form method="post" asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? (int?)null : Model.Id)">
+            <div asp-validation-summary="All" class="text-danger mb-2"></div>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Kişisel bilgiler</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label asp-for="FullName">Ad soyad *</label>
+                                <input asp-for="FullName" class="form-control" maxlength="100" minlength="3" required />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Phone">Telefon *</label>
+                                <input asp-for="Phone" class="form-control" type="tel" maxlength="20" placeholder="05xx xxx xx xx" required />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Email">E-posta *</label>
+                                <input asp-for="Email" class="form-control" type="email" maxlength="150" required />
+                                <small class="text-muted">Üye girişinde tek kullanımlık kod bu adrese gönderilir.</small>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Address">Adres</label>
+                                <textarea asp-for="Address" class="form-control" rows="2" maxlength="300"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="AdminNote">Yönetici notu</label>
+                                <textarea asp-for="AdminNote" class="form-control" rows="2" maxlength="1000"></textarea>
+                                <small class="text-muted">Sağlık bilgisi buraya yazılmamalı; onun için aşağıdaki sağlık notu alanını kullanın.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">KVKK</h3></div>
+                        <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input asp-for="KvkkInformed" class="form-check-input" type="checkbox" required />
+                                <label asp-for="KvkkInformed" class="form-check-label">
+                                    Müşteriye <a href="/kvkk-aydinlatma-metni" target="_blank">KVKK Aydınlatma Metni</a> bildirildi *
+                                </label>
+                            </div>
+                            @if (yeni)
+                            {
+                                <hr />
+                                <div class="form-check mb-2">
+                                    <input asp-for="HealthConsentGiven" class="form-check-input" type="checkbox" id="saglik-riza" />
+                                    <label for="saglik-riza" class="form-check-label">
+                                        Sağlık verileri için <a href="/acik-riza-metni" target="_blank">Açık Rıza Metni</a>'ni onayladı
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="HealthConsentMethod">Rıza nasıl alındı</label>
+                                    <select asp-for="HealthConsentMethod" class="form-control" asp-items="@(new SelectList(Etiket.RizaYontemleri))"></select>
+                                </div>
+                                <small class="text-muted">Rıza işaretlenmezse boy, kilo ve sağlık notu kaydedilmez.</small>
+                            }
+                            else if (!Model.HasHealthConsent)
+                            {
+                                <p class="text-muted mb-0">Sağlık rızası yok. Rızayı müşteri sayfasındaki <strong>KVKK</strong> bölümünden kaydedebilirsiniz; ardından sağlık bilgileri girilebilir.</p>
+                            }
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">Sağlık bilgileri <small class="text-muted">(özel nitelikli veri)</small></h3></div>
+                        <div class="card-body">
+                            @if (saglikAcik)
+                            {
+                                <div class="form-row">
+                                    <div class="form-group col-6">
+                                        <label asp-for="HeightCm">Boy (cm)</label>
+                                        <input asp-for="HeightCm" class="form-control" type="number" min="50" max="250" />
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label asp-for="WeightKg">Kilo (kg)</label>
+                                        <input asp-for="WeightKg" class="form-control" inputmode="decimal" placeholder="örn. 62,5" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label asp-for="HealthNote">Sağlık notu</label>
+                                    <textarea asp-for="HealthNote" class="form-control" rows="4" maxlength="2000" placeholder="Rahatsızlıklar, ameliyat/sakatlık geçmişi, dikkat edilecek hareketler"></textarea>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0">Açık rıza olmadan sağlık bilgisi girilemez.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-muted small">* zorunlu alan. Aynı telefon veya e-postayla ikinci müşteri kaydedilemez.</p>
+            <button type="submit" class="btn btn-danger">Kaydet</button>
+            @if (yeni)
+            {
+                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            }
+            else
+            {
+                <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+            }
+        </form>
+    </div>
+</section>

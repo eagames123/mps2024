@@ -1,0 +1,52 @@
+@model List<StudioSetting>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Ayarlar";
+    // Evet/Hayır seçilen ayarlar
+    var evetHayir = new HashSet<string> { StudioSettingKeys.CustomerSelfBooking, StudioSettingKeys.CustomerSelfCancel };
+    var kimlik = new HashSet<string> { StudioSettingKeys.LegalTitle, StudioSettingKeys.LegalTaxInfo, StudioSettingKeys.LegalAddress, StudioSettingKeys.LegalPhone, StudioSettingKeys.LegalEmail };
+}
+<section class="content-header">
+    <div class="container-fluid"><h1>Ayarlar</h1></div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <form method="post" asp-action="Save" style="max-width:820px">
+            @foreach (var grup in new[] { (Baslik: "Dersler ve rezervasyon", Kimlik: false), (Baslik: "Veri sorumlusu (KVKK metinlerinde görünür)", Kimlik: true) })
+            {
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">@grup.Baslik</h3></div>
+                    <div class="card-body">
+                        @foreach (var a in Model.Where(x => kimlik.Contains(x.Key) == grup.Kimlik))
+                        {
+                            <div class="form-group">
+                                <label for="ayar-@a.Key">@(a.Description ?? a.Key)</label>
+                                @if (evetHayir.Contains(a.Key))
+                                {
+                                    <select id="ayar-@a.Key" name="degerler[@a.Key]" class="form-control">
+                                        <option value="true" selected="@(a.Value == "true")">Evet</option>
+                                        <option value="false" selected="@(a.Value != "true")">Hayır</option>
+                                    </select>
+                                }
+                                else if (a.Key == StudioSettingKeys.LegalAddress)
+                                {
+                                    <textarea id="ayar-@a.Key" name="degerler[@a.Key]" class="form-control" rows="2" maxlength="1000">@a.Value</textarea>
+                                }
+                                else
+                                {
+                                    <input id="ayar-@a.Key" name="degerler[@a.Key]" value="@a.Value" class="form-control" maxlength="1000" />
+                                }
+                            </div>
+                        }
+                        @if (grup.Kimlik)
+                        {
+                            <small class="text-muted">Bu bilgiler <a href="/kvkk-aydinlatma-metni" target="_blank">Aydınlatma Metni</a> ve <a href="/acik-riza-metni" target="_blank">Açık Rıza Metni</a> sayfalarında kullanılır.</small>
+                        }
+                    </div>
+                </div>
+            }
+            <button type="submit" class="btn btn-danger">Kaydet</button>
+        </form>
+    </div>
+</section>

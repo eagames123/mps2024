@@ -1,3 +1,15 @@
+@using Mps2024.Project.Business.Abstract
+@using Mps2024.Project.Entities.Entities.Concrete
+@inject IStudioSettingService Ayarlar
+@{
+    // Veri sorumlusu bilgileri panelden (Ayarlar) düzenlenir
+    var unvan = Ayarlar.Get(StudioSettingKeys.LegalTitle, "Marvel Pilates Studio");
+    var vergi = Ayarlar.Get(StudioSettingKeys.LegalTaxInfo, "");
+    var adres = Ayarlar.Get(StudioSettingKeys.LegalAddress, "");
+    var telefon = Ayarlar.Get(StudioSettingKeys.LegalPhone, "0216 325 97 00");
+    var eposta = Ayarlar.Get(StudioSettingKeys.LegalEmail, "info@marvelpilatesstudio.com");
+    var telLink = "tel:" + new string(telefon.Where(char.IsDigit).ToArray());
+}
 @{
     ViewData["Title"] = "KVKK Aydınlatma Metni";
     ViewData["Description"] = "Marvel Pilates Studio kişisel verilerin korunması ve işlenmesi hakkında aydınlatma metni.";
@@ -19,9 +31,10 @@
             <h2>1. Veri sorumlusu</h2>
             <p>
                 6698 sayılı Kişisel Verilerin Korunması Kanunu (&quot;KVKK&quot;) kapsamında veri sorumlusu
-                <strong>Marvel Pilates Studio</strong>'dur (&quot;Stüdyo&quot;).
-                Adres: Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul.
-                E-posta: <a href="mailto:info@marvelpilatesstudio.com">info@marvelpilatesstudio.com</a>, telefon: <a href="tel:02163259700">0216 325 97 00</a>.
+                <strong>@unvan</strong>'dur (&quot;Stüdyo&quot;).
+                @if (!string.IsNullOrWhiteSpace(vergi)) { <text>Vergi bilgisi: @vergi.</text> }
+                @if (!string.IsNullOrWhiteSpace(adres)) { <text>Adres: @adres.</text> }
+                E-posta: <a href="mailto:@eposta">@eposta</a>, telefon: <a href="@telLink">@telefon</a>.
             </p>
 
             <h2>2. Hangi kişisel verileri işliyoruz?</h2>
@@ -35,7 +48,7 @@
             <ul>
                 <li><strong>Kimlik ve iletişim:</strong> ad soyad, telefon, e-posta, adres.</li>
                 <li><strong>Üyelik ve ders bilgileri:</strong> aldığınız paketler, ders rezervasyonları, katılım ve iptal kayıtları, kalan ders sayısı.</li>
-                <li><strong>Hesap bilgileri:</strong> müşteri girişi için e-posta ve şifrelenmiş (geri çözülemeyen) şifre, giriş kayıtları.</li>
+                <li><strong>Hesap bilgileri:</strong> üye girişi için telefon/e-posta, e-postanıza gönderilen tek kullanımlık giriş kodlarının kayıtları (kodun kendisi saklanmaz) ve giriş kayıtları.</li>
                 <li><strong>Sağlık bilgileri (özel nitelikli kişisel veri):</strong> boy, kilo, sağlık durumunuz, rahatsızlıklarınız, ameliyat/sakatlık geçmişi gibi derslerin güvenle planlanması için paylaştığınız bilgiler. Bu bilgiler <strong>yalnızca açık rızanız</strong> ile işlenir; ayrıntılar <a asp-controller="Home" asp-action="AcikRiza">Açık Rıza Metni</a>'ndedir.</li>
             </ul>
 
@@ -59,9 +72,9 @@
             <ul>
                 <li><strong>Yurt içi:</strong> yasal zorunluluk hâlinde yetkili kamu kurum ve kuruluşlarına; muhasebe ve hukuk danışmanlarımıza, yalnızca gerektiği kadar.</li>
                 <li>
-                    <strong>Yurt dışı:</strong> web sitemiz ve veritabanımız Amerika Birleşik Devletleri'nde bulunan bir barındırma (hosting) firmasının
-                    sunucularında çalışır. Bu aktarım KVKK m.9'da öngörülen uygun güvencelere dayanılarak yapılır.
-                    İzin vermeniz hâlinde analitik çerezler ve Google Haritalar aracılığıyla Google'a (ABD) veri aktarılır.
+                    <strong>Hizmet sağlayıcılar:</strong> web sitemiz ve veritabanımız bir barındırma (hosting) firmasının sunucularında çalışır;
+                    giriş kodları e-posta hizmeti aracılığıyla gönderilir.
+                    İzin vermeniz hâlinde analitik çerezler ve Google Haritalar aracılığıyla Google'a veri aktarılır.
                     Site yazı tipi Google Fonts üzerinden yüklenir; bu sırada IP adresiniz Google'a iletilir.
                 </li>
                 <li>Sağlık bilgileriniz <strong>hiçbir üçüncü kişiyle paylaşılmaz</strong>; yalnızca stüdyo yöneticisi ve dersinizi veren eğitmen görebilir.</li>
@@ -93,7 +106,7 @@
             <h2>8. Nasıl başvurabilirsiniz?</h2>
             <p>
                 Başvurunuzu kimliğinizi doğrulayacak bilgilerle birlikte yazılı olarak stüdyo adresimize elden veya posta ile,
-                ya da <a href="mailto:info@marvelpilatesstudio.com">info@marvelpilatesstudio.com</a> adresine, sistemimizde kayıtlı e-posta adresinizden
+                ya da <a href="mailto:@eposta">@eposta</a> adresine, sistemimizde kayıtlı e-posta adresinizden
                 gönderebilirsiniz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.
             </p>
         </article>

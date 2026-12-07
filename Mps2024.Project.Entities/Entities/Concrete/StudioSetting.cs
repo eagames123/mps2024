@@ -22,5 +22,12 @@ namespace Mps2024.Project.Entities.Entities.Concrete
         public const string CustomerSelfCancel = "CustomerSelfCancel";
         /// <summary>Geçerli açık rıza metni sürümü.</summary>
         public const string HealthConsentVersion = "HealthConsentVersion";
+
+        // --- Veri sorumlusu / stüdyo kimliği (KVKK metinlerinde ve sitede gösterilir; panelden düzenlenir) ---
+        public const string LegalTitle = "LegalTitle";
+        public const string LegalTaxInfo = "LegalTaxInfo";
+        public const string LegalAddress = "LegalAddress";
+        public const string LegalPhone = "LegalPhone";
+        public const string LegalEmail = "LegalEmail";
     }
 }

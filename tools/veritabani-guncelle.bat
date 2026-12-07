@@ -1,10 +1,12 @@
 @echo off
 chcp 65001 >nul
-rem Marvel Pilates Studio - veritabanı güncelleme (6. adım: pilates tabloları)
-rem 1) derler  2) migration yoksa oluşturur  3) local veritabanına uygular. Çıktı: tools\veritabani.log
-setlocal
+rem Marvel Pilates Studio - veritabanı güncelleme
+rem 1) derler  2) modelde değişiklik varsa yeni migration oluşturur  3) local veritabanına uygular
+rem Çıktı: tools\veritabani.log
+setlocal EnableDelayedExpansion
 set ROOT=%~dp0..
 set LOG=%~dp0veritabani.log
+set EF=dotnet ef --project "%ROOT%\Mps2024.Project.DataAccess" --startup-project .
 cd /d "%ROOT%\Mps2024.Project.WEB.UI"
 
 echo === %date% %time% === > "%LOG%"
@@ -14,17 +16,19 @@ dotnet tool restore >> "%LOG%" 2>&1 || goto hata
 echo [2/4] Proje derleniyor...
 dotnet build "%ROOT%\Mps2024.sln" -v q -nologo >> "%LOG%" 2>&1 || goto hata
 
-echo [3/4] Migration kontrol ediliyor...
-dir /b "%ROOT%\Mps2024.Project.DataAccess\Migrations\*_PilatesTablolari.cs" >nul 2>&1
+echo [3/4] Tablolarda değişiklik var mı bakılıyor...
+%EF% migrations has-pending-model-changes --no-build >> "%LOG%" 2>&1
 if errorlevel 1 (
-    dotnet ef migrations add PilatesTablolari --project "%ROOT%\Mps2024.Project.DataAccess" --startup-project . >> "%LOG%" 2>&1 || goto hata
-    echo       PilatesTablolari migration'ı oluşturuldu.
+    for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMddHHmm"') do set ZAMAN=%%t
+    %EF% migrations add Guncelleme_!ZAMAN! --no-build >> "%LOG%" 2>&1 || goto hata
+    echo       Yeni migration oluşturuldu.
+    dotnet build "%ROOT%\Mps2024.sln" -v q -nologo >> "%LOG%" 2>&1 || goto hata
 ) else (
-    echo       PilatesTablolari zaten var, atlandı.
+    echo       Değişiklik yok.
 )
 
 echo [4/4] Veritabanı güncelleniyor...
-dotnet ef database update --project "%ROOT%\Mps2024.Project.DataAccess" --startup-project . >> "%LOG%" 2>&1 || goto hata
+%EF% database update --no-build >> "%LOG%" 2>&1 || goto hata
 
 echo.
 echo Tamamlandı. Ayrıntılar: tools\veritabani.log

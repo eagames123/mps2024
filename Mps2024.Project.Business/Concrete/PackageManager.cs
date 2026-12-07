@@ -153,6 +153,28 @@ namespace Mps2024.Project.Business.Concrete
             return _reservationDal.GetAllQeuryable().Count(r => r.CustomerPackageId == customerPackageId && r.DeductsLesson);
         }
 
+        public List<CustomerPackageSummary> GetEndingSoon(int days, int maxRemaining)
+        {
+            var today = StudioClock.Today;
+            var packages = _packageDal.GetAllQeuryable()
+                .Where(x => !x.IsCancelled && x.EndDate >= today && x.StartDate <= today)
+                .ToList();
+            var used = UsedCounts(packages.Select(p => p.id).ToList());
+            var customerIds = packages.Select(p => p.CustomerId).Distinct().ToList();
+            var customers = _customerDal.GetAllQeuryable()
+                .Where(c => customerIds.Contains(c.id))
+                .ToDictionary(c => c.id);
+            return packages
+                .Select(p =>
+                {
+                    p.Customer = customers.TryGetValue(p.CustomerId, out var c) ? c : null;
+                    return new CustomerPackageSummary { Package = p, UsedLessons = used.TryGetValue(p.id, out var u) ? u : 0 };
+                })
+                .Where(s => s.Package.EndDate <= today.AddDays(days) || s.RemainingLessons <= maxRemaining)
+                .OrderBy(s => s.Package.EndDate)
+                .ToList();
+        }
+
         private Dictionary<int, int> UsedCounts(List<int> packageIds)
         {
             if (packageIds.Count == 0) return new Dictionary<int, int>();

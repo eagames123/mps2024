@@ -1,0 +1,97 @@
+@model PackageDefinitionFormModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Paketler";
+    var liste = ViewBag.List as List<PackageDefinition> ?? new List<PackageDefinition>();
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <h1>Paketler <small class="text-muted">satılan paket türleri</small></h1>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-body p-0 table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Ad</th><th>Ders türü</th><th>Ders</th><th>Geçerlilik</th><th>Fiyat</th><th>Durum</th><th></th></tr></thead>
+                            <tbody>
+                                @if (liste.Count == 0)
+                                {
+                                    <tr><td colspan="7" class="text-muted">Henüz paket yok. Sağdaki formdan ekleyin (örn. "8 Ders Aletli Pilates", 8 ders, 60 gün).</td></tr>
+                                }
+                                @foreach (var d in liste)
+                                {
+                                    <tr class="@(d.IsActive ? "" : "text-muted")">
+                                        <td>@d.Name</td>
+                                        <td>@Etiket.Ders(d.ClassType)</td>
+                                        <td>@d.LessonCount</td>
+                                        <td>@d.ValidityDays gün</td>
+                                        <td>@Etiket.Para(d.Price)</td>
+                                        <td>@(d.IsActive ? "Satışta" : "Satışta değil")</td>
+                                        <td><a class="btn btn-xs btn-outline-secondary" asp-action="Index" asp-route-id="@d.id">Düzenle</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="text-muted small">Fiyatlar yalnızca panelde görünür; sitede gösterilmez. Paket değiştirmek daha önce satılmış paketleri etkilemez.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="card card-outline card-danger">
+                    <div class="card-header"><h3 class="card-title">@(Model.Id > 0 ? "Paketi düzenle" : "Yeni paket")</h3></div>
+                    <div class="card-body">
+                        <form method="post" asp-action="Save">
+                            <input type="hidden" asp-for="Id" />
+                            <div asp-validation-summary="All" class="text-danger small"></div>
+                            <div class="form-group">
+                                <label asp-for="Name">Paket adı</label>
+                                <input asp-for="Name" class="form-control" maxlength="100" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="ClassType">Ders türü</label>
+                                <select asp-for="ClassType" class="form-control">
+                                    <option value="">Tüm dersler</option>
+                                    @foreach (var t in Etiket.DersTurleri)
+                                    {
+                                        <option value="@t">@Etiket.Ders(t)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-6">
+                                    <label asp-for="LessonCount">Ders sayısı</label>
+                                    <input asp-for="LessonCount" class="form-control" type="number" min="1" max="500" />
+                                </div>
+                                <div class="form-group col-6">
+                                    <label asp-for="ValidityDays">Geçerlilik (gün)</label>
+                                    <input asp-for="ValidityDays" class="form-control" type="number" min="1" max="1000" />
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-6">
+                                    <label asp-for="Price">Fiyat (₺)</label>
+                                    <input asp-for="Price" class="form-control" inputmode="decimal" />
+                                </div>
+                                <div class="form-group col-6">
+                                    <label asp-for="SortOrder">Sıra</label>
+                                    <input asp-for="SortOrder" class="form-control" type="number" />
+                                </div>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsActive" class="form-check-label">Satışta</label>
+                            </div>
+                            <button class="btn btn-danger" type="submit">Kaydet</button>
+                            @if (Model.Id > 0) { <a class="btn btn-link" asp-action="Index">Yeni paket</a> }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

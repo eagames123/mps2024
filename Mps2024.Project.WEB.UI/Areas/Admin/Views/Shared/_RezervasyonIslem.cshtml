@@ -1,0 +1,57 @@
+@model Reservation
+@{
+    // Yoklama / iptal / paketten düşme düğmeleri. Dönüş adresi ViewData["donus"] ile gelir.
+    var donus = ViewData["donus"] as string ?? "";
+}
+<div class="d-flex flex-wrap" style="gap:4px">
+    @if (Model.Status != ReservationStatus.Cancelled)
+    {
+        if (Model.Status != ReservationStatus.Attended)
+        {
+            <form method="post" asp-area="Admin" asp-controller="Schedule" asp-action="Attendance" asp-route-id="@Model.id" class="d-inline">
+                <input type="hidden" name="durum" value="@ReservationStatus.Attended" /><input type="hidden" name="returnUrl" value="@donus" />
+                <button class="btn btn-xs btn-success" type="submit" title="Derse geldi">Geldi</button>
+            </form>
+        }
+        if (Model.Status != ReservationStatus.NoShow)
+        {
+            <form method="post" asp-area="Admin" asp-controller="Schedule" asp-action="Attendance" asp-route-id="@Model.id" class="d-inline">
+                <input type="hidden" name="durum" value="@ReservationStatus.NoShow" /><input type="hidden" name="returnUrl" value="@donus" />
+                <button class="btn btn-xs btn-warning" type="submit" title="Haber vermeden gelmedi (paketten düşer)">Gelmedi</button>
+            </form>
+        }
+        if (Model.Status != ReservationStatus.Reserved)
+        {
+            <form method="post" asp-area="Admin" asp-controller="Schedule" asp-action="Attendance" asp-route-id="@Model.id" class="d-inline">
+                <input type="hidden" name="durum" value="@ReservationStatus.Reserved" /><input type="hidden" name="returnUrl" value="@donus" />
+                <button class="btn btn-xs btn-outline-secondary" type="submit" title="Yoklamayı geri al">Geri al</button>
+            </form>
+        }
+        <form method="post" asp-area="Admin" asp-controller="Schedule" asp-action="CancelReservation" asp-route-id="@Model.id" class="d-inline">
+            <input type="hidden" name="returnUrl" value="@donus" />
+            @if (Model.CustomerPackageId != null)
+            {
+                <button class="btn btn-xs btn-outline-danger" type="submit" name="dussun" value="false" title="İptal et, ders pakete geri eklensin">İptal (düşmesin)</button>
+                <button class="btn btn-xs btn-danger" type="submit" name="dussun" value="true" title="İptal et ama ders paketten düşsün">İptal (düşsün)</button>
+            }
+            else
+            {
+                <button class="btn btn-xs btn-outline-danger" type="submit" name="dussun" value="false">İptal</button>
+            }
+        </form>
+    }
+    else if (Model.CustomerPackageId != null)
+    {
+        <form method="post" asp-area="Admin" asp-controller="Schedule" asp-action="SetDeducts" asp-route-id="@Model.id" class="d-inline">
+            <input type="hidden" name="returnUrl" value="@donus" />
+            @if (Model.DeductsLesson)
+            {
+                <button class="btn btn-xs btn-outline-secondary" type="submit" name="dussun" value="false">Pakete geri ekle</button>
+            }
+            else
+            {
+                <button class="btn btn-xs btn-outline-danger" type="submit" name="dussun" value="true">Paketten düşür</button>
+            }
+        </form>
+    }
+</div>

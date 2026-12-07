@@ -53,6 +53,11 @@ builder.Services.AddScoped<IPackageService, PackageManager>();
 builder.Services.AddScoped<IClassSessionService, ClassSessionManager>();
 builder.Services.AddScoped<IReservationService, ReservationManager>();
 
+// Üye girişi (şifresiz, e-postaya kod)
+builder.Services.AddScoped<ILoginCodeDal, EfLoginCodeDal>();
+builder.Services.AddScoped<ICustomerLoginService, CustomerLoginManager>();
+builder.Services.AddScoped<LoginCodeMailSender>();
+
 // E-posta (SMTP) ayarları: appsettings.json "Smtp" bölümü; şifre User Secrets / Production ayarında
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddScoped<ContactMailSender>();
@@ -61,6 +66,15 @@ builder.Services.AddScoped<ContactMailSender>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimitPolicies.MemberLogin, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
     options.AddPolicy(RateLimitPolicies.ContactForm, httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",

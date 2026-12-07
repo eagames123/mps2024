@@ -1,0 +1,56 @@
+@model List<Customer>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Müşteriler";
+    var q = ViewBag.Q as string;
+    var pasif = ViewBag.Pasif is true;
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1>Müşteriler</h1>
+            <a class="btn btn-danger" asp-action="Create"><i class="fas fa-plus"></i> Yeni müşteri</a>
+        </div>
+    </div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <partial name="_PanelMesaj" />
+        <div class="card">
+            <div class="card-header">
+                <form method="get" asp-action="Index" class="form-inline">
+                    <input type="search" name="q" value="@q" class="form-control mr-2 mb-2" placeholder="Ad, telefon veya e-posta" />
+                    <div class="form-check mr-3 mb-2">
+                        <input class="form-check-input" type="checkbox" name="pasif" value="true" id="pasif" @(pasif ? "checked" : "") />
+                        <label class="form-check-label" for="pasif">Pasifleri de göster</label>
+                    </div>
+                    <button class="btn btn-secondary mb-2" type="submit">Ara</button>
+                </form>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>Ad soyad</th><th>Telefon</th><th>E-posta</th><th>Sağlık rızası</th><th>Durum</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr><td colspan="6" class="text-muted">Kayıt bulunamadı.</td></tr>
+                        }
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td><a asp-action="Detail" asp-route-id="@c.id">@c.FullName</a></td>
+                                <td><a href="tel:@c.Phone">@Mps2024.Project.Business.PhoneNumber.Format(c.Phone)</a></td>
+                                <td>@c.Email</td>
+                                <td>@(c.HealthConsentGiven ? "Var" : "Yok")</td>
+                                <td>@if (c.IsActive) { <span class="badge badge-success">Aktif</span> } else { <span class="badge badge-secondary">Pasif</span> }</td>
+                                <td class="text-right"><a class="btn btn-sm btn-outline-secondary" asp-action="Detail" asp-route-id="@c.id">Aç</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

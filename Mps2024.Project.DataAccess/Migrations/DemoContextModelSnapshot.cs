@@ -306,6 +306,9 @@ namespace Mps2024.Project.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("KvkkAydinlatmaOkundu")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -406,7 +409,12 @@ namespace Mps2024.Project.DataAccess.Migrations
                         .IsUnique()
                         .HasFilter("[AppUserId] IS NOT NULL");
 
-                    b.HasIndex("Phone");
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasFilter("[Email] IS NOT NULL");
+
+                    b.HasIndex("Phone")
+                        .IsUnique();
 
                     b.ToTable("Customers");
                 });
@@ -498,6 +506,53 @@ namespace Mps2024.Project.DataAccess.Migrations
                         .HasFilter("[AppUserId] IS NOT NULL");
 
                     b.ToTable("Instructors");
+                });
+
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.LoginCode", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RequestIp")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("CustomerId", "CreatedAt");
+
+                    b.ToTable("LoginCodes");
                 });
 
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.PackageDefinition", b =>
@@ -650,6 +705,41 @@ namespace Mps2024.Project.DataAccess.Migrations
                             Description = "Geçerli açık rıza metni sürümü",
                             Key = "HealthConsentVersion",
                             Value = "1"
+                        },
+                        new
+                        {
+                            id = 6,
+                            Description = "Veri sorumlusu unvanı (şahıs adı veya şirket unvanı)",
+                            Key = "LegalTitle",
+                            Value = "Marvel Pilates Studio"
+                        },
+                        new
+                        {
+                            id = 7,
+                            Description = "Vergi dairesi ve numarası (boşsa gösterilmez)",
+                            Key = "LegalTaxInfo",
+                            Value = ""
+                        },
+                        new
+                        {
+                            id = 8,
+                            Description = "Resmi adres",
+                            Key = "LegalAddress",
+                            Value = "Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul"
+                        },
+                        new
+                        {
+                            id = 9,
+                            Description = "Telefon",
+                            Key = "LegalPhone",
+                            Value = "0216 325 97 00"
+                        },
+                        new
+                        {
+                            id = 10,
+                            Description = "KVKK başvuruları için e-posta",
+                            Key = "LegalEmail",
+                            Value = "info@marvelpilatesstudio.com"
                         });
                 });
 
@@ -750,6 +840,17 @@ namespace Mps2024.Project.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("AppUser");
+                });
+
+            modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.LoginCode", b =>
+                {
+                    b.HasOne("Mps2024.Project.Entities.Entities.Concrete.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.Reservation", b =>

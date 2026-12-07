@@ -55,6 +55,7 @@ namespace Mps2024.Project.WEB.UI.Controllers
                 Message = model.Message.Trim(),
                 SendingMailAddress = model.Email.Trim(),
                 CaptchaCode = model.CaptchaCode.Trim(),
+                KvkkAydinlatmaOkundu = model.AydinlatmaOkundu,
                 CreateDate = $"{now.ToLongDateString()} - {now.ToLongTimeString()}",
                 // Ziyaretçinin IP'si (önceden jsonip.com'a soruluyordu; o, sunucunun kendi IP'sini veriyordu)
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty

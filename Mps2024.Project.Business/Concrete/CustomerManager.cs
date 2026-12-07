@@ -23,7 +23,11 @@ namespace Mps2024.Project.Business.Concrete
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var s = search.Trim();
-                q = q.Where(x => x.FullName.Contains(s) || x.Phone.Contains(s) || (x.Email != null && x.Email.Contains(s)));
+                // Telefon rakamsız da saklanır; "0555 123" gibi aramada yalnız rakamlara bakılır
+                var digits = new string(s.Where(char.IsDigit).ToArray());
+                q = q.Where(x => x.FullName.Contains(s) || x.Phone.Contains(s)
+                                 || (digits.Length >= 3 && x.Phone.Contains(digits))
+                                 || (x.Email != null && x.Email.Contains(s)));
             }
             return await Task.FromResult(q.OrderBy(x => x.FullName).ToList());
         }
@@ -37,10 +41,10 @@ namespace Mps2024.Project.Business.Concrete
 
         public OperationResult Add(Customer customer)
         {
-            var hata = Validate(customer);
+            Normalize(customer);
+            var hata = Validate(customer, 0);
             if (hata != null) return OperationResult.Fail(hata);
 
-            Normalize(customer);
             var now = StudioClock.Now;
             customer.id = 0;
             customer.CreatedAt = now;
@@ -68,9 +72,9 @@ namespace Mps2024.Project.Business.Concrete
             var existing = _dal.GetById(x => x.id == customer.id);
             if (existing == null) return OperationResult.Fail("Müşteri bulunamadı.");
 
-            var hata = Validate(customer);
-            if (hata != null) return OperationResult.Fail(hata);
             Normalize(customer);
+            var hata = Validate(customer, existing.id);
+            if (hata != null) return OperationResult.Fail(hata);
 
             existing.FullName = customer.FullName;
             existing.Phone = customer.Phone;
@@ -158,20 +162,29 @@ namespace Mps2024.Project.Business.Concrete
 
         private static void Normalize(Customer c)
         {
-            c.FullName = c.FullName.Trim();
-            c.Phone = c.Phone.Trim();
-            c.Email = string.IsNullOrWhiteSpace(c.Email) ? null : c.Email.Trim();
+            c.FullName = (c.FullName ?? string.Empty).Trim();
+            c.Phone = PhoneNumber.Normalize(c.Phone) ?? (c.Phone ?? string.Empty).Trim();
+            c.Email = string.IsNullOrWhiteSpace(c.Email) ? null : c.Email.Trim().ToLowerInvariant();
             c.Address = string.IsNullOrWhiteSpace(c.Address) ? null : c.Address.Trim();
             c.HealthNote = string.IsNullOrWhiteSpace(c.HealthNote) ? null : c.HealthNote.Trim();
             c.AdminNote = string.IsNullOrWhiteSpace(c.AdminNote) ? null : c.AdminNote.Trim();
         }
 
-        private static string? Validate(Customer c)
+        /// <summary>Zorunlu alanlar ve aynı telefon/e-postayla başka müşteri olmaması. Normalize'dan sonra çağrılır.</summary>
+        private string? Validate(Customer c, int currentId)
         {
-            if (string.IsNullOrWhiteSpace(c.FullName)) return "Ad soyad boş olamaz.";
-            if (string.IsNullOrWhiteSpace(c.Phone)) return "Telefon boş olamaz.";
+            if (c.FullName.Length < 3) return "Ad soyad en az 3 karakter olmalı.";
+            if (string.IsNullOrWhiteSpace(c.Phone)) return "Telefon zorunlu.";
+            if (PhoneNumber.Normalize(c.Phone) == null) return "Telefonu 05xx xxx xx xx biçiminde yazın.";
+            if (string.IsNullOrWhiteSpace(c.Email)) return "E-posta zorunlu (üye girişi kodu e-postaya gönderilir).";
+            if (!System.Net.Mail.MailAddress.TryCreate(c.Email, out _) || !c.Email.Contains('.')) return "Geçerli bir e-posta adresi yazın.";
             if (c.HeightCm is < 50 or > 250) return "Boy 50 ile 250 cm arasında olmalı.";
             if (c.WeightKg is < 20m or > 300m) return "Kilo 20 ile 300 kg arasında olmalı.";
+
+            var ayniTelefon = _dal.GetAllQeuryable().Where(x => x.Phone == c.Phone && x.id != currentId).Select(x => x.FullName).FirstOrDefault();
+            if (ayniTelefon != null) return $"Bu telefon numarası başka bir müşteride kayıtlı: {ayniTelefon}.";
+            var ayniEposta = _dal.GetAllQeuryable().Where(x => x.Email == c.Email && x.id != currentId).Select(x => x.FullName).FirstOrDefault();
+            if (ayniEposta != null) return $"Bu e-posta adresi başka bir müşteride kayıtlı: {ayniEposta}.";
             return null;
         }
     }
