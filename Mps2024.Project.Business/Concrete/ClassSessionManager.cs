@@ -1,4 +1,4 @@
-using Mps2024.Project.Business.Abstract;
+﻿using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -114,9 +114,10 @@ namespace Mps2024.Project.Business.Concrete
                 r.CancelledAt = now;
                 r.CancelledBy = "Yönetici";
                 r.Note = string.IsNullOrWhiteSpace(r.Note) ? "Ders stüdyo tarafından iptal edildi." : r.Note;
-                _reservationDal.Update(r);
+                // Burada kaydedilmez: GetById izlenen (tracked) kayıt döndürür; aşağıdaki tek SaveChanges hepsini birlikte yazar
             }
 
+            // Ders ve tüm rezervasyonlar aynı DbContext'te: tek SaveChanges = tek veritabanı işlemi (yarım iptal kalmaz)
             s.IsCancelled = true;
             _sessionDal.Update(s);
             return OperationResult.Ok(ids.Count == 0
