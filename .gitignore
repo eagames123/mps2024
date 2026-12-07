@@ -1,0 +1,20 @@
+## Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.log
+publish/
+
+## Canlı ortam ayarları ve sırlar: asla repoya girmez
+appsettings.Production.json
+appsettings.Local.json
+secrets.json
+*.pfx
+
+## Kurulum betiği çıktıları
+tools/*.log
+
+## Claude yerel ayarları
+.claude/settings.local.json

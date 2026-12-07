@@ -2,11 +2,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Entities.Entities.Concrete;
+using Mps2024.Project.WEB.UI.Data;
 
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
-    //[AllowAnonymous]
-    [Authorize]
+    [Authorize(Roles = AppRoles.Admin)]
     [Area("Admin")]
     public class DefaultController : Controller
     {
@@ -24,14 +24,18 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         [Route("cikis-yap")]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Default");
         }
+
+        // Rolü olmayan, giriş yapmış kullanıcı buraya düşer; sonsuz yönlendirme olmasın diye açık
+        [AllowAnonymous]
         [Route("yetki-kontrol")]
-        public async Task<IActionResult> AccessDenied(string ReturnUrl)
+        public IActionResult AccessDenied(string ReturnUrl)
         {
             ViewBag.message = "Erişmek istediğiniz sayfaya yetkiniz bulunmamaktadır.";
             return View();

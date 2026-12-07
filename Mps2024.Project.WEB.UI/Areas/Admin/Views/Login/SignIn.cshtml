@@ -8,7 +8,7 @@
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,25 +67,35 @@
                     </div>
                 </form> *@
                 
-                <form class="user"  method="post">
-                    <div class="form-group">
+                <form asp-area="Admin" asp-controller="Login" asp-action="SignIn" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
-                        <input type="text" class="form-control form-control-user" id="exampleInputEmail" placeholder="Kullanıcı Adı" name="Email" />
+                    <div class="input-group mb-1">
+                        <input asp-for="Email" type="email" class="form-control" placeholder="E-posta" autocomplete="username" autofocus />
+                        <div class="input-group-append">
+                            <div class="input-group-text"><span class="fas fa-envelope"></span></div>
+                        </div>
                     </div>
-                    <div class="form-group">
+                    <span asp-validation-for="Email" class="text-danger small d-block mb-2"></span>
 
-                        <input type="password" class="form-control form-control-user" id="exampleInputPassword" placeholder="Şifre" name="Password" />
+                    <div class="input-group mb-1">
+                        <input asp-for="Password" class="form-control" placeholder="Şifre" autocomplete="current-password" />
+                        <div class="input-group-append">
+                            <div class="input-group-text"><span class="fas fa-lock"></span></div>
+                        </div>
                     </div>
-                   
+                    <span asp-validation-for="Password" class="text-danger small d-block mb-2"></span>
 
-                    <input type="submit" class="btn btn-primary btn-user btn-block" value="Giriş Yap" />
+                    <div class="icheck-primary mb-3">
+                        <input asp-for="RememberMe" />
+                        <label asp-for="RememberMe">Beni hatırla</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
                 </form>
-                
+
                 <br/>
 
-                <p><a class="btn btn-block btn-danger" asp-area="Admin" asp-controller="Login" asp-action="SignUp">Kayıt Ol</a></p>
-               
-                
                 <p> <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-block btn-warning">Site Ön yüzüne Gitmek İçin Tıklayınız</a>  </p>
                 
                 <p class="text-muted text-center"> <small>marvelpilatesstudio.com @DateTime.Now</small> </p>

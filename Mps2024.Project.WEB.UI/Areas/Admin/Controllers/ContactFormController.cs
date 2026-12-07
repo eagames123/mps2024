@@ -2,11 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
+using Mps2024.Project.WEB.UI.Data;
 
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
-    //[AllowAnonymous]
-    [Authorize]
+    [Authorize(Roles = AppRoles.Admin)]
     [Area("Admin")]
     public class ContactFormController : Controller
     {
@@ -43,6 +43,7 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 
         [Route("iletisim-formu-sil")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult DeleteForm(ContactForm contactForm)
         {
             int result = _contactFormService.Delete(contactForm);

@@ -1,16 +1,19 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.WEB.UI.Areas.Admin.Models;
 
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
-    //[AllowAnonymous]
+    // Herkese açık kayıt (kayit-ol) kapatıldı. Yeni kullanıcıyı ileride yönetici panelden ekleyecek.
+    [AllowAnonymous]
     [Area("Admin")]
     public class LoginController : Controller
     {
-        private readonly SignInManager<AppUser> _signInManager;
+        private const string WrongCredentialsMessage = "E-posta veya şifre yanlış.";
 
+        private readonly SignInManager<AppUser> _signInManager;
         private readonly UserManager<AppUser> _userManager;
 
         public LoginController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager)
@@ -19,107 +22,66 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
             _userManager = userManager;
         }
 
-        //[Route("login")]
         public IActionResult Index()
         {
             return RedirectToAction("SignIn");
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Index(UserLoginViewModel userSignInViewModel)
-        {
-            if (ModelState.IsValid)
-            {
-                var result = await _signInManager.PasswordSignInAsync(userSignInViewModel.Email, userSignInViewModel.Password, false, true);
-
-                if (result.Succeeded)
-                {
-                    return RedirectToAction("Index", "Default", new { area = "Admin" });
-                }
-                else
-                {
-                    return RedirectToAction("Index", "Login", new { area = "Admin" });
-                }
-            }
-            return View();
-        }
-
-        [Route("kayit-ol")]
-        [HttpGet]
-        public IActionResult SignUp()
-        {
-            return View();
-        }
-
-        [Route("kayit-ol")]
-        [HttpPost]
-        public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
-        {
-            AppUser appUser = new AppUser()
-            {
-                Name = userRegisterViewModel.Name,
-                Surname = userRegisterViewModel.Surname,
-                Email = userRegisterViewModel.Mail,
-                UserName = userRegisterViewModel.Username,
-                Gender = "Male",
-                ImageUrl = "/erkansalihoglu.png"
-            };
-            if (userRegisterViewModel.Password == userRegisterViewModel.ConfirmPassword)
-            {
-                var result = await _userManager.CreateAsync(appUser, userRegisterViewModel.Password);
-
-                if (result.Succeeded)
-                {
-                    return RedirectToAction("SignIn");
-                }
-                else
-                {
-                    foreach (var item in result.Errors)
-                    {
-                        ModelState.AddModelError("", item.Description);
-                    }
-                }
-            }
-            return View();
-        }
-
         [Route("giris-yap")]
         [HttpGet]
-        public IActionResult SignIn()
+        public IActionResult SignIn(string? returnUrl = null)
         {
-            return View();
+            ViewData["ReturnUrl"] = returnUrl;
+            return View(new UserLoginViewModel());
         }
 
         [Route("giris-yap")]
         [HttpPost]
-        public async Task<IActionResult> SignIn(UserLoginViewModel userLoginViewModel)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SignIn(UserLoginViewModel model, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
 
             if (!ModelState.IsValid)
             {
-                return View();
+                return View(model);
             }
 
-            var hasUser = await _userManager.FindByEmailAsync(userLoginViewModel.Email);
-
-            if (hasUser == null)
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Email veya Şifre Yanlış");
-                return View();
+                // Kullanıcının var olup olmadığını belli etmemek için aynı mesaj
+                ModelState.AddModelError(string.Empty, WrongCredentialsMessage);
+                return View(model);
             }
 
-            var result = await _signInManager.PasswordSignInAsync(hasUser, userLoginViewModel.Password, true, true);
+            var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
 
             if (result.Succeeded)
             {
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                {
+                    return LocalRedirect(returnUrl);
+                }
+
                 TempData["Add"] = "True";
                 return RedirectToAction("Index", "Default");
             }
 
-            return View();
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Çok sayıda hatalı deneme yapıldı. Hesap geçici olarak kilitlendi, birkaç dakika sonra tekrar deneyin.");
+            }
+            else if (result.IsNotAllowed)
+            {
+                ModelState.AddModelError(string.Empty, "Bu hesapla giriş yapılmasına izin verilmiyor. Yöneticiyle iletişime geçin.");
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, WrongCredentialsMessage);
+            }
+
+            return View(model);
         }
-
-
-
     }
 }

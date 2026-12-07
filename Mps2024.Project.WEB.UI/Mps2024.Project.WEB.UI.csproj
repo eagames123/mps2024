@@ -6,6 +6,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+		<UserSecretsId>mps2024-webui-6560500c-1bc7-4212-8e98-c1eb73c90dad</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>
