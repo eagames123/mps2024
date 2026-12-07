@@ -1,122 +1,100 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using System.Net.Mail;
-using System.Net;
-using System.Text;
-using Microsoft.Security.Application;
-using Mps2024.Project.WEB.UI.Models;
-using Mps2024.Project.Entities.Entities.Concrete;
+﻿using System.Text;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Mps2024.Project.Business.Abstract;
+using Mps2024.Project.Entities.Entities.Concrete;
+using Mps2024.Project.WEB.UI.Models;
+using Mps2024.Project.WEB.UI.Services;
 
 namespace Mps2024.Project.WEB.UI.Controllers
 {
     public class ContactController : Controller
     {
-
         private readonly IContactFormService _contactFormService;
+        private readonly ContactMailSender _mailSender;
+        private readonly ILogger<ContactController> _logger;
 
-        public ContactController(IContactFormService contactFormService)
+        public ContactController(IContactFormService contactFormService, ContactMailSender mailSender, ILogger<ContactController> logger)
         {
             _contactFormService = contactFormService;
+            _mailSender = mailSender;
+            _logger = logger;
         }
 
         [Route("iletisim")]
+        [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            return View(new ContactFormViewModel());
         }
 
+        [Route("iletisim")]
         [HttpPost]
-        public IActionResult SendMail(ContactForm contactForm, string gelenSonuc, string defaultSonuc)
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting(RateLimitPolicies.ContactForm)]
+        public async Task<IActionResult> SendMail(ContactFormViewModel model)
         {
-            if (string.IsNullOrEmpty(contactForm.NameSurname) || string.IsNullOrEmpty(contactForm.Email) || string.IsNullOrEmpty(contactForm.Phone) || string.IsNullOrEmpty(contactForm.Message))
+            // Toplama işlemi (captcha) her denemede tek kullanımlıktır
+            if (ModelState.IsValid && !Captcha.ValidateCaptchaCode(model.CaptchaCode.Trim(), HttpContext))
             {
-                TempData["sonuc"] = "Lütfen tüm alanları doldurun";
-                return RedirectToAction("Index", "Contact");
+                ModelState.AddModelError(nameof(model.CaptchaCode), "Toplama işleminin sonucu yanlış, lütfen tekrar deneyin.");
             }
-            else
+
+            if (!ModelState.IsValid)
             {
-                if (Captcha.ValidateCaptchaCode(contactForm.CaptchaCode, HttpContext))
-                {
-                    contactForm.NameSurname = Sanitizer.GetSafeHtmlFragment(contactForm.NameSurname);
-                    contactForm.Email = Sanitizer.GetSafeHtmlFragment(contactForm.Email);
-                    contactForm.Phone = Sanitizer.GetSafeHtmlFragment(contactForm.Phone);
-                    contactForm.Message = Sanitizer.GetSafeHtmlFragment(contactForm.Message);
-                    ContactForm contactForms = new ContactForm();
-                    contactForms.Email = contactForm.Email;
-                    contactForms.NameSurname = contactForm.NameSurname;
-                    contactForms.Phone = contactForm.Phone;
-                    contactForms.Message = contactForm.Message;
-                    contactForms.CreateDate = $"{DateTime.Now.ToLongDateString()} - {DateTime.Now.ToLongTimeString()}";
-                    contactForms.CaptchaCode = contactForm.CaptchaCode;
-                    contactForms.SendingMailAddress = contactForms.Email;
-                    //IpAdres Alma
-                    var client1 = new HttpClient();
-                    string resultIP = client1.GetStringAsync("https://jsonip.com/").Result;
-                    RemoteIp remoteIpDto = JsonConvert.DeserializeObject<RemoteIp>(resultIP);
-                    var adres = remoteIpDto.IP;
-                    //IpAdres Alma
-                    contactForms.IpAddress = adres;
-                    int result = _contactFormService.InsertContactForm(contactForms);
-                    if (result == 1)
-                    {
-                        //SmtpClient client = new SmtpClient("smtp.gmail.com", 587);
-                        SmtpClient client = new SmtpClient("webmail.marvelpilatesstudio.com", 587);
-                        MailMessage mesaj = new MailMessage();
-                        mesaj.To.Add($"{contactForms.Email}");
-                        mesaj.Bcc.Add("iletisim@marvelpilatesstudio.com,serkan.salihoglu@hotmail.com,salihogluserkan84@gmail.com,erkan.salihoglu@hotmail.com");
-                        mesaj.From = new MailAddress("iletisim@marvelpilatesstudio.com");
-                        mesaj.Subject = "İletişim Formu";
-                        mesaj.Body = "Ad Soyad : " + contactForms.NameSurname + "<br/> E-Posta Adres : " + contactForms.Email + "<br/> Telefon Numarası : " + contactForms.Phone + "<br/> Mesaj : " + contactForms.Message;
-
-                        /* Spama Düşmeyi engelliyor */
-                        AlternateView plainView = AlternateView.CreateAlternateViewFromString(System.Text.RegularExpressions.Regex.Replace(mesaj.Body, @"<(.|\n)*?>", string.Empty), null, "text/plain");
-                        AlternateView htmlView = AlternateView.CreateAlternateViewFromString(mesaj.Body, null, "text/html");
-                        mesaj.AlternateViews.Add(plainView);
-                        mesaj.AlternateViews.Add(htmlView);
-
-                        NetworkCredential guvenlik = new NetworkCredential("iletisim@marvelpilatesstudio.com", "6hK5npFnGuexDmB");
-                        client.Credentials = guvenlik;
-                        client.EnableSsl = true; // gmail olduğunda true yapıyoruz
-                        client.EnableSsl = false;
-                        client.Send(mesaj);
-                        //TempData["sonuc"] = "Mesajınız Gönderildi, Teşekkürler. Mailin bir kopyası mail adresinize iletildi.";
-                        TempData["sonuc"] = "Mesajınız Gönderildi, Teşekkürler.";
-                    }
-                    else
-                    {
-                        TempData["sonuc"] = "Mesajınız İletilmedi.";
-                    }
-                    return RedirectToAction("Index", "Contact");
-                }
-                else
-                {
-
-                    TempData["sonuc"] = "Lütfen Toplama İşlemini Kontrol Edin";
-                    return RedirectToAction("Index", "Contact");
-                }
+                model.CaptchaCode = string.Empty;
+                return View("Index", model);
             }
+
+            var now = DateTime.Now;
+            var contactForm = new ContactForm
+            {
+                NameSurname = model.NameSurname.Trim(),
+                Email = model.Email.Trim(),
+                Phone = model.Phone.Trim(),
+                Message = model.Message.Trim(),
+                SendingMailAddress = model.Email.Trim(),
+                CaptchaCode = model.CaptchaCode.Trim(),
+                CreateDate = $"{now.ToLongDateString()} - {now.ToLongTimeString()}",
+                // Ziyaretçinin IP'si (önceden jsonip.com'a soruluyordu; o, sunucunun kendi IP'sini veriyordu)
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty
+            };
+
+            int result;
+            try
+            {
+                result = _contactFormService.InsertContactForm(contactForm);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "İletişim formu veritabanına kaydedilemedi.");
+                result = 0;
+            }
+
+            if (result != 1)
+            {
+                TempData["sonuc"] = "Mesajınız iletilemedi. Lütfen daha sonra tekrar deneyin veya bizi telefonla arayın.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Kayıt veritabanında; e-posta gitmese bile mesaj panelde görünür
+            await _mailSender.SendContactNotificationAsync(contactForm);
+
+            TempData["sonuc"] = "Mesajınız alındı, teşekkürler. En kısa sürede size dönüş yapacağız.";
+            return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult GetCaptchaImage()
         {
-            //Random Sayısal İşlem yapılabilir. Topla-Çıkar-Çarpma-Bölme
-            Random rnd = new Random();
-            byte sayi1 = (byte)rnd.Next(1, 99);
-            byte sayi2 = (byte)rnd.Next(1, 99);
-            StringBuilder sb1 = new StringBuilder();
-            sb1.Append(sayi1.ToString());
-            sb1.Append("+");
-            sb1.Append(sayi2.ToString());
-            int sonuc = sayi1 + sayi2;
-            int width = 100;
-            int height = 50;
-            var captchaCode = Captcha.GenerateCaptchaCode();
-            var result = Captcha.GenerateCaptchaImage(width, height, sb1.ToString());
-            HttpContext.Session.SetString("CaptchaCode", sonuc.ToString());
-            Stream s = new MemoryStream(result.CaptchaTotalIntData);
-            return new FileStreamResult(s, "image/png");
-        }
+            var number1 = Random.Shared.Next(1, 50);
+            var number2 = Random.Shared.Next(1, 50);
+            var question = new StringBuilder().Append(number1).Append('+').Append(number2).ToString();
 
+            var result = Captcha.GenerateCaptchaImage(100, 50, question);
+            HttpContext.Session.SetString("CaptchaCode", (number1 + number2).ToString());
+            return File(result.CaptchaTotalIntData, "image/png");
+        }
     }
 }

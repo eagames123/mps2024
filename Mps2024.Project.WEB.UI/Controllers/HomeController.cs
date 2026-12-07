@@ -1,6 +1,7 @@
+﻿using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.WEB.UI.Models;
-using System.Diagnostics;
 
 namespace Mps2024.Project.WEB.UI.Controllers
 {
@@ -17,10 +18,31 @@ namespace Mps2024.Project.WEB.UI.Controllers
             return View();
         }
 
+        /// <summary>
+        /// Hata sayfası. /hata → beklenmeyen hata (500), /hata/404 → sayfa bulunamadı vb.
+        /// Program.cs'te UseExceptionHandler ve UseStatusCodePagesWithReExecute buraya yönlendirir.
+        /// </summary>
+        [Route("hata/{statusCode:int?}")]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        public IActionResult Error(int? statusCode = null)
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var code = statusCode ?? StatusCodes.Status500InternalServerError;
+
+            if (code >= 500)
+            {
+                var exception = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+                if (exception?.Error != null)
+                {
+                    logger.LogError(exception.Error, "Beklenmeyen hata: {Path}", exception.Path);
+                }
+            }
+
+            Response.StatusCode = code;
+            return View(new ErrorViewModel
+            {
+                StatusCode = code,
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
     }
 }

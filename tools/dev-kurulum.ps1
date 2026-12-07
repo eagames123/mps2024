@@ -75,10 +75,36 @@ if ($existing -match 'SeedAdmin:Email' -and $existing -match 'SeedAdmin:Password
     else { Log "HATA: user-secrets kaydedilemedi. E-posta adımı çıktısı:`n$out1"; exit 1 }
 }
 
+# 3b) SMTP şifresi (isteğe bağlı; local'de iletişim formu e-postasını denemek için)
+Log "`n=== 3b) E-posta (SMTP) şifresi ==="
+$existing = & dotnet user-secrets list --project $web 2>&1 | Out-String
+if ($existing -match 'Smtp:Password') {
+    Log "Smtp:Password zaten var, atlandı."
+} else {
+    $ans = Read-Host "iletisim@ e-posta şifresini local için kaydetmek ister misin? Boş geçersen form çalışır ama e-posta gitmez (E/H)"
+    if ($ans -match '^[EeYy]') {
+        $sp = Read-Host "SMTP şifresi (YENİ şifre; eski şifre artık kullanılmamalı)" -AsSecureString
+        $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sp))
+        if ($plain.Contains('"')) { Log "Şifrede çift tırnak var, kaydedilmedi." }
+        else {
+            $null = & dotnet user-secrets set "Smtp:Password" "$plain" --project $web 2>&1
+            if ($LASTEXITCODE -eq 0) { Log "Smtp:Password kaydedildi." } else { Log "HATA: Smtp:Password kaydedilemedi." }
+        }
+        $plain = $null
+    } else {
+        Log "SMTP şifresi atlandı (e-posta gönderimi local'de kapalı)."
+    }
+}
+
 # 4) Derleme
 Log "`n=== 4) dotnet build ==="
 $buildLog = Join-Path $tools 'build.log'
-& dotnet build $sln -nologo -v minimal 2>&1 | Tee-Object -FilePath $buildLog
+# -nodeReuse:false: derleme bitince MSBuild süreçleri bellekte kalmaz (8 GB RAM için)
+& dotnet build $sln -nologo -v minimal -nodeReuse:false 2>&1 | Tee-Object -FilePath $buildLog
+$buildExit = $LASTEXITCODE
+# Arka planda kalan derleyici sunucularını (VBCSCompiler, Razor) kapat, belleği boşalt
+& dotnet build-server shutdown *> $null
+$global:LASTEXITCODE = $buildExit
 if ($LASTEXITCODE -eq 0) { Log "DERLEME BAŞARILI." } else { Log "DERLEME HATALI. Ayrıntı: tools\build.log"; exit 1 }
 
 # 5) Çalıştırma

@@ -6,6 +6,9 @@ using Mps2024.Project.DataAccess.Concrete;
 using Mps2024.Project.DataAccess.Concrete.EntityFramework;
 using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.WEB.UI.Data;
+using Mps2024.Project.WEB.UI.Models;
+using Mps2024.Project.WEB.UI.Services;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +37,25 @@ builder.Services.AddIdentity<AppUser, AppRole>(options =>
 
 builder.Services.AddScoped<IContactFormService, ContactFormManager>();
 builder.Services.AddScoped<IContactFormDal, EfContactFormDal>();
+
+// E-posta (SMTP) ayarları: appsettings.json "Smtp" bölümü; şifre User Secrets / Production ayarında
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.SectionName));
+builder.Services.AddScoped<ContactMailSender>();
+
+// İletişim formu spam koruması: aynı IP'den 10 dakikada en fazla 5 gönderim
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimitPolicies.ContactForm, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+});
 
 builder.Services.AddSession(option =>
 {
@@ -68,12 +90,17 @@ if (app.Environment.IsDevelopment())
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    // Canlıda hata ayrıntısı gösterilmez, Türkçe hata sayfası açılır (HomeController.Error)
+    app.UseExceptionHandler("/hata");
 }
+
+// 404, 403, 429 gibi durumlarda boş sayfa yerine hata sayfası
+app.UseStatusCodePagesWithReExecute("/hata/{0}");
 
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseSession();
 app.UseAuthentication();
