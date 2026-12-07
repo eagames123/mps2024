@@ -75,6 +75,32 @@ namespace Mps2024.Project.WEB.UI.Data
         }
 
         /// <summary>
+        /// Canlı: hiç yönetici yoksa SeedAdmin:Email / SeedAdmin:Password ile ilk yöneticiyi oluşturur.
+        /// Zaten bir yönetici varsa hiçbir şeye dokunmaz (ayar unutulsa bile şifre değişmez, yeni hesap açılmaz).
+        /// İlk girişten sonra SeedAdmin:Password canlı ayar dosyasından silinmeli (CANLIYA-GECIS.md).
+        /// </summary>
+        public static async Task SeedFirstAdminIfNoneAsync(IServiceProvider services, IConfiguration configuration)
+        {
+            if (string.IsNullOrWhiteSpace(configuration["SeedAdmin:Email"]) || string.IsNullOrWhiteSpace(configuration["SeedAdmin:Password"]))
+                return;
+
+            using (var scope = services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+                if (await roleManager.RoleExistsAsync(AppRoles.Admin)
+                    && (await userManager.GetUsersInRoleAsync(AppRoles.Admin)).Count > 0)
+                {
+                    scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("IdentitySeeder")
+                        .LogWarning("SeedAdmin ayarı duruyor ama zaten yönetici var; hiçbir şey yapılmadı. Şifreyi canlı ayar dosyasından silin.");
+                    return;
+                }
+            }
+
+            await SeedDevelopmentAdminAsync(services, configuration);
+        }
+
+        /// <summary>
         /// Yalnız Development: deneme için sabit test yöneticisi ve test müşterisi.
         /// Bilgiler git'e girmeyen appsettings.Local.json'dan okunur (TestAdmin, TestCustomer).
         /// Test yöneticisinin şifresi her açılışta bu dosyadakine eşitlenir (sabit kalsın diye).

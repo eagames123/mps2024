@@ -22,3 +22,6 @@ tools/*.log
 
 ## Panelden yüklenen görseller (canlıda sunucuda kalır; repoya girmez)
 Mps2024.Project.WEB.UI/wwwroot/uploads/
+
+## Canlıda oluşan veriler (giriş anahtarları vb.; repoya girmez)
+Mps2024.Project.WEB.UI/App_Data/

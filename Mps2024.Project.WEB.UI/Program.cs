@@ -10,6 +10,7 @@ using Mps2024.Project.WEB.UI.Models;
 using Mps2024.Project.WEB.UI.Services;
 using Mps2024.Project.WEB.UI.Services.Bildirim;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +20,32 @@ if (builder.Environment.IsDevelopment())
     builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
 }
 
-builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
+// Görünüm dosyası değişince yeniden derleme yalnız geliştirmede (canlıda gereksiz yük)
+var mvc = builder.Services.AddControllersWithViews();
+if (builder.Environment.IsDevelopment()) mvc.AddRazorRuntimeCompilation();
+
+// --- Canlı ortam ayarları (CANLIYA-GECIS.md) ---
+// Site:HttpsZorunlu = true → http istekleri https'e yönlenir, HSTS ve tüm çerezler yalnız https.
+//   SSL sertifikası kurulmadan AÇILMAMALI (site açılmaz).
+// Site:AnaAdreseYonlendir = true → Site:Url dışındaki adresler (örn. www'siz) Site:Url'ye 301 ile yönlenir.
+var httpsZorunlu = !builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Site:HttpsZorunlu");
+var anaAdreseYonlendir = !builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Site:AnaAdreseYonlendir");
+var siteUrl = builder.Configuration["Site:Url"];
+
+if (httpsZorunlu)
+{
+    builder.Services.AddHsts(o => { o.MaxAge = TimeSpan.FromDays(180); });
+    builder.Services.Configure<CookiePolicyOptions>(o => o.Secure = CookieSecurePolicy.Always);
+}
+
+// Giriş çerezlerini şifreleyen anahtarlar: canlıda diske (App_Data/anahtarlar) yazılır.
+// Yazılmazsa site her yeniden başladığında (hosting bunu sık yapar) herkesin oturumu düşer.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("MarvelPilatesStudio")
+        .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "anahtarlar")));
+}
 
 // Bağlantı bilgisi koda yazılmaz. Local: appsettings.Development.json,
 // canlı: appsettings.Production.json (repoya girmez) ya da ortam değişkeni.
@@ -127,8 +153,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "MPSPanelCookie";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    // Canlıda SSL kurulunca Always yapılacak (bkz. PROJE-NOTLARI, adım 8)
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    // Site:HttpsZorunlu açıksa yalnız https (yukarıdaki CookiePolicy de tüm çerezlere uygular)
+    options.Cookie.SecurePolicy = httpsZorunlu ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
     options.LoginPath = new PathString("/giris-yap");
     options.LogoutPath = new PathString("/cikis-yap");
     options.AccessDeniedPath = new PathString("/yetki-kontrol");
@@ -139,11 +165,37 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
-// İlk yönetici hesabı: yalnızca Development'ta, bilgiler User Secrets'tan
+// İlk yönetici hesabı: Development'ta User Secrets'tan (her açılışta kontrol)
 if (app.Environment.IsDevelopment())
 {
     await IdentitySeeder.SeedDevelopmentAdminAsync(app.Services, app.Configuration);
     await IdentitySeeder.SeedDevelopmentTestAccountsAsync(app.Services, app.Configuration);
+}
+else
+{
+    // Veritabanı:OtomatikGuncelle = true ise eksik migration'lar açılışta uygulanır (CANLIYA-GECIS.md)
+    if (app.Configuration.GetValue<bool>("Veritabani:OtomatikGuncelle"))
+    {
+        using var scope = app.Services.CreateScope();
+        var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Veritabani");
+        try
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DemoContext>();
+            var bekleyen = (await db.Database.GetPendingMigrationsAsync()).ToList();
+            if (bekleyen.Count > 0)
+            {
+                log.LogWarning("Veritabanı güncelleniyor: {Liste}", string.Join(", ", bekleyen));
+                await db.Database.MigrateAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Veritabanı otomatik güncellenemedi; SQL betiği elle çalıştırılmalı.");
+        }
+    }
+
+    // Canlıda ilk yönetici: hiç yönetici yoksa SeedAdmin ayarından oluşturulur
+    await IdentitySeeder.SeedFirstAdminIfNoneAsync(app.Services, app.Configuration);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -152,8 +204,36 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/hata");
 }
 
+if (httpsZorunlu)
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+    app.UseCookiePolicy();
+}
+
+// Ana adrese yönlendirme (örn. marvelpilatesstudio.com → www.marvelpilatesstudio.com)
+if (anaAdreseYonlendir && Uri.TryCreate(siteUrl, UriKind.Absolute, out var anaAdres))
+{
+    app.Use(async (ctx, next) =>
+    {
+        var host = ctx.Request.Host.Host;
+        // /saglik her adresten açılır (uptime servisi, hosting kontrolü)
+        if (!string.Equals(host, anaAdres.Host, StringComparison.OrdinalIgnoreCase)
+            && !ctx.Request.Path.StartsWithSegments("/saglik"))
+        {
+            var hedef = $"{anaAdres.Scheme}://{anaAdres.Authority}{ctx.Request.PathBase}{ctx.Request.Path}{ctx.Request.QueryString}";
+            ctx.Response.Redirect(hedef, permanent: true);
+            return;
+        }
+        await next();
+    });
+}
+
 // 404, 403, 429 gibi durumlarda boş sayfa yerine hata sayfası
 app.UseStatusCodePagesWithReExecute("/hata/{0}");
+
+// Uptime servisi / hosting için: site ayakta mı? (veritabanına dokunmaz, siteyi uyanık tutar)
+app.MapGet("/saglik", () => Results.Text("ok", "text/plain"));
 
 app.UseStaticFiles();
 

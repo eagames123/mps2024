@@ -95,7 +95,14 @@ Kırmızı #C8102E, siyah #141414, beyaz #FFFFFF, krem #FAF6F4, gri #6B6460, aç
    - Denendi: panelden kayıt → müşteriye "Dersiniz ayrıldı" (kalan ders ile), ders iptali → "Dersiniz iptal edildi", siteden ayırt → müşteriye onay + yöneticiye "Yeni ders kaydı", akşam ve 2 saat hatırlatması (ikinci turda tekrar gitmedi), e-posta kapat/aç, abonelik geçersiz adres reddi / tekrar kayıt / iptal / CSRF'siz istek reddi, VAPID şifreleme. DENENMEDİ: paket uyarısı (saat 21'den sonraydı) ve gerçek bir telefona push teslimi
    - ⚠️ Paylaşımlı hosting (SmarterASP) siteyi ziyaretçi yokken uyutabilir; uyurken hatırlatmalar gitmez. Canlıda hosting panelinde "Always On"/uygulama havuzu boşta kapanma süresi kapatılmalı ya da ücretsiz bir uptime servisi 5 dk'da bir siteyi açmalı (karar kullanıcıda)
    - Sırada: yönetici ayarları (bildirim saatlerini panelden değiştirme vb. istenirse)
-8. Canlıya geçiş: SSL (Let's Encrypt), www kaydı, canlı veritabanı şifresini değiştir (eski şifre git geçmişinde); SSL sonrası çerez `SecurePolicy = Always` + `UseHttpsRedirection`/`UseHsts`; canlıda Admin rolü ve ilk yönetici nasıl oluşturulacak karar ver (seed şu an sadece Development)
+8. Canlıya geçiş: kod tarafı hazır (7 Ara 2026), sunucu tarafı kullanıcıda. Adım adım rehber: CANLIYA-GECIS.md
+   - Hazır olanlar: tools\canli-paket-hazirla.bat (publish\site + publish\veritabani-guncelle.sql, idempotent), şablon tools\appsettings.Production.ornek.json; pakete yerel ayarlar ve wwwroot\uploads girmez (csproj)
+   - Ayarla açılanlar (yalnız canlıda): Site:HttpsZorunlu (HTTPS yönlendirme + HSTS + tüm çerezler Secure; SSL'den önce açılmamalı), Site:AnaAdreseYonlendir (Site:Url dışındaki adresler 301; /saglik hariç), Veritabani:OtomatikGuncelle (açılışta eksik migration'lar)
+   - Canlıda ilk yönetici: SeedAdmin ayarı varsa ve HİÇ yönetici yoksa oluşturulur; yönetici varsa dokunulmaz (uyarı loglanır). İlk girişten sonra şifre satırı silinmeli
+   - Giriş anahtarları canlıda App_Data/anahtarlar'a yazılır (site yeniden başlayınca oturumlar düşmesin); App_Data ve wwwroot/uploads yazma izni ister, yüklemede silinmemeli. Anahtarlar diskte şifresiz durur (paylaşımlı hosting için kabul edildi)
+   - /saglik → "ok" (uptime servisi ve kontrol için). Razor runtime compilation yalnız Development'ta
+   - Yerelde canlı modda denendi (7 Ara 2026): paket çalışıyor, /saglik, sayfalar, 404, sitemap; HttpsZorunlu → 307 https; AnaAdreseYonlendir → 301 (sorgu korunuyor); SeedAdmin yönetici varken hiçbir şey yapmadı; App_Data/anahtarlar oluştu
+   - Kullanıcıda: repo private, DB ve e-posta şifrelerini değiştir, hosting/SSL/DNS, Always On ya da uptime servisi, Search Console
 
 6f. ~~Panel üst çubuğu~~ (7 Ara 2026, tarayıcıda denendi): şablonun sahte mesaj/bildirim/arama düğmeleri kaldırıldı; sağda "Siteyi gör" (yeni sekme), yönetici adı, "Çıkış". Çıkış artık POST + CSRF (`cikis-yap`; GET ile gelen yalnız panele yönlenir), sonra giriş sayfasında "Çıkış yapıldı". Panel sayfası dili tr
 
