@@ -105,8 +105,9 @@ Kırmızı #C8102E, siyah #141414, beyaz #FFFFFF, krem #FAF6F4, gri #6B6460, aç
    - Kullanıcıda: repo private, DB ve e-posta şifrelerini değiştir, hosting/SSL/DNS, Always On ya da uptime servisi, Search Console
 
 9. Kod kalitesi / refactor (8 Ara 2026 başladı; denetim sırası 1 → 5 → 4 → 8 → 3 → 2 → 6 → 7, her adım ayrı commit, push yok)
-   - 1 ✔ HtmlSanitizer 8.0.865 → 11.0.75 (bilinen yüksek+orta açık kapandı). Temizleyici aynı sonucu veriyor (script/style/onclick/iframe, javascript: adresi, http ve // ve data: görseller silinir; dış bağlantıya rel=noopener). Derleme uyarısı 89 → 80
-   - Bekleyen (ayrı onay): Microsoft paketleri 8.0.0'da (EF Core, Identity vb.); içlerinden gelen SqlClient 5.1.1, Caching.Memory 8.0.0, System.Text.Json 8.0.0 vb. bilinen açıklı. Çözüm: aynı ana sürümde son 8.0.x yamasına yükseltmek
+   - 1 ✔ HtmlSanitizer 8.0.865 → 11.0.75 (bilinen yüksek+orta açık kapandı). Temizleyici aynı sonucu veriyor (script/style/onclick/iframe, javascript: adresi, http ve // ve data: görseller silinir; dış bağlantıya rel=noopener)
+   - 1b ✔ Microsoft paketleri 8.0.0 → 8.0.34 (EF Core, Identity, RuntimeCompilation, QuickGrid; CodeGeneration.Design 8.0.24; dotnet-ef aracı 8.0.34). İçten gelen SqlClient, Caching.Memory, System.Text.Json vb. açıklar kapandı; kalan 2 düşük açık (NuGet.Packaging/Protocol) CodeGeneration.Design'dan, o paket 5d'de kaldırılacak. Panel sayfaları ve site denendi
+   - Uyarı sayımı: `dotnet build --no-incremental` çıktısındaki tekrarsız "warning" satırları (artımlı derlemenin "Uyarı" toplamı aynı uyarıyı birkaç kez sayar). Başlangıç 89, şimdi 87
 
 6f. ~~Panel üst çubuğu~~ (7 Ara 2026, tarayıcıda denendi): şablonun sahte mesaj/bildirim/arama düğmeleri kaldırıldı; sağda "Siteyi gör" (yeni sekme), yönetici adı, "Çıkış". Çıkış artık POST + CSRF (`cikis-yap`; GET ile gelen yalnız panele yönlenir), sonra giriş sayfasında "Çıkış yapıldı". Panel sayfası dili tr
 
