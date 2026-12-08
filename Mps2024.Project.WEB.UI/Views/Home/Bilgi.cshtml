@@ -1,0 +1,26 @@
+@model string
+@* SSS ve İlk dersiniz sayfalarının ortak görünümü. Model: içerik öneki (sss, ilkders). Metinler panelden: İçerik *@
+@{
+    ViewData["Title"] = Icerik.Metin(Model + ".seo.baslik");
+    ViewData["Description"] = Icerik.Metin(Model + ".seo.aciklama");
+}
+
+<section class="mp-page-head">
+    <div class="container">
+        <h1>@Icerik.Metin(Model + ".baslik")</h1>
+        <p>@Icerik.Metin(Model + ".yazi")</p>
+    </div>
+</section>
+
+<section class="mp-section">
+    <div class="container">
+        <div class="row g-5">
+            <article class="col-lg-8 mp-prose mp-bilgi">
+                @Html.Raw(Icerik.Html(Model + ".icerik"))
+            </article>
+            <div class="col-lg-4">
+                <partial name="~/Views/PartialView/Hizmetlerimiz.cshtml" />
+            </div>
+        </div>
+    </div>
+</section>

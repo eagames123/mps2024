@@ -28,7 +28,7 @@ namespace Mps2024.Project.WEB.UI.Controllers
             var adresler = new List<(string Yol, DateTime? Tarih)>
             {
                 ("/", null), ("/hizmetlerimiz", null), ("/hakkimizda", null), ("/galeri", null),
-                ("/ders-programi", null), ("/blog", null), ("/iletisim", null),
+                ("/ders-programi", null), ("/blog", null), ("/iletisim", null), ("/sss", null), ("/ilk-dersiniz", null),
                 ("/kvkk-aydinlatma-metni", null), ("/cerez-politikasi", null)
             };
             foreach (var d in SiteSayfalari.Dersler)

@@ -1,0 +1,8 @@
+@model string
+@* Ders kartında ve ders sayfasında kısa bilgi: süre · seviye · kişi sayısı (panelden: İçerik > Ders: ...) *@
+@{ var k = "ders." + Model; }
+<ul class="mp-class-meta">
+    <li>@Icerik.Metin(k + ".sure")</li>
+    <li>@Icerik.Metin(k + ".seviye")</li>
+    <li>@Icerik.Metin(k + ".kisi")</li>
+</ul>

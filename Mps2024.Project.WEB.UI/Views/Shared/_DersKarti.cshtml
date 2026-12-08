@@ -6,6 +6,7 @@
         <div>
             @if (Model.BaslikH2) { <h2 class="h3">@Icerik.Metin(k + ".ad")</h2> } else { <h3>@Icerik.Metin(k + ".ad")</h3> }
             <p>@Icerik.Metin(k + ".ozet")</p>
+            <partial name="_DersBilgi" model="Model.Id" />
         </div>
         <span class="mp-class-more">Ayrıntılar</span>
     </a>

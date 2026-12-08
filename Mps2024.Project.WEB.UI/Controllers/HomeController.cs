@@ -31,6 +31,20 @@ namespace Mps2024.Project.WEB.UI.Controllers
             return View();
         }
 
+        /// <summary>Sıkça sorulan sorular (metin panelden: İçerik > Sıkça sorulan sorular).</summary>
+        [Route("sss")]
+        public IActionResult Sss()
+        {
+            return View("Bilgi", (object)"sss");
+        }
+
+        /// <summary>İlk kez gelecekler için rehber (metin panelden: İçerik > İlk dersiniz).</summary>
+        [Route("ilk-dersiniz")]
+        public IActionResult IlkDers()
+        {
+            return View("Bilgi", (object)"ilkders");
+        }
+
         /// <summary>Sağlık verileri açık rıza metni (yazdırılabilir imza formu).</summary>
         [Route("acik-riza-metni")]
         public IActionResult AcikRiza()

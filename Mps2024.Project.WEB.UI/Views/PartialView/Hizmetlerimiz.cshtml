@@ -10,5 +10,9 @@
             <li><a asp-controller="Services" asp-action="@d.Action" aria-current="@(d.Action == action ? "page" : null)">@Icerik.Metin("ders." + d.Id + ".ad")</a></li>
         }
     </ul>
+    <p class="mp-aside-links">
+        <a asp-controller="Home" asp-action="IlkDers">İlk dersinize gelmeden önce</a>
+        <a asp-controller="Home" asp-action="Sss">Sıkça sorulan sorular</a>
+    </p>
     <a class="mp-btn" asp-controller="Contact" asp-action="Index">Ders için bize yazın</a>
 </aside>

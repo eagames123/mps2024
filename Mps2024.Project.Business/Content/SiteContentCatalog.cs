@@ -50,11 +50,15 @@ namespace Mps2024.Project.Business.Content
             return r.ReadToEnd().Trim();
         }
 
-        private static ContentGroup Ders(string id, string ad, string url, string ozet, string kartGorsel, string dosya, string seoAciklama) =>
+        private static ContentGroup Ders(string id, string ad, string url, string ozet, string kartGorsel, string dosya, string seoAciklama,
+            string sure, string seviye, string kisi) =>
             new($"ders-{id}", $"Ders: {ad}", url, "Ders kartı (anasayfa ve Hizmetlerimiz listesi) ve ders sayfası.", new[]
             {
                 new ContentField($"ders.{id}.ad", "Ders adı", ContentKind.Text, ad, MaxLength: 60),
                 new ContentField($"ders.{id}.ozet", "Kısa tanıtım (ders kartında)", ContentKind.TextArea, ozet, MaxLength: 200),
+                new ContentField($"ders.{id}.sure", "Süre", ContentKind.Text, sure, "Ders kartında ve ders sayfasında kısa bilgi olarak görünür. Ör. \"50 dk\".", 30),
+                new ContentField($"ders.{id}.seviye", "Seviye", ContentKind.Text, seviye, "Ör. \"Her seviye\", \"Yeni başlayana uygun\".", 40),
+                new ContentField($"ders.{id}.kisi", "Kişi sayısı", ContentKind.Text, kisi, "Ör. \"En fazla 3 kişi\", \"Bire bir\".", 40),
                 new ContentField($"ders.{id}.kartGorsel", "Kart görseli", ContentKind.Image, kartGorsel, "Listede küçük ve yatay görünür."),
                 new ContentField($"ders.{id}.sayfaGorsel", "Sayfa görseli (isteğe bağlı)", ContentKind.Image, "", "Doluysa ders sayfasında yazının üstünde büyük gösterilir."),
                 new ContentField($"ders.{id}.gorselAlt", "Görsel açıklaması", ContentKind.Text, ad, "Görme engelliler ve arama motorları için kısa açıklama.", 150),
@@ -104,15 +108,20 @@ namespace Mps2024.Project.Business.Content
                 SeoAciklama("hizmetler", "Marvel Pilates Studio dersleri: aletli pilates, mat pilates, grup pilates, fonksiyonel egzersiz ve kişisel antrenman.")
             }),
             Ders("aletli", "Aletli Pilates", "/aletli-pilates", "Reformer, Cadillac, Chair ve Barrel gibi yaylı aletlerle yapılan egzersiz sistemi.", "/assets/images/product_01.jpg", "aletli",
-                "Altunizade'de aletli pilates: Reformer, Cadillac, Chair ve Barrel ile en fazla 3 kişilik gruplarda eğitmen eşliğinde ders."),
+                "Altunizade'de aletli pilates: Reformer, Cadillac, Chair ve Barrel ile en fazla 3 kişilik gruplarda eğitmen eşliğinde ders.",
+                "50 dk", "Her seviye", "En fazla 3 kişi"),
             Ders("mat", "Mat Pilates", "/mat-pilates", "Minder üzerinde, genellikle grup halinde yapılan egzersiz bütünü.", "/assets/images/product_02.jpg", "mat",
-                "Altunizade'de mat pilates: merkez (core) güçlendirme, esneklik ve duruş için eğitmen eşliğinde ders."),
+                "Altunizade'de mat pilates: merkez (core) güçlendirme, esneklik ve duruş için eğitmen eşliğinde ders.",
+                "50 dk", "Her seviye", "En fazla 3 kişi"),
             Ders("grup", "Grup Pilates", "/grup-pilates", "Eğitmen eşliğinde, birkaç kişilik gruplarla yapılan pilates dersleri.", "/assets/images/product_04.jpg", "grup",
-                "Altunizade'de grup pilates: eğitmen eşliğinde, küçük gruplarla pilates dersleri."),
+                "Altunizade'de grup pilates: eğitmen eşliğinde, küçük gruplarla pilates dersleri.",
+                "50 dk", "Her seviye", "En fazla 3 kişi"),
             Ders("fonksiyonel", "Fonksiyonel Egzersiz", "/fonksiyonel-egzersiz", "Günlük hayattaki hareketlerin egzersize uyarlanmış hali.", "/assets/images/product_03.jpg", "fonksiyonel",
-                "Fonksiyonel egzersiz: günlük hayattaki hareketlerin egzersize uyarlanmış hali. Kuvvet, denge ve koordinasyon için."),
+                "Fonksiyonel egzersiz: günlük hayattaki hareketlerin egzersize uyarlanmış hali. Kuvvet, denge ve koordinasyon için.",
+                "50 dk", "Her seviye", "En fazla 3 kişi"),
             Ders("kisisel", "Kişisel Antrenman", "/kisisel-antrenman", "Hedefinize, sağlık durumunuza ve seviyenize göre hazırlanan bire bir program.", "/assets/images/product_05.jpg", "kisisel",
-                "Kişisel antrenman: hedefinize, sağlık durumunuza ve seviyenize göre hazırlanan bire bir program."),
+                "Kişisel antrenman: hedefinize, sağlık durumunuza ve seviyenize göre hazırlanan bire bir program.",
+                "50 dk", "Her seviye", "Bire bir"),
             new("hakkimizda", "Hakkımızda sayfası", "/hakkimizda", null, new[]
             {
                 new ContentField("hakkimizda.baslik", "Sayfa başlığı", ContentKind.Text, "Hakkımızda", MaxLength: 60),
@@ -136,6 +145,10 @@ namespace Mps2024.Project.Business.Content
                 new ContentField("iletisim.eposta", "E-posta", ContentKind.Text, "info@marvelpilatesstudio.com", MaxLength: 150),
                 new ContentField("iletisim.adres", "Adres", ContentKind.TextArea, "Barbaros Mah., Tophanelioğlu Cad., Sırma Perde Sok., Özyurt Sitesi, A Blok, Daire 2, Altunizade, Üsküdar / İstanbul", MaxLength: 400),
                 new ContentField("iletisim.instagram", "Instagram adresi", ContentKind.Url, "https://www.instagram.com/marvelpilatesstudio/"),
+                new ContentField("iletisim.whatsapp", "WhatsApp numarası", ContentKind.Text, "",
+                    "Cep numarası, ör. 0532 123 45 67. Doluysa sitenin sağ altında sabit WhatsApp düğmesi görünür; boşsa düğme yok.", 30),
+                new ContentField("iletisim.whatsappMesaj", "WhatsApp hazır mesajı", ContentKind.Text, "Merhaba, dersleriniz hakkında bilgi almak istiyorum.",
+                    "Ziyaretçi düğmeye basınca mesaj kutusuna yazılı gelir; göndermeden değiştirebilir.", 200),
                 new ContentField("iletisim.baslik", "İletişim sayfası başlığı", ContentKind.Text, "İletişim", MaxLength: 60),
                 new ContentField("iletisim.yazi", "İletişim sayfası yazısı", ContentKind.TextArea, "Ders bilgisi ve randevu için formu doldurun ya da bizi arayın. Mesajınıza en kısa sürede dönüş yaparız.", MaxLength: 400),
                 new ContentField("iletisim.ziyaretBaslik", "Sayfa altı adres bölümü başlığı", ContentKind.Text, "Stüdyomuz Altunizade'de", MaxLength: 80),
@@ -148,6 +161,22 @@ namespace Mps2024.Project.Business.Content
                 new ContentField("program.yazi", "Başlık altı yazı", ContentKind.TextArea, "Gruplarımız en fazla 3 kişilik. Derse katılmak için üye girişi yapıp yerinizi ayırtabilir ya da bizi arayabilirsiniz.", MaxLength: 400),
                 SeoBaslik("program", "Ders programı"),
                 SeoAciklama("program", "Marvel Pilates Studio haftalık ders programı: aletli pilates, mat pilates, grup pilates, fonksiyonel egzersiz ve kişisel antrenman saatleri.")
+            }),
+            new("sss", "Sıkça sorulan sorular", "/sss", "Her soruyu \"Başlık 3\" yapıp cevabını altına normal paragraf olarak yazın.", new[]
+            {
+                new ContentField("sss.baslik", "Sayfa başlığı", ContentKind.Text, "Sıkça sorulan sorular", MaxLength: 60),
+                new ContentField("sss.yazi", "Başlık altı yazı", ContentKind.TextArea, "Aklınıza takılan başka bir şey olursa bize yazın ya da arayın.", MaxLength: 300),
+                new ContentField("sss.icerik", "Sorular ve cevaplar", ContentKind.Html, Dosya("sss"), MaxLength: 20000),
+                SeoBaslik("sss", "Sıkça sorulan sorular"),
+                SeoAciklama("sss", "Marvel Pilates Studio hakkında sık sorulanlar: dersler, gruplar, paketler, ders ayırtma ve iptal.")
+            }),
+            new("ilkders", "İlk dersiniz", "/ilk-dersiniz", "Stüdyoya ilk kez gelecekler için rehber.", new[]
+            {
+                new ContentField("ilkders.baslik", "Sayfa başlığı", ContentKind.Text, "İlk dersiniz", MaxLength: 60),
+                new ContentField("ilkders.yazi", "Başlık altı yazı", ContentKind.TextArea, "Stüdyomuza ilk kez geleceksiniz? Ne getirmeniz, ne zaman gelmeniz ve hangi dersle başlamanız gerektiğini burada bulabilirsiniz.", MaxLength: 300),
+                new ContentField("ilkders.icerik", "Rehber yazısı", ContentKind.Html, Dosya("ilk-ders"), MaxLength: 20000),
+                SeoBaslik("ilkders", "İlk dersiniz"),
+                SeoAciklama("ilkders", "Marvel Pilates Studio'da ilk dersinize gelmeden önce: ne giymeli, ne getirmeli, ne zaman gelmeli, hangi dersle başlamalı.")
             }),
             new("blog", "Blog sayfası", "/blog", "Yazıların kendisi panelde \"Blog\" menüsünden yönetilir.", new[]
             {
@@ -164,6 +193,20 @@ namespace Mps2024.Project.Business.Content
         public static ContentField? Find(string key) => _byKey.TryGetValue(key, out var f) ? f : null;
 
         public static ContentGroup? FindGroup(string id) => Groups.FirstOrDefault(g => g.Id == id);
+
+        /// <summary>
+        /// "0532 123 45 67" / "+90 532 ..." / "532..." → "https://wa.me/905321234567?text=...".
+        /// Numara boşsa ya da Türkiye cep numarası biçimine uymuyorsa null (düğme gösterilmez).
+        /// </summary>
+        public static string? WhatsAppHref(string numara, string mesaj)
+        {
+            var r = new string((numara ?? "").Where(char.IsDigit).ToArray());
+            if (r.StartsWith("90")) r = r[2..];
+            if (r.StartsWith("0")) r = r[1..];
+            if (r.Length != 10 || r[0] != '5') return null;
+            var url = "https://wa.me/90" + r;
+            return string.IsNullOrWhiteSpace(mesaj) ? url : url + "?text=" + Uri.EscapeDataString(mesaj.Trim());
+        }
 
         /// <summary>"0216 325 97 00" → "tel:02163259700"</summary>
         public static string TelHref(string telefon) => "tel:" + new string(telefon.Where(c => char.IsDigit(c) || c == '+').ToArray());
