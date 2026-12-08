@@ -80,7 +80,7 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             $"hatirlatma-{t.ReservationId}"), sms: true);
 
         /// <summary>Dersten birkaç saat önce (süre Ayarlar'da: ReminderHoursBefore).</summary>
-        public void IkiSaatHatirlatmasi(NotificationTarget t) => Musteriye(t, new BildirimMesaji(
+        public void DersOncesiHatirlatma(NotificationTarget t) => Musteriye(t, new BildirimMesaji(
             "Dersiniz yaklaşıyor",
             $"Bugün {Saat(t.StartTime)} {Etiket.Ders(t.ClassType)} dersiniz var{Egitmen(t)}. Görüşmek üzere!",
             "/hesabim",

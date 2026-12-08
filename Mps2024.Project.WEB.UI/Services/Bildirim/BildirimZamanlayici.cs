@@ -6,7 +6,7 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
     /// <summary>
     /// 5 dakikada bir zamanı gelen bildirimleri kuyruğa ekler (her biri NotificationLogs ile bir kez):
     /// - Önceki akşam 20:00'den sonra: yarınki dersler için hatırlatma
-    /// - Dersten X saat önce (Ayarlar: ReminderHoursBefore, varsayılan 2; 0 = kapalı): hatırlatma (ders bundan kısa süre önce ayırtıldıysa gönderilmez)
+    /// - Dersten X saat önce (Ayarlar: ReminderHoursBefore, varsayılan 1 (kullanıcı kararı 8 Ara 2026); 0 = kapalı): hatırlatma (ders bundan kısa süre önce ayırtıldıysa gönderilmez)
     /// - 09:00-21:00 arası: paketinde N ders kalan (Ayarlar: PackageWarnRemaining, varsayılan 2 → 2 ve 1 kalınca ayrı ayrı) /
     ///   dersi biten / 7 gün içinde biten paket. "Kalan" = yapılacak ders (planlanmamış + ileri tarihli planlı dersler)
     /// Not: Paylaşımlı hostingde site uzun süre ziyaret edilmezse uyuyabilir; o sırada bu servis de durur
@@ -59,7 +59,7 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             var bildirimci = sp.GetRequiredService<Bildirimci>();
             var ayarlar = sp.GetRequiredService<IStudioSettingService>();
             var now = StudioClock.Now;
-            var saatOnce = Math.Clamp(ayarlar.GetInt(Entities.Entities.Concrete.StudioSettingKeys.ReminderHoursBefore, 2), 0, 12);
+            var saatOnce = Math.Clamp(ayarlar.GetInt(Entities.Entities.Concrete.StudioSettingKeys.ReminderHoursBefore, 1), 0, 12);
             var paketEsik = Math.Clamp(ayarlar.GetInt(Entities.Entities.Concrete.StudioSettingKeys.PackageWarnRemaining, 2), 0, 10);
 
             // 1) Önceki akşam hatırlatması
@@ -75,12 +75,12 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
                 }
             }
 
-            // 2) X saat önce hatırlatma
+            // 2) Dersten X saat önce hatırlatma (varsayılan 1 saat)
             foreach (var t in saatOnce == 0 ? Enumerable.Empty<Business.Results.NotificationTarget>() : servis.GetReservationsStarting(now, now.AddHours(saatOnce)))
             {
                 if (t.ReservationCreatedAt > t.StartTime.AddHours(-saatOnce)) continue;
                 if (servis.TryMarkSent($"2saat:{t.ReservationId}:{t.StartTime:yyyyMMddHHmm}"))
-                    bildirimci.IkiSaatHatirlatmasi(t);
+                    bildirimci.DersOncesiHatirlatma(t);
             }
 
             // 3) Paket bitiyor (gece rahatsız etmesin)

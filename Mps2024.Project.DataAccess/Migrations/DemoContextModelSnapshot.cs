@@ -1089,7 +1089,7 @@ namespace Mps2024.Project.DataAccess.Migrations
                             id = 13,
                             Description = "Dersten kaç saat önce hatırlatma gitsin (0 = gitmesin; önceki akşam 20:00 hatırlatması ayrıca gider)",
                             Key = "ReminderHoursBefore",
-                            Value = "2"
+                            Value = "1"
                         });
                 });
 

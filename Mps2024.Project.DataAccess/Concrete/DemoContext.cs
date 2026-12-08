@@ -203,7 +203,7 @@ namespace Mps2024.Project.DataAccess.Concrete
                     new StudioSetting { id = 10, Key = StudioSettingKeys.LegalEmail, Value = "info@marvelpilatesstudio.com", Description = "KVKK başvuruları için e-posta" },
                     new StudioSetting { id = 11, Key = StudioSettingKeys.SiteScheduleVisible, Value = "false", Description = "Sitede ders programı gösterilsin (Hayır ise yalnız İçerik > Ders programı > \"Program kapalıyken yazı\" görünür; o da boşsa sayfa ve menü bağlantısı gizlenir)" },
                     new StudioSetting { id = 12, Key = StudioSettingKeys.PackageWarnRemaining, Value = "2", Description = "Paketinde kaç ders kalınca müşteriye yenileme bildirimi gitsin (2 yazılırsa 2 ve 1 ders kalınca ayrı ayrı gider)" },
-                    new StudioSetting { id = 13, Key = StudioSettingKeys.ReminderHoursBefore, Value = "2", Description = "Dersten kaç saat önce hatırlatma gitsin (0 = gitmesin; önceki akşam 20:00 hatırlatması ayrıca gider)" }
+                    new StudioSetting { id = 13, Key = StudioSettingKeys.ReminderHoursBefore, Value = "1", Description = "Dersten kaç saat önce hatırlatma gitsin (0 = gitmesin; önceki akşam 20:00 hatırlatması ayrıca gider)" }
                 );
             });
         }
