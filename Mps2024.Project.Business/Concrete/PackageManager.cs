@@ -1,4 +1,4 @@
-﻿using Mps2024.Project.Business.Abstract;
+using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -64,18 +64,13 @@ namespace Mps2024.Project.Business.Concrete
                 .Where(x => x.CustomerId == customerId)
                 .OrderByDescending(x => x.EndDate).ThenByDescending(x => x.id)
                 .ToList();
-            var used = UsedCounts(packages.Select(p => p.id).ToList());
-            return packages.Select(p => new CustomerPackageSummary
-            {
-                Package = p,
-                UsedLessons = used.TryGetValue(p.id, out var u) ? u : 0
-            }).ToList();
+            return Ozet(packages);
         }
 
         public CustomerPackageSummary? GetCustomerPackage(int customerPackageId)
         {
             var p = _packageDal.Query().FirstOrDefault(x => x.id == customerPackageId);
-            return p == null ? null : new CustomerPackageSummary { Package = p, UsedLessons = GetUsedLessons(p.id) };
+            return p == null ? null : Ozet(new List<CustomerPackage> { p })[0];
         }
 
         public OperationResult SellPackage(int customerId, int packageDefinitionId, DateTime startDate, decimal? paidAmount, string? note)
@@ -153,11 +148,23 @@ namespace Mps2024.Project.Business.Concrete
             var usable = packages.Where(p => p.IsUsable).ToList();
             if (usable.Count == 0) return new HashSet<int>();
             return sessions
-                .Where(s => !s.IsFull && usable.Any(p =>
+                .Where(s => !s.IsFull && !s.Session.IsPrivate && !s.Session.ShowAsFull && usable.Any(p =>
                     (p.Package.ClassType == null || p.Package.ClassType == s.Session.ClassType)
                     && s.Session.StartTime.Date >= p.Package.StartDate && s.Session.StartTime.Date <= p.Package.EndDate))
                 .Select(s => s.Session.id)
                 .ToHashSet();
+        }
+
+        public Dictionary<int, CustomerPackageSummary> GetCurrentPackages(IEnumerable<int> customerIds)
+        {
+            var ids = customerIds.Distinct().ToList();
+            if (ids.Count == 0) return new Dictionary<int, CustomerPackageSummary>();
+            var packages = _packageDal.Query().Where(x => ids.Contains(x.CustomerId) && !x.IsCancelled).ToList();
+            return Ozet(packages)
+                .GroupBy(s => s.Package.CustomerId)
+                .ToDictionary(g => g.Key, g =>
+                    g.Where(s => s.IsUsable).OrderBy(s => s.Package.EndDate).FirstOrDefault()
+                    ?? g.OrderByDescending(s => s.Package.EndDate).ThenByDescending(s => s.Package.id).First());
         }
 
         public int GetUsedLessons(int customerPackageId)
@@ -171,20 +178,42 @@ namespace Mps2024.Project.Business.Concrete
             var packages = _packageDal.Query()
                 .Where(x => !x.IsCancelled && x.EndDate >= today && x.StartDate <= today)
                 .ToList();
-            var used = UsedCounts(packages.Select(p => p.id).ToList());
             var customerIds = packages.Select(p => p.CustomerId).Distinct().ToList();
             var customers = _customerDal.Query()
                 .Where(c => customerIds.Contains(c.id))
                 .ToDictionary(c => c.id);
-            return packages
-                .Select(p =>
-                {
-                    p.Customer = customers.TryGetValue(p.CustomerId, out var c) ? c : null;
-                    return new CustomerPackageSummary { Package = p, UsedLessons = used.TryGetValue(p.id, out var u) ? u : 0 };
-                })
-                .Where(s => s.Package.EndDate <= today.AddDays(days) || s.RemainingLessons <= maxRemaining)
+            foreach (var p in packages) p.Customer = customers.TryGetValue(p.CustomerId, out var c) ? c : null;
+            // Planlı (ileri tarihli) dersler de "yapılacak" sayılır: tüm dersleri planlanmış paket hemen "bitti" görünmesin
+            return Ozet(packages)
+                .Where(s => s.Package.EndDate <= today.AddDays(days) || s.LessonsLeft <= maxRemaining)
                 .OrderBy(s => s.Package.EndDate)
                 .ToList();
+        }
+
+        /// <summary>Paketlere kullanılan ve ileri tarihli ders sayılarını ekler (iki sorgu).</summary>
+        private List<CustomerPackageSummary> Ozet(List<CustomerPackage> packages)
+        {
+            var ids = packages.Select(p => p.id).ToList();
+            var used = UsedCounts(ids);
+            var upcoming = UpcomingCounts(ids);
+            return packages.Select(p => new CustomerPackageSummary
+            {
+                Package = p,
+                UsedLessons = used.TryGetValue(p.id, out var u) ? u : 0,
+                UpcomingLessons = upcoming.TryGetValue(p.id, out var f) ? f : 0
+            }).ToList();
+        }
+
+        private Dictionary<int, int> UpcomingCounts(List<int> packageIds)
+        {
+            if (packageIds.Count == 0) return new Dictionary<int, int>();
+            var now = StudioClock.Now;
+            return _reservationDal.Query()
+                .Where(r => r.CustomerPackageId != null && packageIds.Contains(r.CustomerPackageId.Value) && r.DeductsLesson
+                            && r.Status != ReservationStatus.Cancelled && r.ClassSession!.StartTime > now)
+                .GroupBy(r => r.CustomerPackageId!.Value)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToDictionary(x => x.Key, x => x.Count);
         }
 
         private Dictionary<int, int> UsedCounts(List<int> packageIds)

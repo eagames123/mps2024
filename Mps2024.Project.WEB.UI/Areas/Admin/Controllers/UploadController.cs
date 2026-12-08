@@ -1,9 +1,12 @@
+using Mps2024.Project.WEB.UI.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.WEB.UI.Services;
 
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
     /// <summary>Panelde görsel yükleme (içerik alanları, blog kapağı, editör içi görseller). JSON döner.</summary>
+    [Authorize(Roles = AppRoles.Admin)] // site içeriği ve stüdyo tanımları yalnız yönetici
     [Area("Admin")]
     public class UploadController : PanelControllerBase
     {

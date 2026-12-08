@@ -10,6 +10,7 @@
         <div class="user-panel mt-3 pb-3 mb-3 d-flex">
             <div class="info">
                 <span class="d-block text-white-50">@User.Identity?.Name</span>
+                <small class="d-block text-white-50">@(Yetki.Yonetici ? "Yönetici" : Yetki.Egitmen != null ? "Eğitmen: " + Yetki.Egitmen.FullName : "Eğitmen (kayıt bağlı değil)")</small>
             </div>
         </div>
         <nav class="mt-2">
@@ -30,6 +31,8 @@
                         <i class="nav-icon fas fa-users"></i><p>Müşteriler</p>
                     </a>
                 </li>
+                @if (Yetki.Yonetici)
+                {
                 <li class="nav-item">
                     <a asp-area="Admin" asp-controller="Package" asp-action="Index" class="nav-link @Aktif("Package")">
                         <i class="nav-icon fas fa-box"></i><p>Paketler</p>
@@ -66,6 +69,7 @@
                         <i class="nav-icon fas fa-cog"></i><p>Ayarlar</p>
                     </a>
                 </li>
+                }
             </ul>
         </nav>
     </div>

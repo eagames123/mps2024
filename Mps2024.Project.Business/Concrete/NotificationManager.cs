@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
@@ -131,6 +131,7 @@ namespace Mps2024.Project.Business.Concrete
                 CustomerId = r.CustomerId,
                 FullName = r.Customer!.FullName,
                 Email = r.Customer.Email,
+                Phone = r.Customer.Phone,
                 EmailNotifications = r.Customer.EmailNotifications,
                 AppUserId = r.Customer.AppUserId,
                 SessionId = r.ClassSessionId,

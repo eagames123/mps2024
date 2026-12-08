@@ -3,7 +3,7 @@
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
     ViewData["Title"] = "Ayarlar";
     // Evet/Hayır seçilen ayarlar
-    var evetHayir = new HashSet<string> { StudioSettingKeys.CustomerSelfBooking, StudioSettingKeys.CustomerSelfCancel };
+    var evetHayir = new HashSet<string> { StudioSettingKeys.CustomerSelfBooking, StudioSettingKeys.CustomerSelfCancel, StudioSettingKeys.SiteScheduleVisible };
     var kimlik = new HashSet<string> { StudioSettingKeys.LegalTitle, StudioSettingKeys.LegalTaxInfo, StudioSettingKeys.LegalAddress, StudioSettingKeys.LegalPhone, StudioSettingKeys.LegalEmail };
 }
 <section class="content-header">

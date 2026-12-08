@@ -25,10 +25,12 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
         private readonly UserManager<AppUser> _users;
         private readonly IPackageService _paketler;
         private readonly SmtpSettings _smtp;
+        private readonly ICustomerService _musteriler;
 
         public Bildirimci(BildirimKuyrugu kuyruk, INotificationService bildirim, ISiteContentService icerik,
-            UserManager<AppUser> users, IPackageService paketler, IOptions<SmtpSettings> smtp)
+            UserManager<AppUser> users, IPackageService paketler, IOptions<SmtpSettings> smtp, ICustomerService musteriler)
         {
+            _musteriler = musteriler;
             _paketler = paketler;
             _kuyruk = kuyruk;
             _bildirim = bildirim;
@@ -75,13 +77,43 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             "Yarın dersiniz var",
             $"Hatırlatma: yarın {Saat(t.StartTime)} {Etiket.Ders(t.ClassType)} dersiniz var{Egitmen(t)}. Görüşmek üzere!",
             "/hesabim",
-            $"hatirlatma-{t.ReservationId}"));
+            $"hatirlatma-{t.ReservationId}"), sms: true);
 
+        /// <summary>Dersten birkaç saat önce (süre Ayarlar'da: ReminderHoursBefore).</summary>
         public void IkiSaatHatirlatmasi(NotificationTarget t) => Musteriye(t, new BildirimMesaji(
             "Dersiniz yaklaşıyor",
             $"Bugün {Saat(t.StartTime)} {Etiket.Ders(t.ClassType)} dersiniz var{Egitmen(t)}. Görüşmek üzere!",
             "/hesabim",
-            $"hatirlatma-{t.ReservationId}"));
+            $"hatirlatma-{t.ReservationId}"), sms: true);
+
+        /// <summary>Panelden müşteriye toplu ders planlandı: tek bildirimde tüm tarihler.</summary>
+        public void DersPlanlandi(int customerId, IReadOnlyList<DateTime> tarihler, Entities.Entities.Enums.ClassType tur)
+        {
+            var c = _musteriler.GetById(customerId);
+            if (c == null || tarihler.Count == 0) return;
+            var gelecek = tarihler.Where(t => t > Business.StudioClock.Now).OrderBy(t => t).ToList();
+            if (gelecek.Count == 0) return;
+            var liste = string.Join(", ", gelecek.Take(12).Select(t => t.ToString("d MMMM ddd HH:mm", Tr)));
+            if (gelecek.Count > 12) liste += $" ve {gelecek.Count - 12} ders daha";
+            var mesaj = new BildirimMesaji(
+                gelecek.Count == 1 ? "Dersiniz planlandı" : $"{gelecek.Count} dersiniz planlandı",
+                $"{Etiket.Ders(tur)} derslerinizin tarihleri: {liste}. Tüm derslerinizi Hesabım sayfasında görebilirsiniz.",
+                "/hesabim",
+                $"plan-{c.id}");
+            MusteriyeGonder(c.AppUserId, c.EmailNotifications ? c.Email : null, c.FullName, null, mesaj);
+        }
+
+        /// <summary>Ders tarihi/saati panelden değiştirildi.</summary>
+        public void DersTasindi(int reservationId, string aciklama)
+        {
+            var t = _bildirim.GetReservation(reservationId);
+            if (t == null || t.StartTime <= Business.StudioClock.Now) return;
+            Musteriye(t, new BildirimMesaji(
+                "Ders saatiniz değişti",
+                $"Dersinizin yeni zamanı: {DersBilgisi(t)}. Sorunuz olursa bizi arayın: {_icerik.Metin("iletisim.telefon")}.",
+                "/hesabim",
+                $"tasima-{t.ReservationId}"), sms: true);
+        }
 
         /// <summary>Paket bitiyor / ders kalmadı. kalan: kalan ders; bitis: son gün.</summary>
         public void PaketBitiyor(Customer c, string paketAdi, int kalan, DateTime bitis, bool dersAzaldi)
@@ -102,12 +134,10 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
                 baslik = "Paketiniz bitiyor";
                 metin = $"\"{paketAdi}\" paketiniz {bitis.ToString("d MMMM dddd", Tr)} günü bitiyor; kalan ders: {kalan}.";
             }
-            metin += $" Yeni paket için bizi arayın: {_icerik.Metin("iletisim.telefon")}.";
+            metin += $" Paketinizi yenilemek için bizi arayın: {_icerik.Metin("iletisim.telefon")}.";
 
             var mesaj = new BildirimMesaji(baslik, metin, "/hesabim", $"paket-{c.id}");
-            _kuyruk.Ekle(new BildirimIsi(mesaj,
-                c.AppUserId.HasValue ? new[] { c.AppUserId.Value } : Array.Empty<int>(),
-                c.EmailNotifications && !string.IsNullOrWhiteSpace(c.Email) ? new[] { new EpostaAlici(c.Email!, c.FullName) } : Array.Empty<EpostaAlici>()));
+            MusteriyeGonder(c.AppUserId, c.EmailNotifications ? c.Email : null, c.FullName, c.Phone, mesaj);
         }
 
         /// <summary>Hesabım / panel "Deneme bildirimi gönder" düğmesi.</summary>
@@ -115,11 +145,16 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             new BildirimMesaji("Bildirimler açık", "Marvel Pilates bildirimleri bu cihaza gelecek.", "/", "deneme"),
             new[] { appUserId }, Array.Empty<EpostaAlici>()));
 
-        private void Musteriye(NotificationTarget t, BildirimMesaji mesaj)
+        /// <param name="sms">SMS servisi açıksa SMS de gitsin mi (hatırlatma, saat değişikliği, paket yenileme).</param>
+        private void Musteriye(NotificationTarget t, BildirimMesaji mesaj, bool sms = false)
+            => MusteriyeGonder(t.AppUserId, t.EmailNotifications ? t.Email : null, t.FullName, sms ? t.Phone : null, mesaj);
+
+        private void MusteriyeGonder(int? appUserId, string? email, string ad, string? telefon, BildirimMesaji mesaj)
         {
             _kuyruk.Ekle(new BildirimIsi(mesaj,
-                t.AppUserId.HasValue ? new[] { t.AppUserId.Value } : Array.Empty<int>(),
-                t.EmailNotifications && !string.IsNullOrWhiteSpace(t.Email) ? new[] { new EpostaAlici(t.Email!, t.FullName) } : Array.Empty<EpostaAlici>()));
+                appUserId.HasValue ? new[] { appUserId.Value } : Array.Empty<int>(),
+                !string.IsNullOrWhiteSpace(email) ? new[] { new EpostaAlici(email!, ad) } : Array.Empty<EpostaAlici>(),
+                !string.IsNullOrWhiteSpace(telefon) ? new[] { telefon! } : null));
         }
 
         private async Task YoneticiyeAsync(BildirimMesaji mesaj)

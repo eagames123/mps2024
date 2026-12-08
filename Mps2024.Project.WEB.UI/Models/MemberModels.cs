@@ -46,6 +46,8 @@ namespace Mps2024.Project.WEB.UI.Models
         public int MaxWeeks { get; init; }
         public DateTime WeekStart { get; init; }
         public List<Mps2024.Project.Business.Results.ClassSessionSummary> Sessions { get; init; } = new();
+        /// <summary>Ayarlar'da program açık mı (kapalıysa yalnız bilgi yazısı gösterilir).</summary>
+        public bool ProgramVisible { get; init; }
 
         public bool IsMember { get; set; }
         public bool CanBook { get; set; }

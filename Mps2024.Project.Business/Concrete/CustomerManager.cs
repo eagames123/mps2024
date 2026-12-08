@@ -1,4 +1,4 @@
-﻿using Mps2024.Project.Business.Abstract;
+using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -81,6 +81,7 @@ namespace Mps2024.Project.Business.Concrete
             existing.Email = customer.Email;
             existing.Address = customer.Address;
             existing.AdminNote = customer.AdminNote;
+            existing.InstructorId = customer.InstructorId;
             existing.KvkkInformedAt = customer.KvkkInformedAt ?? existing.KvkkInformedAt;
 
             // Sağlık bilgisi yalnızca geçerli rıza varsa yazılır

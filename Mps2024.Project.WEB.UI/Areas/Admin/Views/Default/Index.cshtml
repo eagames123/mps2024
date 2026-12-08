@@ -3,6 +3,7 @@
 @inject IClassSessionService Dersler
 @inject IPackageService Paketler
 @inject ICustomerService Musteriler
+@inject IStudioSettingService Ayarlar
 @inject Microsoft.Extensions.Options.IOptions<Mps2024.Project.WEB.UI.Services.Bildirim.WebPushAyarlari> PushAyar
 @{
     Layout = "_LayoutAdmin";
@@ -10,7 +11,8 @@
     var bugun = StudioClock.Today;
     var bugunDersler = (await Dersler.GetSessionsAsync(bugun, bugun.AddDays(1))).Where(x => !x.Session.IsCancelled).ToList();
     var yarinDersSayisi = (await Dersler.GetSessionsAsync(bugun.AddDays(1), bugun.AddDays(2))).Count(x => !x.Session.IsCancelled);
-    var bitenler = Paketler.GetEndingSoon(days: 7, maxRemaining: 1);
+    var esik = Ayarlar.GetInt(Mps2024.Project.Entities.Entities.Concrete.StudioSettingKeys.PackageWarnRemaining, 2);
+    var bitenler = Paketler.GetEndingSoon(days: 7, maxRemaining: esik);
     var aktifMusteri = (await Musteriler.GetAllAsync(onlyActive: true)).Count;
 }
 <div class="content-header">
@@ -68,7 +70,7 @@
                                 {
                                     <tr>
                                         <td>@d.Session.StartTime.ToString("HH:mm")</td>
-                                        <td>@Etiket.Ders(d.Session.ClassType)<small class="d-block text-muted">@(d.Session.Instructor?.FullName)</small></td>
+                                        <td>@Etiket.Ders(d.Session.ClassType)<small class="d-block text-muted">@(d.Session.Instructor?.FullName)@if (Yetki.EgitmenId.HasValue && d.Session.InstructorId == Yetki.EgitmenId) { <span class="badge badge-danger ml-1">Benim</span> }</small></td>
                                         <td><span class="badge @(d.IsFull ? "badge-danger" : "badge-success")">@d.ActiveReservations.Count / @d.Session.Capacity</span></td>
                                         <td>
                                             @foreach (var r in d.ActiveReservations)
@@ -93,14 +95,14 @@
                             <tbody>
                                 @if (bitenler.Count == 0)
                                 {
-                                    <tr><td colspan="3" class="text-muted">7 gün içinde biten ya da 1 dersi kalan paket yok.</td></tr>
+                                    <tr><td colspan="3" class="text-muted">7 gün içinde biten ya da @esik veya daha az dersi kalan paket yok.</td></tr>
                                 }
                                 @foreach (var p in bitenler)
                                 {
                                     <tr>
                                         <td><a asp-controller="Customer" asp-action="Detail" asp-route-id="@p.Package.CustomerId">@(p.Package.Customer?.FullName ?? "-")</a><small class="d-block text-muted">@p.Package.Name</small></td>
                                         <td>@Etiket.Tarih(p.Package.EndDate)</td>
-                                        <td><strong>@p.RemainingLessons</strong></td>
+                                        <td><strong>@p.LessonsLeft</strong>@if (p.UpcomingLessons > 0) { <small class="d-block text-muted">@p.UpcomingLessons planlı</small> }</td>
                                     </tr>
                                 }
                             </tbody>
@@ -109,6 +111,8 @@
                 </div>
             </div>
         </div>
+        @if (Yetki.Yonetici)
+        {
         <div class="row">
             <div class="col-lg-6">
                 <div class="card card-outline card-secondary" data-push-kutu data-vapid="@PushAyar.Value.PublicKey">
@@ -124,6 +128,7 @@
                 </div>
             </div>
         </div>
+        }
     </div>
 </section>
 

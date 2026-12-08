@@ -2,7 +2,7 @@ using Mps2024.Core.Entities;
 
 namespace Mps2024.Project.Entities.Entities.Concrete
 {
-    /// <summary>Eğitmen. İleride eğitmen girişi gerekirse AppUserId ile bağlanır.</summary>
+    /// <summary>Eğitmen. Panel girişi varsa AppUserId ile "Egitmen" rolündeki hesaba bağlıdır.</summary>
     public class Instructor : BaseEntity
     {
         public int? AppUserId { get; set; }

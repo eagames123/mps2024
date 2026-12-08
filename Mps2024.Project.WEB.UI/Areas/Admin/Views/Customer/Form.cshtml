@@ -4,6 +4,7 @@
     var yeni = Model.Id == 0;
     ViewData["Title"] = yeni ? "Yeni müşteri" : "Müşteriyi düzenle";
     var saglikAcik = yeni || Model.HasHealthConsent;
+    var egitmenler = ViewBag.Instructors as List<Instructor> ?? new List<Instructor>();
 }
 <section class="content-header">
     <div class="container-fluid">
@@ -36,6 +37,25 @@
                             <div class="form-group">
                                 <label asp-for="Address">Adres</label>
                                 <textarea asp-for="Address" class="form-control" rows="2" maxlength="300"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="InstructorId">İlgilenen eğitmen</label>
+                                @if (Yetki.Yonetici)
+                                {
+                                    <select asp-for="InstructorId" class="form-control">
+                                        <option value="">- Yok -</option>
+                                        @foreach (var i in egitmenler)
+                                        {
+                                            <option value="@i.id">@i.FullName@(i.IsActive ? "" : " (pasif)")</option>
+                                        }
+                                    </select>
+                                    <small class="text-muted">Eğitmen panelde yalnız kendi müşterilerini düzenleyebilir; diğerlerini yalnız görür.</small>
+                                }
+                                else
+                                {
+                                    <input class="form-control" readonly value="@(egitmenler.FirstOrDefault(i => i.id == Model.InstructorId)?.FullName ?? "-")" />
+                                    <small class="text-muted">Eklediğiniz müşteri sizin müşteriniz olur. Değiştirmek için yöneticiye başvurun.</small>
+                                }
                             </div>
                             <div class="form-group">
                                 <label asp-for="AdminNote">Yönetici notu</label>

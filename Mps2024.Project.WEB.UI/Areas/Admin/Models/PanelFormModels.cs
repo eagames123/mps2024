@@ -28,6 +28,9 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Models
         [StringLength(1000)]
         public string? AdminNote { get; set; }
 
+        /// <summary>Müşteriyle ilgilenen eğitmen.</summary>
+        public int? InstructorId { get; set; }
+
         /// <summary>Aydınlatma metni müşteriye bildirildi (zorunlu).</summary>
         [Range(typeof(bool), "true", "true", ErrorMessage = "KVKK Aydınlatma Metni'nin müşteriye bildirildiğini işaretleyin.")]
         public bool KvkkInformed { get; set; } = true;
@@ -72,6 +75,16 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Models
         [StringLength(20)]
         public string? Phone { get; set; }
         public bool IsActive { get; set; } = true;
+
+        /// <summary>Panel girişi e-postası (boşsa eğitmen panele giremez).</summary>
+        [EmailAddress(ErrorMessage = "Geçerli bir e-posta yazın.")]
+        [StringLength(150)]
+        public string? Email { get; set; }
+        /// <summary>Yeni hesapta zorunlu; mevcut hesapta yazılırsa şifre değişir.</summary>
+        [StringLength(100)]
+        public string? Password { get; set; }
+        /// <summary>Yalnız gösterim: panel hesabı var mı.</summary>
+        public bool HasAccount { get; set; }
     }
 
     public class SessionFormModel
@@ -87,6 +100,12 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Models
         public int Capacity { get; set; }
         /// <summary>Kaç hafta tekrarlansın (1 = yalnız bu hafta).</summary>
         public int Weeks { get; set; } = 1;
+        /// <summary>Özel ders: sitede ve üye "Ayırt" listesinde görünmez.</summary>
+        public bool IsPrivate { get; set; }
+        /// <summary>Sitede "Dolu" göster (gösterim için; gerçek kayıtları etkilemez).</summary>
+        public bool ShowAsFull { get; set; }
+        /// <summary>Saat çakışması uyarısı görüldü, yine de kaydedilsin.</summary>
+        public bool Onay { get; set; }
         [StringLength(500)]
         public string? Note { get; set; }
     }
@@ -98,6 +117,50 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Models
         public List<Reservation> Reservations { get; init; } = new();
         public List<PackageDefinition> Definitions { get; init; } = new();
         public string CurrentConsentVersion { get; init; } = "1";
+        public List<Instructor> Instructors { get; init; } = new();
+        /// <summary>Paket numarası → paketteki dersler (kaçıncı ders).</summary>
+        public Dictionary<int, List<PackageLesson>> PackageLessons { get; init; } = new();
+        public bool CanEdit { get; init; }
+    }
+
+    /// <summary>Müşteri listesi satırı.</summary>
+    public class CustomerListRow
+    {
+        public Customer Customer { get; init; } = null!;
+        public string? InstructorName { get; init; }
+        public CustomerPackageSummary? Package { get; init; }
+        /// <summary>Yapılmış (geçmiş, iptal olmayan) ders sayısı; "kaçıncı derste".</summary>
+        public int DoneLessons { get; init; }
+        public DateTime? NextLesson { get; init; }
+    }
+
+    /// <summary>Çakışma uyarısı ekranı: aynı formu onayla yeniden gönderir.</summary>
+    public class CakismaOnayModel
+    {
+        public string Baslik { get; init; } = "Saat çakışması";
+        public string Mesaj { get; init; } = string.Empty;
+        public string FormAction { get; init; } = string.Empty;
+        public string GeriUrl { get; init; } = string.Empty;
+        public List<KeyValuePair<string, string>> Alanlar { get; init; } = new();
+        public List<LessonPlanItem> Items { get; init; } = new();
+        public bool Engel { get; init; }
+    }
+
+    /// <summary>Müşteriye ders planlama formu.</summary>
+    public class LessonPlanFormModel
+    {
+        public int CustomerPackageId { get; set; }
+        public ClassType ClassType { get; set; } = ClassType.AletliPilates;
+        public int? InstructorId { get; set; }
+        public DateTime? StartDate { get; set; }
+        public TimeSpan? Time { get; set; }
+        public List<DayOfWeek> Days { get; set; } = new();
+        public int Count { get; set; }
+        public int DurationMinutes { get; set; }
+        public int Capacity { get; set; }
+        public bool IsPrivate { get; set; } = true;
+        public string? Note { get; set; }
+        public bool Onay { get; set; }
     }
 
     public class ScheduleViewModel
@@ -107,5 +170,7 @@ namespace Mps2024.Project.WEB.UI.Areas.Admin.Models
         public List<Customer> Customers { get; init; } = new();
         public List<Instructor> Instructors { get; init; } = new();
         public SessionFormModel NewSession { get; init; } = new();
+        public Dictionary<int, List<PackageLesson>> PackageLessons { get; init; } = new();
+        public Dictionary<int, CustomerPackageSummary> Packages { get; init; } = new();
     }
 }

@@ -1,14 +1,16 @@
-@model List<Customer>
+@model List<CustomerListRow>
 @{
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
     ViewData["Title"] = "Müşteriler";
     var q = ViewBag.Q as string;
     var pasif = ViewBag.Pasif is true;
+    var secili = ViewBag.Egitmen as int?;
+    var egitmenler = ViewBag.Instructors as List<Instructor> ?? new List<Instructor>();
 }
 <section class="content-header">
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center flex-wrap">
-            <h1>Müşteriler</h1>
+            <h1>Müşteriler <small class="text-muted">@Model.Count kişi</small></h1>
             <a class="btn btn-danger" asp-action="Create"><i class="fas fa-plus"></i> Yeni müşteri</a>
         </div>
     </div>
@@ -20,6 +22,14 @@
             <div class="card-header">
                 <form method="get" asp-action="Index" class="form-inline">
                     <input type="search" name="q" value="@q" class="form-control mr-2 mb-2" placeholder="Ad, telefon veya e-posta" />
+                    <select name="egitmen" class="form-control mr-2 mb-2" title="İlgilenen eğitmen">
+                        <option value="" selected="@(secili == null)">Tüm eğitmenler</option>
+                        @foreach (var i in egitmenler)
+                        {
+                            <option value="@i.id" selected="@(secili == i.id)">@i.FullName@(Yetki.EgitmenId == i.id ? " (ben)" : "")</option>
+                        }
+                        <option value="0" selected="@(secili == 0)">Eğitmeni atanmamış</option>
+                    </select>
                     <div class="form-check mr-3 mb-2">
                         <input class="form-check-input" type="checkbox" name="pasif" value="true" id="pasif" @(pasif ? "checked" : "") />
                         <label class="form-check-label" for="pasif">Pasifleri de göster</label>
@@ -30,21 +40,55 @@
             <div class="card-body p-0 table-responsive">
                 <table class="table table-hover mb-0">
                     <thead>
-                        <tr><th>Ad soyad</th><th>Telefon</th><th>E-posta</th><th>Sağlık rızası</th><th>Durum</th><th></th></tr>
+                        <tr>
+                            <th>Ad soyad</th><th>Telefon</th><th>Eğitmen</th><th>Paket</th>
+                            <th title="Yapılan ders / paketteki ders">Kaçıncı ders</th>
+                            <th title="Yapılacak ders (planlı + planlanmamış)">Kalan</th>
+                            <th>Sonraki ders</th><th>Durum</th><th></th>
+                        </tr>
                     </thead>
                     <tbody>
                         @if (Model.Count == 0)
                         {
-                            <tr><td colspan="6" class="text-muted">Kayıt bulunamadı.</td></tr>
+                            <tr><td colspan="9" class="text-muted">Kayıt bulunamadı.</td></tr>
                         }
-                        @foreach (var c in Model)
+                        @foreach (var row in Model)
                         {
-                            <tr>
+                            var c = row.Customer;
+                            var p = row.Package;
+                            <tr class="@(c.IsActive ? "" : "text-muted")">
                                 <td><a asp-action="Detail" asp-route-id="@c.id">@c.FullName</a></td>
-                                <td><a href="tel:@c.Phone">@Mps2024.Project.Business.PhoneNumber.Format(c.Phone)</a></td>
-                                <td>@c.Email</td>
-                                <td>@(c.HealthConsentGiven ? "Var" : "Yok")</td>
-                                <td>@if (c.IsActive) { <span class="badge badge-success">Aktif</span> } else { <span class="badge badge-secondary">Pasif</span> }</td>
+                                <td class="text-nowrap"><a href="tel:@c.Phone">@Mps2024.Project.Business.PhoneNumber.Format(c.Phone)</a></td>
+                                <td>@(row.InstructorName ?? "-")@if (Yetki.EgitmenId.HasValue && c.InstructorId == Yetki.EgitmenId) { <span class="badge badge-danger ml-1">Benim</span> }</td>
+                                <td>
+                                    @if (p == null)
+                                    {
+                                        <span class="text-muted">Paket yok</span>
+                                    }
+                                    else
+                                    {
+                                        @p.Package.Name
+                                        <small class="d-block text-muted">son gün @Etiket.Tarih(p.Package.EndDate)</small>
+                                    }
+                                </td>
+                                <td>@(p == null ? "-" : $"{row.DoneLessons} / {p.Package.TotalLessons}")</td>
+                                <td>
+                                    @if (p != null)
+                                    {
+                                        <strong class="@(p.LessonsLeft <= 2 ? "text-danger" : "")">@p.LessonsLeft</strong>
+                                        @if (p.RemainingLessons > 0 && p.UpcomingLessons > 0) { <small class="d-block text-muted">@p.RemainingLessons planlanmadı</small> }
+                                    }
+                                    else { <span>-</span> }
+                                </td>
+                                <td class="text-nowrap">@(row.NextLesson.HasValue ? Etiket.TarihSaat(row.NextLesson.Value) : "-")</td>
+                                <td>
+                                    @if (!c.IsActive) { <span class="badge badge-secondary">Pasif</span> }
+                                    else if (p == null) { <span class="badge badge-light">Paketsiz</span> }
+                                    else if (p.Package.IsCancelled) { <span class="badge badge-secondary">Paket iptal</span> }
+                                    else if (p.IsExpired) { <span class="badge badge-warning">Paket süresi doldu</span> }
+                                    else if (p.LessonsLeft == 0) { <span class="badge badge-warning">Dersi bitti</span> }
+                                    else { <span class="badge badge-success">Aktif</span> }
+                                </td>
                                 <td class="text-right"><a class="btn btn-sm btn-outline-secondary" asp-action="Detail" asp-route-id="@c.id">Aç</a></td>
                             </tr>
                         }

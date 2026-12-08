@@ -23,14 +23,15 @@ namespace Mps2024.Project.WEB.UI.Controllers
 
         [HttpGet("sitemap.xml")]
         [ResponseCache(Duration = 3600)]
-        public async Task<IActionResult> Sitemap()
+        public async Task<IActionResult> Sitemap([FromServices] IStudioSettingService ayarlar, [FromServices] ISiteContentService icerik)
         {
             var adresler = new List<(string Yol, DateTime? Tarih)>
             {
                 ("/", null), ("/hizmetlerimiz", null), ("/hakkimizda", null), ("/galeri", null),
-                ("/ders-programi", null), ("/blog", null), ("/iletisim", null), ("/sss", null), ("/ilk-dersiniz", null),
+                ("/blog", null), ("/iletisim", null), ("/sss", null), ("/ilk-dersiniz", null),
                 ("/kvkk-aydinlatma-metni", null), ("/cerez-politikasi", null)
             };
+            if (Services.SiteProgrami.SayfaVar(ayarlar, icerik)) adresler.Add(("/ders-programi", null));
             foreach (var d in SiteSayfalari.Dersler)
                 adresler.Add((Url.Action(d.Action, "Services") ?? "", null));
             foreach (var e in SiteSayfalari.Egitmenler)

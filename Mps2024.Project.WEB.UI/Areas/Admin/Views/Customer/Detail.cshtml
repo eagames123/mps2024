@@ -1,3 +1,4 @@
+@inject Mps2024.Project.Business.Abstract.IStudioSettingService Ayarlar
 @model CustomerDetailViewModel
 @{
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
@@ -5,6 +6,11 @@
     ViewData["Title"] = c.FullName;
     ViewData["donus"] = Context.Request.Path.Value;
     var bugun = Mps2024.Project.Business.StudioClock.Today;
+    var simdi = Mps2024.Project.Business.StudioClock.Now;
+    var duzenler = Model.CanEdit;
+    var egitmenAdi = Model.Instructors.FirstOrDefault(i => i.id == c.InstructorId)?.FullName;
+    var planlanabilir = Model.Packages.Where(p => p.IsUsable).ToList();
+    var gunAdlari = new[] { (DayOfWeek.Monday, "Pzt"), (DayOfWeek.Tuesday, "Sal"), (DayOfWeek.Wednesday, "Çar"), (DayOfWeek.Thursday, "Per"), (DayOfWeek.Friday, "Cum"), (DayOfWeek.Saturday, "Cmt"), (DayOfWeek.Sunday, "Paz") };
 }
 <section class="content-header">
     <div class="container-fluid">
@@ -15,7 +21,14 @@
             </h1>
             <div>
                 <a class="btn btn-outline-secondary" asp-action="Index">Müşteriler</a>
-                <a class="btn btn-danger" asp-action="Edit" asp-route-id="@c.id"><i class="fas fa-edit"></i> Düzenle</a>
+                @if (duzenler)
+                {
+                    <a class="btn btn-danger" asp-action="Edit" asp-route-id="@c.id"><i class="fas fa-edit"></i> Düzenle</a>
+                }
+                else
+                {
+                    <span class="badge badge-secondary p-2" title="Eğitmenler yalnız kendi müşterilerini düzenleyebilir">Yalnız görüntüleme</span>
+                }
             </div>
         </div>
     </div>
@@ -29,6 +42,7 @@
                     <div class="card-header"><h3 class="card-title">Bilgiler</h3></div>
                     <div class="card-body">
                         <dl class="mb-0">
+                            <dt>İlgilenen eğitmen</dt><dd>@(egitmenAdi ?? "-")</dd>
                             <dt>Telefon</dt><dd><a href="tel:@c.Phone">@Mps2024.Project.Business.PhoneNumber.Format(c.Phone)</a></dd>
                             <dt>E-posta</dt><dd>@(c.Email ?? "-")</dd>
                             <dt>Adres</dt><dd>@(c.Address ?? "-")</dd>
@@ -37,7 +51,7 @@
                             <dt>Üye girişi</dt><dd>@(c.AppUserId.HasValue ? "Siteye en az bir kez giriş yaptı" : "Henüz giriş yapmadı")<small class="d-block text-muted">Sitede "Üye girişi"nden telefon veya e-postasıyla girer; kod e-postasına gelir.</small></dd>
                         </dl>
                     </div>
-                    <div class="card-footer">
+                    <div class="card-footer @(duzenler ? "" : "d-none")">
                         <form method="post" asp-action="SetActive" asp-route-id="@c.id" class="d-inline">
                             <input type="hidden" name="aktif" value="@(c.IsActive ? "false" : "true")" />
                             <button class="btn btn-sm btn-outline-secondary" type="submit">@(c.IsActive ? "Pasife al" : "Aktif yap")</button>
@@ -66,7 +80,10 @@
                                 if (c.HealthConsentRevokedAt.HasValue) { <small class="text-muted d-block">@Etiket.Tarih(c.HealthConsentRevokedAt.Value) tarihinde geri alındı</small> }
                             }
                         </p>
-                        @if (c.HealthConsentGiven)
+                        @if (!duzenler)
+                        {
+                        }
+                        else if (c.HealthConsentGiven)
                         {
                             <form method="post" asp-action="RevokeConsent" asp-route-id="@c.id" onsubmit="return confirm('Rıza geri alınacak ve boy, kilo, sağlık notu silinecek. Emin misiniz?');">
                                 <button class="btn btn-sm btn-outline-danger" type="submit">Rızayı geri al (sağlık bilgilerini sil)</button>
@@ -111,8 +128,8 @@
                                     <tr class="@(p.IsUsable ? "" : "text-muted")">
                                         <td>@p.Package.Name<small class="d-block">@Etiket.Ders(p.Package.ClassType)</small></td>
                                         <td>@Etiket.Tarih(p.Package.StartDate) - @Etiket.Tarih(p.Package.EndDate)</td>
-                                        <td>@p.UsedLessons / @p.Package.TotalLessons</td>
-                                        <td><strong>@p.RemainingLessons</strong></td>
+                                        <td title="Yapılan / planlı / toplam">@p.DoneLessons yapıldı<small class="d-block">@p.UpcomingLessons planlı / @p.Package.TotalLessons</small></td>
+                                        <td><strong>@p.LessonsLeft</strong>@if (p.RemainingLessons > 0 && !p.Package.IsCancelled) { <small class="d-block text-muted">@p.RemainingLessons planlanmadı</small> }</td>
                                         <td>
                                             @if (p.Package.IsCancelled) { <span class="badge badge-secondary">İptal</span> }
                                             else if (p.IsExpired) { <span class="badge badge-secondary">Süresi doldu</span> }
@@ -121,7 +138,7 @@
                                         </td>
                                         <td>@Etiket.Para(p.Package.PaidAmount)</td>
                                         <td class="text-nowrap">
-                                            @if (!p.Package.IsCancelled)
+                                            @if (!p.Package.IsCancelled && duzenler)
                                             {
                                                 <form method="post" asp-action="ChangeEndDate" asp-route-packageId="@p.Package.id" class="form-inline d-inline-flex">
                                                     <input type="hidden" name="customerId" value="@c.id" />
@@ -139,12 +156,53 @@
                                     {
                                         <tr class="text-muted"><td colspan="7"><small>Not: @p.Package.Note</small></td></tr>
                                     }
+                                    var dersler = Model.PackageLessons.TryGetValue(p.Package.id, out var pl) ? pl : new List<PackageLesson>();
+                                    if (dersler.Count > 0)
+                                    {
+                                        <tr>
+                                            <td colspan="7" class="p-0 border-top-0">
+                                                <details class="px-2 pb-2" @(p.IsUsable ? "open" : "")>
+                                                    <summary class="small text-muted">Paketteki dersler (@dersler.Count)</summary>
+                                                    <table class="table table-sm table-borderless mb-0 small">
+                                                        <thead><tr><th>#</th><th>Tarih</th><th>Ders</th><th>Durum</th><th>Tarihi değiştir</th></tr></thead>
+                                                        <tbody>
+                                                            @foreach (var d in dersler)
+                                                            {
+                                                                var tasinabilir = d.Status == ReservationStatus.Reserved && Yetki.KayitDuzenler(d.InstructorId, c.InstructorId);
+                                                                <tr class="@(d.IsPast || d.Status == ReservationStatus.Cancelled ? "text-muted" : "")">
+                                                                    <td class="text-nowrap"><strong>@d.Number.</strong> / @p.Package.TotalLessons</td>
+                                                                    <td class="text-nowrap">@Etiket.TarihSaat(d.StartTime) <span class="text-muted">@d.StartTime.ToString("ddd", new System.Globalization.CultureInfo("tr-TR"))</span></td>
+                                                                    <td>@Etiket.Ders(d.ClassType)@if (d.InstructorName != null) { <span class="text-muted"> · @d.InstructorName</span> }</td>
+                                                                    <td><span class="badge badge-@Etiket.DurumRenk(d.Status)">@Etiket.Durum(d.Status)</span>@if (d.Status == ReservationStatus.Cancelled) { <span class="text-muted"> (düştü)</span> }</td>
+                                                                    <td>
+                                                                        @if (tasinabilir)
+                                                                        {
+                                                                            <form method="post" asp-action="MoveReservation" asp-route-id="@d.ReservationId" class="form-inline flex-nowrap">
+                                                                                <input type="hidden" name="returnUrl" value="@ViewData["donus"]" />
+                                                                                <input type="date" name="yeniTarih" value="@d.StartTime.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width:140px" required />
+                                                                                <input type="time" name="yeniSaat" value="@d.StartTime.ToString("HH:mm")" class="form-control form-control-sm ml-1" style="width:95px" required />
+                                                                                <button class="btn btn-xs btn-outline-secondary ml-1" type="submit">Taşı</button>
+                                                                            </form>
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </details>
+                                            </td>
+                                        </tr>
+                                    }
                                 }
                             </tbody>
                         </table>
                     </div>
                     <div class="card-footer">
-                        @if (!c.IsActive)
+                        @if (!duzenler)
+                        {
+                            <span class="text-muted">Bu müşteri size atanmamış; paket ve ders işlemlerini müşterinin eğitmeni ya da yönetici yapar. (Kendi derslerinizdeki kayıtları yine yönetebilirsiniz.)</span>
+                        }
+                        else if (!c.IsActive)
                         {
                             <span class="text-muted">Pasif müşteriye paket tanımlanamaz.</span>
                         }
@@ -184,6 +242,99 @@
                     </div>
                 </div>
 
+                @if (duzenler && c.IsActive && planlanabilir.Count > 0)
+                {
+                    <div class="card card-outline card-danger" id="ders-planla">
+                        <div class="card-header"><h3 class="card-title"><i class="far fa-calendar-plus mr-1"></i> Ders planla</h3></div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-2">
+                                Paketteki dersleri tarihleriyle bir seferde girin (örn. her Pazartesi ve Çarşamba 10:00, 8 ders). Aynı saatte başka ders varsa
+                                önce uyarı çıkar, onaylarsanız yine eklenir. Sonradan her dersin tarihini yukarıdaki listeden "Taşı" ile değiştirebilirsiniz.
+                            </p>
+                            <form method="post" asp-action="PlanLessons" asp-route-id="@c.id" id="plan-form">
+                                <div class="form-row">
+                                    <div class="col-md-5 mb-2">
+                                        <label class="small mb-0">Paket</label>
+                                        <select name="CustomerPackageId" class="form-control form-control-sm" id="plan-paket">
+                                            @foreach (var p in planlanabilir)
+                                            {
+                                                <option value="@p.Package.id" data-tur="@(p.Package.ClassType?.ToString() ?? "")" data-kalan="@p.RemainingLessons" data-bas="@p.Package.StartDate.ToString("yyyy-MM-dd")" data-son="@p.Package.EndDate.ToString("yyyy-MM-dd")">@p.Package.Name (@p.RemainingLessons ders planlanabilir, son gün @Etiket.Tarih(p.Package.EndDate))</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <label class="small mb-0">Ders</label>
+                                        <select name="ClassType" class="form-control form-control-sm" id="plan-tur">
+                                            @foreach (var t in Etiket.DersTurleri)
+                                            {
+                                                <option value="@t">@Etiket.Ders(t)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="small mb-0">Eğitmen</label>
+                                        @if (Yetki.Yonetici)
+                                        {
+                                            <select name="InstructorId" class="form-control form-control-sm">
+                                                <option value="">-</option>
+                                                @foreach (var i in Model.Instructors.Where(x => x.IsActive))
+                                                {
+                                                    <option value="@i.id" selected="@(i.id == c.InstructorId)">@i.FullName</option>
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <input class="form-control form-control-sm" readonly value="@(Yetki.Egitmen?.FullName ?? "-")" />
+                                        }
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="small mb-0">İlk ders tarihi</label>
+                                        <input type="date" name="StartDate" value="@(bugun.AddDays(1).ToString("yyyy-MM-dd"))" class="form-control form-control-sm" id="plan-tarih" required />
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <label class="small mb-0">Saat</label>
+                                        <input type="time" name="Time" value="10:00" class="form-control form-control-sm" required />
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <label class="small mb-0">Kaç ders</label>
+                                        <input type="number" name="Count" min="1" max="100" value="@planlanabilir[0].RemainingLessons" class="form-control form-control-sm" id="plan-adet" required />
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <label class="small mb-0">Dakika</label>
+                                        <input type="number" name="DurationMinutes" min="10" max="240" value="@Ayarlar.GetInt(StudioSettingKeys.DefaultDurationMinutes, 50)" class="form-control form-control-sm" />
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="small mb-0">Kişi (kapasite)</label>
+                                        <input type="number" name="Capacity" min="0" max="50" value="0" class="form-control form-control-sm" title="0 = otomatik (kişisel antrenman 1, diğerleri ayarlardaki varsayılan)" />
+                                    </div>
+                                    <div class="col-12 mb-2">
+                                        <label class="small mb-0 d-block">Haftanın günleri <span class="text-muted">(hiçbiri seçilmezse ilk dersin günü)</span></label>
+                                        @foreach (var (gun, ad) in gunAdlari)
+                                        {
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="Days" value="@gun" id="gun-@gun" />
+                                                <label class="form-check-label" for="gun-@gun">@ad</label>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-8 mb-2">
+                                        <input type="text" name="Note" maxlength="500" class="form-control form-control-sm" placeholder="Not (isteğe bağlı)" />
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="IsPrivate" value="true" id="plan-ozel" checked />
+                                            <input type="hidden" name="IsPrivate" value="false" />
+                                            <label class="form-check-label small" for="plan-ozel" title="Sitedeki ders programında ve üyelerin Ayırt listesinde görünmez">Özel ders (sitede görünmesin)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-danger btn-sm" type="submit">Dersleri planla</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+
                 <div class="card">
                     <div class="card-header"><h3 class="card-title">Dersler</h3></div>
                     <div class="card-body p-0 table-responsive">
@@ -205,6 +356,7 @@
                                             @(r.CustomerPackage?.Name ?? "Paketsiz")
                                             <small class="d-block">@(r.DeductsLesson ? "Paketten düşüyor" : "Düşmüyor")</small>
                                         </td>
+                                        @{ ViewData["duzenler"] = Yetki.KayitDuzenler(s.InstructorId, c.InstructorId); }
                                         <td><partial name="_RezervasyonIslem" model="r" view-data="ViewData" /></td>
                                     </tr>
                                 }
@@ -216,3 +368,23 @@
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        // Ders planla: paket seçilince ders türü (pakete özelse) ve planlanabilir ders sayısı gelir
+        (function () {
+            var paket = document.getElementById('plan-paket');
+            if (!paket) return;
+            var tur = document.getElementById('plan-tur'), adet = document.getElementById('plan-adet'), tarih = document.getElementById('plan-tarih');
+            function guncelle() {
+                var o = paket.options[paket.selectedIndex];
+                adet.value = o.dataset.kalan; adet.max = o.dataset.kalan;
+                tarih.min = o.dataset.bas; tarih.max = o.dataset.son;
+                if (o.dataset.tur) { tur.value = o.dataset.tur; tur.disabled = false; Array.from(tur.options).forEach(function (x) { x.hidden = x.value !== o.dataset.tur; }); }
+                else { Array.from(tur.options).forEach(function (x) { x.hidden = false; }); }
+            }
+            paket.addEventListener('change', guncelle);
+            guncelle();
+        })();
+    </script>
+}

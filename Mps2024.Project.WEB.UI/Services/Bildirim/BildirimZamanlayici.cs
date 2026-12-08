@@ -6,8 +6,9 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
     /// <summary>
     /// 5 dakikada bir zamanı gelen bildirimleri kuyruğa ekler (her biri NotificationLogs ile bir kez):
     /// - Önceki akşam 20:00'den sonra: yarınki dersler için hatırlatma
-    /// - Dersten 2 saat önce: hatırlatma (ders 2 saatten kısa süre önce ayırtıldıysa gönderilmez)
-    /// - 09:00-21:00 arası: paketinde 1 ders kalan / dersi biten / 7 gün içinde biten paket
+    /// - Dersten X saat önce (Ayarlar: ReminderHoursBefore, varsayılan 2; 0 = kapalı): hatırlatma (ders bundan kısa süre önce ayırtıldıysa gönderilmez)
+    /// - 09:00-21:00 arası: paketinde N ders kalan (Ayarlar: PackageWarnRemaining, varsayılan 2 → 2 ve 1 kalınca ayrı ayrı) /
+    ///   dersi biten / 7 gün içinde biten paket. "Kalan" = yapılacak ders (planlanmamış + ileri tarihli planlı dersler)
     /// Not: Paylaşımlı hostingde site uzun süre ziyaret edilmezse uyuyabilir; o sırada bu servis de durur
     /// (canlıda dışarıdan düzenli "ping" ya da hosting'in "always on" ayarı gerekir, notlarda).
     /// </summary>
@@ -56,7 +57,10 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             var servis = sp.GetRequiredService<INotificationService>();
             var paketler = sp.GetRequiredService<IPackageService>();
             var bildirimci = sp.GetRequiredService<Bildirimci>();
+            var ayarlar = sp.GetRequiredService<IStudioSettingService>();
             var now = StudioClock.Now;
+            var saatOnce = Math.Clamp(ayarlar.GetInt(Entities.Entities.Concrete.StudioSettingKeys.ReminderHoursBefore, 2), 0, 12);
+            var paketEsik = Math.Clamp(ayarlar.GetInt(Entities.Entities.Concrete.StudioSettingKeys.PackageWarnRemaining, 2), 0, 10);
 
             // 1) Önceki akşam hatırlatması
             if (now.Hour >= 20)
@@ -71,10 +75,10 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
                 }
             }
 
-            // 2) 2 saat önce hatırlatma
-            foreach (var t in servis.GetReservationsStarting(now, now.AddHours(2)))
+            // 2) X saat önce hatırlatma
+            foreach (var t in saatOnce == 0 ? Enumerable.Empty<Business.Results.NotificationTarget>() : servis.GetReservationsStarting(now, now.AddHours(saatOnce)))
             {
-                if (t.ReservationCreatedAt > t.StartTime.AddHours(-2)) continue;
+                if (t.ReservationCreatedAt > t.StartTime.AddHours(-saatOnce)) continue;
                 if (servis.TryMarkSent($"2saat:{t.ReservationId}:{t.StartTime:yyyyMMddHHmm}"))
                     bildirimci.IkiSaatHatirlatmasi(t);
             }
@@ -82,19 +86,20 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             // 3) Paket bitiyor (gece rahatsız etmesin)
             if (now.Hour >= 9 && now.Hour < 21)
             {
-                foreach (var p in paketler.GetEndingSoon(7, 1))
+                foreach (var p in paketler.GetEndingSoon(7, paketEsik))
                 {
                     var c = p.Package.Customer;
                     if (c == null || !c.IsActive) continue;
                     // Müşterinin kullanılabilir başka paketi varsa uyarmaya gerek yok
                     if (paketler.GetCustomerPackages(c.id).Any(o => o.Package.id != p.Package.id && o.IsUsable)) continue;
 
-                    var dersAzaldi = p.RemainingLessons <= 1;
+                    var kalan = p.LessonsLeft;
+                    var dersAzaldi = kalan <= paketEsik;
                     var anahtar = dersAzaldi
-                        ? $"paket-ders:{p.Package.id}:{p.RemainingLessons}"
+                        ? $"paket-ders:{p.Package.id}:{kalan}"
                         : $"paket-tarih:{p.Package.id}:{p.Package.EndDate:yyyyMMdd}";
                     if (servis.TryMarkSent(anahtar))
-                        bildirimci.PaketBitiyor(c, p.Package.Name, p.RemainingLessons, p.Package.EndDate, dersAzaldi);
+                        bildirimci.PaketBitiyor(c, p.Package.Name, kalan, p.Package.EndDate, dersAzaldi);
                 }
             }
 

@@ -1,3 +1,4 @@
+@inject Mps2024.Project.Business.Abstract.IStudioSettingService ProgramAyar
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
@@ -81,7 +82,10 @@
                     <ul class="navbar-nav ms-auto align-items-xl-center">
                         <li class="nav-item"><a class="nav-link @Active("Home")" aria-current="@Current("Home")" asp-controller="Home" asp-action="Index">Anasayfa</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Services")" aria-current="@Current("Services")" asp-controller="Services" asp-action="Index">Hizmetlerimiz</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Program")" aria-current="@Current("Program")" asp-controller="Program" asp-action="Index">Ders Programı</a></li>
+                        @if (Mps2024.Project.WEB.UI.Services.SiteProgrami.SayfaVar(ProgramAyar, Icerik))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("Program")" aria-current="@Current("Program")" asp-controller="Program" asp-action="Index">Ders Programı</a></li>
+                        }
                         <li class="nav-item"><a class="nav-link @Active("About")" aria-current="@Current("About")" asp-controller="About" asp-action="Index">Hakkımızda</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Gallery")" aria-current="@Current("Gallery")" asp-controller="Gallery" asp-action="Index">Galeri</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Blog")" aria-current="@Current("Blog")" asp-controller="Blog" asp-action="Index">Blog</a></li>

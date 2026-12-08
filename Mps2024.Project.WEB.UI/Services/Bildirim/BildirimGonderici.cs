@@ -48,6 +48,7 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
                     {
                         await PushGonderAsync(is_);
                         await EpostaGonderAsync(is_);
+                        await SmsGonderAsync(is_);
                     }
                     catch (Exception ex)
                     {
@@ -58,6 +59,25 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
             catch (OperationCanceledException)
             {
                 // site kapanıyor
+            }
+        }
+
+        private async Task SmsGonderAsync(BildirimIsi is_)
+        {
+            if (is_.SmsNumaralari == null || is_.SmsNumaralari.Count == 0) return;
+            using var scope = _scopes.CreateScope();
+            var sms = scope.ServiceProvider.GetRequiredService<ISmsGonderici>();
+            if (!sms.Acik) return;
+            foreach (var numara in is_.SmsNumaralari.Distinct())
+            {
+                try
+                {
+                    await sms.GonderAsync(numara, is_.Mesaj.Metin);
+                }
+                catch (Exception ex)
+                {
+                    _log.LogWarning(ex, "SMS gönderilemedi: {Baslik}", is_.Mesaj.Baslik);
+                }
             }
         }
 

@@ -3,6 +3,11 @@
     // Yoklama / iptal / paketten düşme düğmeleri. Dönüş adresi ViewData["donus"] ile gelir.
     var donus = ViewData["donus"] as string ?? "";
 }
+@if (ViewData["duzenler"] is false)
+{
+    // Eğitmen: başka eğitmenin dersi ve müşterisi → yalnız görüntüleme
+    return;
+}
 <div class="d-flex flex-wrap" style="gap:4px">
     @if (Model.Status != ReservationStatus.Cancelled)
     {

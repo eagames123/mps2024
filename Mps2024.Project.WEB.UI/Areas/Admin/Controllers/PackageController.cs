@@ -1,3 +1,5 @@
+using Mps2024.Project.WEB.UI.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -6,6 +8,7 @@ using Mps2024.Project.WEB.UI.Areas.Admin.Models;
 namespace Mps2024.Project.WEB.UI.Areas.Admin.Controllers
 {
     /// <summary>Satılan paket türleri (ders sayısı, geçerlilik, panelde görünen fiyat).</summary>
+    [Authorize(Roles = AppRoles.Admin)] // site içeriği ve stüdyo tanımları yalnız yönetici
     [Area("Admin")]
     public class PackageController : PanelControllerBase
     {

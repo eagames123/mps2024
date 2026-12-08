@@ -7,6 +7,10 @@ namespace Mps2024.Project.Business.Abstract
     {
         Task<List<Instructor>> GetAllAsync(bool onlyActive = false);
         Instructor? GetById(int id);
+        /// <summary>Panel hesabına bağlı eğitmen (eğitmen girişi).</summary>
+        Instructor? GetByAppUserId(int appUserId);
+        /// <summary>Eğitmeni panel giriş hesabına bağlar (null: bağlantıyı kaldırır).</summary>
+        OperationResult LinkAppUser(int instructorId, int? appUserId);
         OperationResult Add(Instructor instructor);
         OperationResult Update(Instructor instructor);
     }

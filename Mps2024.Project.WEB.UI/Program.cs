@@ -85,6 +85,9 @@ builder.Services.AddScoped<IInstructorService, InstructorManager>();
 builder.Services.AddScoped<IPackageService, PackageManager>();
 builder.Services.AddScoped<IClassSessionService, ClassSessionManager>();
 builder.Services.AddScoped<IReservationService, ReservationManager>();
+builder.Services.AddScoped<ILessonPlanService, LessonPlanManager>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Mps2024.Project.WEB.UI.Services.PanelYetki>();
 
 // İçerik yönetimi + blog (6e. adım)
 builder.Services.AddScoped<ISiteContentDal, EfSiteContentDal>();
@@ -111,6 +114,7 @@ builder.Services.AddScoped<IPushSubscriptionDal, EfPushSubscriptionDal>();
 builder.Services.AddScoped<INotificationLogDal, EfNotificationLogDal>();
 builder.Services.AddScoped<INotificationService, NotificationManager>();
 builder.Services.AddScoped<Bildirimci>();
+builder.Services.AddScoped<ISmsGonderici, SmsKapali>(); // SMS sağlayıcı seçilince değişecek (Services/Bildirim/SmsGonderici.cs)
 builder.Services.AddSingleton<BildirimKuyrugu>();
 builder.Services.AddHostedService<BildirimGonderici>();
 builder.Services.AddSingleton<BildirimZamanlayici>();

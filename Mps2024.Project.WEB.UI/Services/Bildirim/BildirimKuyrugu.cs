@@ -22,8 +22,9 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
 
     public record EpostaAlici(string Adres, string Ad);
 
-    /// <summary>Tek bir gönderim işi: hangi hesapların telefonlarına, hangi e-postalara.</summary>
-    public record BildirimIsi(BildirimMesaji Mesaj, IReadOnlyList<int> PushHesaplari, IReadOnlyList<EpostaAlici> Epostalar);
+    /// <summary>Tek bir gönderim işi: hangi hesapların telefonlarına, hangi e-postalara, (SMS açıksa) hangi numaralara.</summary>
+    public record BildirimIsi(BildirimMesaji Mesaj, IReadOnlyList<int> PushHesaplari, IReadOnlyList<EpostaAlici> Epostalar,
+        IReadOnlyList<string>? SmsNumaralari = null);
 
     /// <summary>
     /// İstek sırasında oluşan bildirimler buraya eklenir, BildirimGonderici arka planda gönderir
@@ -36,7 +37,7 @@ namespace Mps2024.Project.WEB.UI.Services.Bildirim
 
         public void Ekle(BildirimIsi is_)
         {
-            if (is_.PushHesaplari.Count == 0 && is_.Epostalar.Count == 0) return;
+            if (is_.PushHesaplari.Count == 0 && is_.Epostalar.Count == 0 && (is_.SmsNumaralari?.Count ?? 0) == 0) return;
             _kanal.Writer.TryWrite(is_);
         }
 

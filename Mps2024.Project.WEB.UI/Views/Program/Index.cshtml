@@ -19,6 +19,18 @@
         @if (TempData["uyeMesaj"] is string mesaj) { <p class="mp-notice" role="status">@mesaj</p> }
         @if (TempData["uyeHata"] is string hata) { <p class="mp-notice mp-notice-error" role="alert">@hata</p> }
 
+        @{ var bilgi = Icerik.Html("program.kapaliYazi"); }
+        @if (!string.IsNullOrWhiteSpace(bilgi))
+        {
+            <div class="mp-prose mb-4">@Html.Raw(bilgi)</div>
+        }
+        @if (!Model.ProgramVisible)
+        {
+            <p class="mp-program-info">Bilgi ve kayıt için: <a href="@Icerik.TelefonHref()">@Icerik.Metin("iletisim.telefon")</a> · <a asp-controller="Contact" asp-action="Index">Bize yazın</a></p>
+        }
+        else
+        {
+
         <div class="mp-program-nav">
             @if (Model.WeekIndex > 0)
             {
@@ -69,7 +81,8 @@
                             {
                                 var s = d.Session;
                                 var kayitli = Model.BookedSessionIds.Contains(s.id);
-                                <li class="mp-program-item @(d.IsFull && !kayitli ? "is-full" : "")">
+                                var dolu = d.IsFull || s.ShowAsFull;
+                                <li class="mp-program-item @(dolu && !kayitli ? "is-full" : "")">
                                     <div class="mp-program-time">@s.StartTime.ToString("HH:mm")<small>@s.DurationMinutes dk</small></div>
                                     <div class="mp-program-body">
                                         <div class="mp-program-type">@Etiket.Ders(s.ClassType)</div>
@@ -80,7 +93,7 @@
                                         {
                                             <span class="mp-program-badge is-booked">Kayıtlısınız</span>
                                         }
-                                        else if (d.IsFull)
+                                        else if (dolu)
                                         {
                                             <span class="mp-program-badge">Dolu</span>
                                         }
@@ -101,6 +114,7 @@
                     </div>
                 }
             </div>
+        }
         }
     </div>
 </section>

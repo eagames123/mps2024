@@ -1,4 +1,4 @@
-﻿using Mps2024.Project.Business.Results;
+using Mps2024.Project.Business.Results;
 using Mps2024.Project.Entities.Entities.Concrete;
 using Mps2024.Project.Entities.Entities.Enums;
 
@@ -27,6 +27,9 @@ namespace Mps2024.Project.Business.Abstract
         /// <summary>Bu ders türü ve tarih için kullanılabilecek, bitişi en yakın paketi bulur (yoksa null).</summary>
         CustomerPackageSummary? FindUsablePackage(int customerId, ClassType classType, DateTime lessonDate);
         int GetUsedLessons(int customerPackageId);
+
+        /// <summary>Müşteri listesi için: her müşterinin şu anki paketi (geçerli olanlardan bitişi en yakın; yoksa en son paket).</summary>
+        Dictionary<int, CustomerPackageSummary> GetCurrentPackages(IEnumerable<int> customerIds);
 
         /// <summary>
         /// Müşterinin kayıt olabileceği dersler: boş yeri olan ve kullanılabilir paketlerinden en az biri

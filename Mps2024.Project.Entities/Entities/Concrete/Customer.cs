@@ -38,6 +38,10 @@ namespace Mps2024.Project.Entities.Entities.Concrete
         /// <summary>Yönetici notu (sağlık bilgisi yazılmamalı; onun için HealthNote var).</summary>
         public string? AdminNote { get; set; }
 
+        /// <summary>Müşteriyle ilgilenen (sorumlu) eğitmen. Eğitmen rolü yalnız kendi müşterilerini düzenleyebilir.</summary>
+        public int? InstructorId { get; set; }
+        public Instructor? Instructor { get; set; }
+
         public bool IsActive { get; set; } = true;
         /// <summary>Ders hatırlatma / kayıt / iptal / paket e-postaları (müşteri Hesabım'dan kapatabilir).</summary>
         public bool EmailNotifications { get; set; } = true;

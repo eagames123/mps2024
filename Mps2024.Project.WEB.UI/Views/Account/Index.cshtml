@@ -37,10 +37,10 @@
             {
                 <div class="col-md-6 col-lg-4">
                     <div class="mp-account-card">
-                        <div class="mp-account-big">@p.RemainingLessons</div>
+                        <div class="mp-account-big">@p.LessonsLeft</div>
                         <div class="mp-account-label">kalan ders</div>
                         <div class="mp-account-name">@p.Package.Name</div>
-                        <div class="mp-account-meta">@p.UsedLessons / @p.Package.TotalLessons ders kullanıldı</div>
+                        <div class="mp-account-meta">@p.DoneLessons / @p.Package.TotalLessons ders yapıldı@(p.UpcomingLessons > 0 ? $", {p.UpcomingLessons} ders planlı" : "")</div>
                         <div class="mp-account-meta">Son gün: <strong>@Etiket.Tarih(p.Package.EndDate)</strong></div>
                     </div>
                 </div>

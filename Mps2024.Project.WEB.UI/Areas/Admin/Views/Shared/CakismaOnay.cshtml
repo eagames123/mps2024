@@ -1,0 +1,58 @@
+@model CakismaOnayModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = Model.Baslik;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    string Saat(DateTime d, int dk) => d.ToString("HH:mm", tr) + "-" + d.AddMinutes(dk).ToString("HH:mm", tr);
+}
+<section class="content-header">
+    <div class="container-fluid"><h1>@Model.Baslik</h1></div>
+</section>
+<section class="content">
+    <div class="container-fluid">
+        <div class="card card-outline @(Model.Engel ? "card-danger" : "card-warning")" style="max-width:900px">
+            <div class="card-body">
+                <p class="lead mb-3"><i class="fas fa-exclamation-triangle @(Model.Engel ? "text-danger" : "text-warning") mr-1"></i> @Model.Mesaj</p>
+                <table class="table table-sm">
+                    <thead><tr><th>Eklenecek / yeni saat</th><th>Durum</th><th>Aynı saatteki dersler</th></tr></thead>
+                    <tbody>
+                        @foreach (var i in Model.Items)
+                        {
+                            <tr class="@(i.Conflicts.Count > 0 ? (i.Conflicts.Any(c => c.SameCustomer) ? "table-danger" : "table-warning") : "")">
+                                <td class="text-nowrap">@i.StartTime.ToString("dd.MM.yyyy ddd HH:mm", tr)</td>
+                                <td>
+                                    @if (i.Conflicts.Any(c => c.SameCustomer)) { <span class="badge badge-danger">Müşterinin dersi var</span> }
+                                    else if (i.Conflicts.Count > 0) { <span class="badge badge-warning">Çakışma</span> }
+                                    else if (i.ExistingSessionId.HasValue) { <span class="badge badge-info">Mevcut derse eklenecek</span> }
+                                    else { <span class="badge badge-success">Uygun</span> }
+                                </td>
+                                <td>
+                                    @foreach (var c in i.Conflicts)
+                                    {
+                                        <div>
+                                            @Saat(c.StartTime, c.DurationMinutes) @Etiket.Ders(c.ClassType)
+                                            <span class="text-muted">· @(c.InstructorName ?? "eğitmen yok")</span>
+                                            @if (c.SameCustomer) { <strong class="text-danger"> (bu müşteri kayıtlı)</strong> }
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (!Model.Engel)
+                {
+                    <form method="post" action="@Model.FormAction" class="d-inline" asp-antiforgery="true">
+                        @foreach (var a in Model.Alanlar)
+                        {
+                            <input type="hidden" name="@a.Key" value="@a.Value" />
+                        }
+                        <button type="submit" class="btn btn-warning"><i class="fas fa-check mr-1"></i> Uyarıyı gördüm, yine de kaydet</button>
+                    </form>
+                }
+                <a class="btn btn-outline-secondary" href="@Model.GeriUrl">Vazgeç, geri dön</a>
+            </div>
+        </div>
+    </div>
+</section>

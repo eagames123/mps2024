@@ -155,8 +155,10 @@ namespace Mps2024.Project.Business.Content
                 SeoBaslik("iletisim", "İletişim"),
                 SeoAciklama("iletisim", "Marvel Pilates Studio iletişim: 0216 325 97 00, Altunizade, Üsküdar / İstanbul. Ders bilgisi için bize yazın.")
             }),
-            new("program", "Ders programı sayfası", "/ders-programi", "Derslerin kendisi panelde \"Ders takvimi\"nden girilir.", new[]
+            new("program", "Ders programı sayfası", "/ders-programi", "Derslerin kendisi panelde \"Ders takvimi\"nden girilir. Programın sitede görünmesi: Ayarlar > \"Sitede ders programı gösterilsin\" (varsayılan Hayır). Program kapalıyken aşağıdaki \"Program kapalıyken yazı\" görünür; o da boşsa sayfa ve menüdeki bağlantı gizlenir.", new[]
             {
+                new ContentField("program.kapaliYazi", "Program kapalıyken yazı (isteğe bağlı)", ContentKind.Html, "",
+                    "Ders programı sitede gösterilmezken sayfada bu yazı görünür (örn. ders saatlerimiz, nasıl kayıt olunur). Program açıkken programın üstünde görünür. Boşsa görünmez.", 4000),
                 new ContentField("program.baslik", "Sayfa başlığı", ContentKind.Text, "Ders programı", MaxLength: 60),
                 new ContentField("program.yazi", "Başlık altı yazı", ContentKind.TextArea, "Gruplarımız en fazla 3 kişilik. Derse katılmak için üye girişi yapıp yerinizi ayırtabilir ya da bizi arayabilirsiniz.", MaxLength: 400),
                 SeoBaslik("program", "Ders programı"),

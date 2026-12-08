@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Mps2024.Project.Business;
 using Mps2024.Project.Business.Abstract;
@@ -21,10 +21,12 @@ namespace Mps2024.Project.WEB.UI.Controllers
         private readonly IReservationService _reservations;
         private readonly IStudioSettingService _settings;
         private readonly UserManager<AppUser> _users;
+        private readonly ISiteContentService _icerik;
 
         public ProgramController(IClassSessionService sessions, ICustomerService customers, IPackageService packages,
-            IReservationService reservations, IStudioSettingService settings, UserManager<AppUser> users)
+            IReservationService reservations, IStudioSettingService settings, UserManager<AppUser> users, ISiteContentService icerik)
         {
+            _icerik = icerik;
             _sessions = sessions;
             _customers = customers;
             _packages = packages;
@@ -37,11 +39,14 @@ namespace Mps2024.Project.WEB.UI.Controllers
         [HttpGet("ders-programi")]
         public async Task<IActionResult> Index(int hafta = 0)
         {
+            // Program varsayılan kapalı (elle açılır); kapalıyken yalnız bilgi yazısı, o da yoksa sayfa yok
+            var programAcik = SiteProgrami.ProgramAcik(_settings);
+            if (!programAcik && !SiteProgrami.BilgiYazisiVar(_icerik)) return NotFound();
             hafta = Math.Clamp(hafta, 0, MaxWeeksAhead - 1);
             var now = StudioClock.Now;
             var basla = StudioClock.WeekStart(now).AddDays(7 * hafta);
-            var dersler = (await _sessions.GetSessionsAsync(basla, basla.AddDays(7)))
-                .Where(s => !s.Session.IsCancelled && s.Session.StartTime > now)
+            var dersler = !programAcik ? new List<Business.Results.ClassSessionSummary>() : (await _sessions.GetSessionsAsync(basla, basla.AddDays(7)))
+                .Where(s => !s.Session.IsCancelled && !s.Session.IsPrivate && s.Session.StartTime > now)
                 .ToList();
 
             var model = new ProgramViewModel
@@ -49,11 +54,12 @@ namespace Mps2024.Project.WEB.UI.Controllers
                 WeekIndex = hafta,
                 MaxWeeks = MaxWeeksAhead,
                 WeekStart = basla,
-                Sessions = dersler
+                Sessions = dersler,
+                ProgramVisible = programAcik
             };
 
             // Üye girişi yapılmışsa: kayıtlı olduğu dersler ve kayıt olabileceği ders türleri
-            var musteri = await CurrentCustomerAsync();
+            var musteri = programAcik ? await CurrentCustomerAsync() : null;
             if (musteri != null)
             {
                 var kayitlar = await _reservations.GetCustomerReservationsAsync(musteri.id);

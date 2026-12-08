@@ -17,7 +17,7 @@ namespace Mps2024.Project.DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.2")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -363,9 +363,15 @@ namespace Mps2024.Project.DataAccess.Migrations
                     b.Property<bool>("IsCancelled")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("ShowAsFull")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");
@@ -488,6 +494,9 @@ namespace Mps2024.Project.DataAccess.Migrations
                     b.Property<int?>("HeightCm")
                         .HasColumnType("int");
 
+                    b.Property<int?>("InstructorId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -515,6 +524,8 @@ namespace Mps2024.Project.DataAccess.Migrations
                     b.HasIndex("Email")
                         .IsUnique()
                         .HasFilter("[Email] IS NOT NULL");
+
+                    b.HasIndex("InstructorId");
 
                     b.HasIndex("Phone")
                         .IsUnique();
@@ -1058,6 +1069,27 @@ namespace Mps2024.Project.DataAccess.Migrations
                             Description = "KVKK başvuruları için e-posta",
                             Key = "LegalEmail",
                             Value = "info@marvelpilatesstudio.com"
+                        },
+                        new
+                        {
+                            id = 11,
+                            Description = "Sitede ders programı gösterilsin (Hayır ise yalnız İçerik > Ders programı > \"Program kapalıyken yazı\" görünür; o da boşsa sayfa ve menü bağlantısı gizlenir)",
+                            Key = "SiteScheduleVisible",
+                            Value = "false"
+                        },
+                        new
+                        {
+                            id = 12,
+                            Description = "Paketinde kaç ders kalınca müşteriye yenileme bildirimi gitsin (2 yazılırsa 2 ve 1 ders kalınca ayrı ayrı gider)",
+                            Key = "PackageWarnRemaining",
+                            Value = "2"
+                        },
+                        new
+                        {
+                            id = 13,
+                            Description = "Dersten kaç saat önce hatırlatma gitsin (0 = gitmesin; önceki akşam 20:00 hatırlatması ayrıca gider)",
+                            Key = "ReminderHoursBefore",
+                            Value = "2"
                         });
                 });
 
@@ -1139,7 +1171,14 @@ namespace Mps2024.Project.DataAccess.Migrations
                         .HasForeignKey("AppUserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Mps2024.Project.Entities.Entities.Concrete.Instructor", "Instructor")
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("AppUser");
+
+                    b.Navigation("Instructor");
                 });
 
             modelBuilder.Entity("Mps2024.Project.Entities.Entities.Concrete.CustomerPackage", b =>

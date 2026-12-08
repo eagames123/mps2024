@@ -22,6 +22,12 @@ namespace Mps2024.Project.Entities.Entities.Concrete
         public const string CustomerSelfCancel = "CustomerSelfCancel";
         /// <summary>Geçerli açık rıza metni sürümü.</summary>
         public const string HealthConsentVersion = "HealthConsentVersion";
+        /// <summary>Sitede ders programı (haftalık dersler) gösterilsin mi? Varsayılan hayır.</summary>
+        public const string SiteScheduleVisible = "SiteScheduleVisible";
+        /// <summary>Paketinde bu kadar (ve daha az) ders kalınca müşteriye "paket yenileme" bildirimi.</summary>
+        public const string PackageWarnRemaining = "PackageWarnRemaining";
+        /// <summary>Dersten kaç saat önce hatırlatma gönderilsin (0 = gönderilmesin).</summary>
+        public const string ReminderHoursBefore = "ReminderHoursBefore";
 
         // --- Veri sorumlusu / stüdyo kimliği (KVKK metinlerinde ve sitede gösterilir; panelden düzenlenir) ---
         public const string LegalTitle = "LegalTitle";

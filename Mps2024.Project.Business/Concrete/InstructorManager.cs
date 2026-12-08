@@ -1,4 +1,4 @@
-﻿using Mps2024.Project.Business.Abstract;
+using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -21,6 +21,19 @@ namespace Mps2024.Project.Business.Concrete
         }
 
         public Instructor? GetById(int id) => _dal.Get(x => x.id == id);
+
+        public Instructor? GetByAppUserId(int appUserId) => _dal.Query().FirstOrDefault(x => x.AppUserId == appUserId);
+
+        public OperationResult LinkAppUser(int instructorId, int? appUserId)
+        {
+            var i = _dal.Get(x => x.id == instructorId);
+            if (i == null) return OperationResult.Fail("Eğitmen bulunamadı.");
+            if (appUserId.HasValue && _dal.Query().Any(x => x.AppUserId == appUserId && x.id != instructorId))
+                return OperationResult.Fail("Bu giriş hesabı başka bir eğitmene bağlı.");
+            i.AppUserId = appUserId;
+            _dal.Update(i);
+            return OperationResult.Ok("Eğitmenin panel hesabı güncellendi.", i.id);
+        }
 
         public OperationResult Add(Instructor instructor)
         {

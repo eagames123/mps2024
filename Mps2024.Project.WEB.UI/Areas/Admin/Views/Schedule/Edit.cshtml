@@ -3,6 +3,7 @@
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
     ViewData["Title"] = "Dersi düzenle";
     var egitmenler = ViewBag.Instructors as List<Instructor> ?? new List<Instructor>();
+    var detay = ViewBag.Detay as ClassSessionSummary;
 }
 <section class="content-header">
     <div class="container-fluid"><h1>Dersi düzenle</h1></div>
@@ -34,7 +35,7 @@
                     </div>
                     <div class="form-group">
                         <label>Eğitmen</label>
-                        <select name="InstructorId" class="form-control">
+                        <select name="InstructorId" class="form-control" disabled="@(!Yetki.Yonetici)" title="@(Yetki.Yonetici ? "" : "Dersi başka eğitmene yalnız yönetici verebilir")">
                             <option value="">-</option>
                             @foreach (var i in egitmenler)
                             {
@@ -56,6 +57,24 @@
                         <label>Not</label>
                         <input type="text" name="Note" value="@Model.Note" maxlength="500" class="form-control" />
                     </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="IsPrivate" value="true" id="ozel" checked="@Model.IsPrivate" />
+                        <input type="hidden" name="IsPrivate" value="false" />
+                        <label class="form-check-label" for="ozel">Özel ders (sitedeki programda ve üyelerin Ayırt listesinde görünmez)</label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="ShowAsFull" value="true" id="dolu" checked="@Model.ShowAsFull" />
+                        <input type="hidden" name="ShowAsFull" value="false" />
+                        <label class="form-check-label" for="dolu">Sitede "Dolu" göster (gerçek kayıtları etkilemez)</label>
+                    </div>
+                    @if (detay != null && detay.ActiveReservations.Count > 0)
+                    {
+                        <p class="small text-muted">
+                            Kayıtlı: @string.Join(", ", detay.ActiveReservations.Select(r => r.Customer?.FullName)).
+                            Saat değişirse aynı saatte başka ders varsa uyarı çıkar; değişiklik bu derse kayıtlı herkes için geçerlidir
+                            (tek kişiyi taşımak için ders takviminde kişinin altındaki "Tarihini değiştir"i kullanın).
+                        </p>
+                    }
                     <button class="btn btn-danger" type="submit">Kaydet</button>
                     <a class="btn btn-link" asp-action="Index" asp-route-tarih="@(Model.Date?.ToString("yyyy-MM-dd"))">Vazgeç</a>
                 </form>

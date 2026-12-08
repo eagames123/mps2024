@@ -3,6 +3,7 @@
     Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
     ViewData["Title"] = "Eğitmenler";
     var liste = ViewBag.List as List<Instructor> ?? new List<Instructor>();
+    var hesaplar = ViewBag.Accounts as Dictionary<int, string> ?? new Dictionary<int, string>();
 }
 <section class="content-header">
     <div class="container-fluid"><h1>Eğitmenler</h1></div>
@@ -15,17 +16,18 @@
                 <div class="card">
                     <div class="card-body p-0">
                         <table class="table table-sm mb-0">
-                            <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Durum</th><th></th></tr></thead>
+                            <thead><tr><th>Ad soyad</th><th>Telefon</th><th>Panel girişi</th><th>Durum</th><th></th></tr></thead>
                             <tbody>
                                 @if (liste.Count == 0)
                                 {
-                                    <tr><td colspan="4" class="text-muted">Henüz eğitmen yok.</td></tr>
+                                    <tr><td colspan="5" class="text-muted">Henüz eğitmen yok.</td></tr>
                                 }
                                 @foreach (var i in liste)
                                 {
                                     <tr class="@(i.IsActive ? "" : "text-muted")">
                                         <td>@i.FullName</td>
                                         <td>@i.Phone</td>
+                                        <td>@(hesaplar.TryGetValue(i.id, out var ep) ? ep : "-")</td>
                                         <td>@(i.IsActive ? "Aktif" : "Pasif")</td>
                                         <td><a class="btn btn-xs btn-outline-secondary" asp-action="Index" asp-route-id="@i.id">Düzenle</a></td>
                                     </tr>
@@ -49,6 +51,23 @@
                             <div class="form-group">
                                 <label asp-for="Phone">Telefon</label>
                                 <input asp-for="Phone" class="form-control" maxlength="20" />
+                            </div>
+                            <hr />
+                            <h6>Panel girişi <small class="text-muted">(isteğe bağlı)</small></h6>
+                            <p class="small text-muted mb-2">
+                                Eğitmen bu e-posta ve şifreyle <a href="/giris-yap" target="_blank">/giris-yap</a> sayfasından panele girer.
+                                Tüm müşterileri ve dersleri görür; yalnız <strong>kendi müşterilerini</strong> (müşteride "İlgilenen eğitmen" kendisi olanlar)
+                                ve <strong>kendi derslerini</strong> düzenler. Site içeriği, paketler, eğitmenler ve ayarlar ona kapalıdır.
+                                Pasif eğitmen giriş yapamaz.
+                            </p>
+                            <div class="form-group">
+                                <label asp-for="Email">E-posta</label>
+                                <input asp-for="Email" class="form-control" maxlength="150" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="Password">@(Model.HasAccount ? "Yeni şifre (değiştirmek için yazın)" : "Şifre")</label>
+                                <input asp-for="Password" type="password" class="form-control" maxlength="100" autocomplete="new-password" />
+                                <small class="text-muted">En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli. Şifreyi eğitmene kendiniz iletin.</small>
                             </div>
                             <div class="form-check mb-3">
                                 <input asp-for="IsActive" class="form-check-input" type="checkbox" />

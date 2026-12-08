@@ -1,4 +1,4 @@
-﻿using Mps2024.Project.Business.Abstract;
+using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -65,6 +65,8 @@ namespace Mps2024.Project.Business.Concrete
                     DurationMinutes = session.DurationMinutes,
                     Capacity = session.Capacity,
                     Note = session.Note,
+                    IsPrivate = session.IsPrivate,
+                    ShowAsFull = session.ShowAsFull,
                     CreatedAt = now
                 });
             }
@@ -91,6 +93,8 @@ namespace Mps2024.Project.Business.Concrete
             existing.DurationMinutes = session.DurationMinutes;
             existing.Capacity = session.Capacity;
             existing.Note = string.IsNullOrWhiteSpace(session.Note) ? null : session.Note.Trim();
+            existing.IsPrivate = session.IsPrivate;
+            existing.ShowAsFull = session.ShowAsFull;
             _sessionDal.Update(existing);
             return OperationResult.Ok("Ders güncellendi.", existing.id);
         }

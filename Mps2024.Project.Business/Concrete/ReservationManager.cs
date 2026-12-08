@@ -1,4 +1,4 @@
-﻿using Mps2024.Project.Business.Abstract;
+using Mps2024.Project.Business.Abstract;
 using Mps2024.Project.Business.Results;
 using Mps2024.Project.DataAccess.Abstract;
 using Mps2024.Project.Entities.Entities.Concrete;
@@ -37,6 +37,8 @@ namespace Mps2024.Project.Business.Concrete
                     return OperationResult.Fail("Ders kaydı şu an yalnızca stüdyo üzerinden yapılıyor. Lütfen bizi arayın.");
                 if (session.StartTime <= now) return OperationResult.Fail("Başlamış veya geçmiş bir derse kayıt yapılamaz.");
                 if (withoutPackage) return OperationResult.Fail("Paketsiz kayıt yalnızca stüdyo tarafından yapılabilir.");
+                // Özel dersler ve sitede "Dolu" gösterilen dersler üyenin kendi kaydına kapalı
+                if (session.IsPrivate || session.ShowAsFull) return OperationResult.Fail("Bu ders kayda açık değil. Bilgi için lütfen bizi arayın.");
             }
 
             var customer = _customerDal.Query().FirstOrDefault(x => x.id == customerId);
