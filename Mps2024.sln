@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mps2024.Project.Entities", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mps2024.Project.WEB.UI", "Mps2024.Project.WEB.UI\Mps2024.Project.WEB.UI.csproj", "{8A1C012E-0237-4679-9E65-429445CB3945}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mps2024.Project.Business.Tests", "Mps2024.Project.Business.Tests\Mps2024.Project.Business.Tests.csproj", "{5DCBBBBF-594C-4F33-B6EA-9C4EADFA153D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{8A1C012E-0237-4679-9E65-429445CB3945}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8A1C012E-0237-4679-9E65-429445CB3945}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8A1C012E-0237-4679-9E65-429445CB3945}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5DCBBBBF-594C-4F33-B6EA-9C4EADFA153D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5DCBBBBF-594C-4F33-B6EA-9C4EADFA153D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5DCBBBBF-594C-4F33-B6EA-9C4EADFA153D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5DCBBBBF-594C-4F33-B6EA-9C4EADFA153D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
